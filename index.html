@@ -49,7 +49,7 @@
     </div>
     
     <button onclick="abrirModalNuevoPaciente()" class="bg-teal-500 hover:bg-teal-400 text-slate-950 font-semibold px-3 py-1.5 rounded-lg text-sm flex items-center gap-2 transition">
-      <i class="fa-solid fa-plus"></i> <span class="hidden sm:inline">Nuevo Paciente</span>
+      <i class="fa-solid fa-user-plus"></i> <span class="hidden sm:inline">Historia Clínica / Nuevo Paciente</span>
     </button>
   </nav>
 
@@ -59,7 +59,7 @@
     <!-- PANEL IZQUIERDO: LISTA DE PACIENTES -->
     <section class="bg-slate-800 rounded-xl p-4 border border-slate-700 shadow-md">
       <h2 class="text-slate-400 text-xs font-bold uppercase tracking-wider mb-3">Mis Pacientes</h2>
-      <div id="lista-pacientes" class="space-y-2 max-h-[70vh] overflow-y-auto pr-1">
+      <div id="lista-pacientes" class="space-y-2 max-h-[75vh] overflow-y-auto pr-1">
         <div class="text-center text-slate-500 py-8 text-sm">Cargando pacientes...</div>
       </div>
     </section>
@@ -71,11 +71,12 @@
       <div id="paciente-seleccionado-header" class="bg-slate-800 rounded-xl p-6 border border-slate-700 shadow-md flex flex-col md:flex-row justify-between items-start md:items-center gap-4">
         <div>
           <h2 id="view-nombre" class="text-2xl font-bold text-teal-400">Selecciona un paciente</h2>
-          <p id="view-detalles" class="text-slate-400 text-sm">Haz clic en la lista de la izquierda para ver el historial y generar reportes.</p>
+          <p id="view-detalles" class="text-slate-400 text-sm">Haz clic en la lista de la izquierda para ver su historia clínica, reconsultas y reportes.</p>
+          <p id="view-hc-resumen" class="text-xs text-slate-300 mt-2 hidden bg-slate-900/70 border border-slate-700 rounded-lg p-2.5"></p>
         </div>
-        <div id="acciones-paciente" class="hidden flex gap-2">
+        <div id="acciones-paciente" class="hidden flex flex-wrap gap-2">
           <button onclick="abrirModalNuevaConsulta()" class="bg-teal-500 hover:bg-teal-400 text-slate-950 font-semibold px-4 py-2 rounded-lg text-sm flex items-center gap-2 transition shadow">
-            <i class="fa-solid fa-notes-medical"></i> Registrar Cita
+            <i class="fa-solid fa-notes-medical"></i> Registrar Reconsulta
           </button>
           <button onclick="generarReportePDF()" class="bg-slate-700 hover:bg-slate-600 text-slate-200 font-semibold px-4 py-2 rounded-lg text-sm flex items-center gap-2 transition border border-slate-600">
             <i class="fa-solid fa-file-pdf text-red-400"></i> Generar PDF
@@ -83,26 +84,28 @@
         </div>
       </div>
 
-      <!-- HISTORIAL DE CITAS Y EVOLUCIÓN -->
+      <!-- HISTORIAL DE RECONSULTAS Y EVOLUCIÓN -->
       <div id="seccion-historial" class="hidden space-y-6">
         
         <!-- RESUMEN DE METRICAS CLAVE -->
         <div class="grid grid-cols-2 sm:grid-cols-4 gap-4">
           <div class="bg-slate-800 p-4 rounded-xl border border-slate-700">
-            <p class="text-xs text-slate-400">Peso Inicial</p>
+            <p class="text-xs text-slate-400">Peso Inicial (IMC)</p>
             <p id="stat-peso-inicial" class="text-xl font-bold text-slate-200">-- kg</p>
+            <p id="stat-imc-inicial" class="text-xs text-slate-400 mt-0.5">IMC: --</p>
           </div>
           <div class="bg-slate-800 p-4 rounded-xl border border-slate-700">
             <p class="text-xs text-slate-400">Peso Actual</p>
             <p id="stat-peso-actual" class="text-xl font-bold text-teal-400">-- kg</p>
+            <p id="stat-perimetro-actual" class="text-xs text-slate-400 mt-0.5">Abd: -- cm</p>
           </div>
           <div class="bg-slate-800 p-4 rounded-xl border border-slate-700">
             <p class="text-xs text-slate-400">Pérdida Total</p>
             <p id="stat-perdida" class="text-xl font-bold text-emerald-400">-- %</p>
           </div>
           <div class="bg-slate-800 p-4 rounded-xl border border-slate-700">
-            <p class="text-xs text-slate-400">Dosis Actual</p>
-            <p id="stat-dosis" class="text-xl font-bold text-indigo-400">-- mg</p>
+            <p class="text-xs text-slate-400">Esquema / Dosis Actual</p>
+            <p id="stat-dosis" class="text-lg font-bold text-indigo-400">-- mg</p>
           </div>
         </div>
 
@@ -112,10 +115,10 @@
           <canvas id="weightChart" height="120"></canvas>
         </div>
 
-        <!-- TABLA DE REVISIONES -->
+        <!-- TABLA DE RECONSULTAS -->
         <div class="bg-slate-800 rounded-xl border border-slate-700 overflow-hidden">
           <div class="px-4 py-3 border-b border-slate-700 font-semibold text-sm text-slate-300">
-            Historial de Consultas
+            Historial de Reconsultas
           </div>
           <div class="overflow-x-auto">
             <table class="w-full text-left text-xs text-slate-300">
@@ -123,7 +126,8 @@
                 <tr>
                   <th class="p-3">Fecha</th>
                   <th class="p-3">Peso</th>
-                  <th class="p-3">Dosis</th>
+                  <th class="p-3">Perím. Abd.</th>
+                  <th class="p-3">Dosis / Esquema</th>
                   <th class="p-3">Zona</th>
                   <th class="p-3">Síntomas</th>
                 </tr>
@@ -141,97 +145,194 @@
 
   </main>
 
-  <!-- MODAL: CREAR PACIENTE -->
-  <div id="modal-paciente" class="fixed inset-0 bg-slate-950/80 backdrop-blur-sm hidden flex justify-center items-center p-4 z-50">
-    <div class="bg-slate-800 rounded-xl p-6 border border-slate-700 max-w-md w-full shadow-2xl">
-      <h3 class="text-lg font-bold text-teal-400 mb-4">Registrar Nuevo Paciente</h3>
-      <form id="form-paciente" onsubmit="guardarNuevoPaciente(event)" class="space-y-3">
+  <!-- MODAL: HISTORIA CLÍNICA COMPLETA PARA AÑADIR PACIENTE -->
+  <div id="modal-paciente" class="fixed inset-0 bg-slate-950/80 backdrop-blur-sm hidden flex justify-center items-center p-4 z-50 overflow-y-auto">
+    <div class="bg-slate-800 rounded-xl p-6 border border-slate-700 max-w-2xl w-full shadow-2xl my-8 max-h-[90vh] overflow-y-auto">
+      <div class="flex justify-between items-center border-b border-slate-700 pb-3 mb-4">
         <div>
-          <label class="block text-xs text-slate-400 mb-1">Nombre Completo / Alias</label>
-          <input type="text" id="p-nombre" required class="w-full bg-slate-900 border border-slate-700 rounded-lg p-2 text-sm text-slate-100 focus:outline-none focus:border-teal-500">
+          <h3 class="text-lg font-bold text-teal-400">Historia Clínica Inicial</h3>
+          <p class="text-xs text-slate-400">Completa la evaluación basal antes de registrar al paciente.</p>
         </div>
-        <div class="grid grid-cols-2 gap-3">
-          <div>
-            <label class="block text-xs text-slate-400 mb-1">Edad</label>
-            <input type="number" id="p-edad" required class="w-full bg-slate-900 border border-slate-700 rounded-lg p-2 text-sm text-slate-100 focus:outline-none focus:border-teal-500">
+        <button type="button" onclick="cerrarModales()" class="text-slate-400 hover:text-slate-200">
+          <i class="fa-solid fa-xmark text-lg"></i>
+        </button>
+      </div>
+
+      <form id="form-paciente" onsubmit="guardarNuevoPaciente(event)" class="space-y-4">
+        <!-- 1. Datos de Identificación -->
+        <div class="bg-slate-900/60 p-3.5 rounded-lg border border-slate-700/80 space-y-3">
+          <p class="text-xs font-bold uppercase tracking-wider text-teal-300">1. Datos Generales</p>
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+            <div class="sm:col-span-2">
+              <label class="block text-xs text-slate-400 mb-1">Nombre Completo / Alias *</label>
+              <input type="text" id="p-nombre" required class="w-full bg-slate-900 border border-slate-700 rounded-lg p-2 text-sm text-slate-100 focus:outline-none focus:border-teal-500">
+            </div>
+            <div>
+              <label class="block text-xs text-slate-400 mb-1">Edad *</label>
+              <input type="number" id="p-edad" required min="1" max="120" class="w-full bg-slate-900 border border-slate-700 rounded-lg p-2 text-sm text-slate-100 focus:outline-none focus:border-teal-500">
+            </div>
           </div>
-          <div>
-            <label class="block text-xs text-slate-400 mb-1">Estatura (cm)</label>
-            <input type="number" id="p-altura" required placeholder="ej. 165" class="w-full bg-slate-900 border border-slate-700 rounded-lg p-2 text-sm text-slate-100 focus:outline-none focus:border-teal-500">
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div>
+              <label class="block text-xs text-slate-400 mb-1">Sexo</label>
+              <select id="p-sexo" class="w-full bg-slate-900 border border-slate-700 rounded-lg p-2 text-sm text-slate-100 focus:outline-none focus:border-teal-500">
+                <option value="Femenino">Femenino</option>
+                <option value="Masculino">Masculino</option>
+                <option value="Otro / Prefiere no indicar">Otro / Prefiere no indicar</option>
+              </select>
+            </div>
+            <div>
+              <label class="block text-xs text-slate-400 mb-1">Teléfono / Contacto</label>
+              <input type="text" id="p-telefono" placeholder="Opcional" class="w-full bg-slate-900 border border-slate-700 rounded-lg p-2 text-sm text-slate-100 focus:outline-none focus:border-teal-500">
+            </div>
           </div>
         </div>
-        <div class="grid grid-cols-2 gap-3">
-          <div>
-            <label class="block text-xs text-slate-400 mb-1">Peso Inicial (kg)</label>
-            <input type="number" step="0.1" id="p-peso" required class="w-full bg-slate-900 border border-slate-700 rounded-lg p-2 text-sm text-slate-100 focus:outline-none focus:border-teal-500">
-          </div>
-          <div>
-            <label class="block text-xs text-slate-400 mb-1">Peso Meta (kg)</label>
-            <input type="number" step="0.1" id="p-meta" required class="w-full bg-slate-900 border border-slate-700 rounded-lg p-2 text-sm text-slate-100 focus:outline-none focus:border-teal-500">
+
+        <!-- 2. Antropometría Basal -->
+        <div class="bg-slate-900/60 p-3.5 rounded-lg border border-slate-700/80 space-y-3">
+          <p class="text-xs font-bold uppercase tracking-wider text-teal-300">2. Antropometría Basal</p>
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+            <div>
+              <label class="block text-xs text-slate-400 mb-1">Estatura (cm) *</label>
+              <input type="number" id="p-altura" required min="80" max="250" placeholder="ej. 165" class="w-full bg-slate-900 border border-slate-700 rounded-lg p-2 text-sm text-slate-100 focus:outline-none focus:border-teal-500">
+            </div>
+            <div>
+              <label class="block text-xs text-slate-400 mb-1">Peso Inicial (kg) *</label>
+              <input type="number" step="0.1" id="p-peso" required min="20" max="350" class="w-full bg-slate-900 border border-slate-700 rounded-lg p-2 text-sm text-slate-100 focus:outline-none focus:border-teal-500">
+            </div>
+            <div>
+              <label class="block text-xs text-slate-400 mb-1">Peso Meta (kg) *</label>
+              <input type="number" step="0.1" id="p-meta" required min="20" max="350" class="w-full bg-slate-900 border border-slate-700 rounded-lg p-2 text-sm text-slate-100 focus:outline-none focus:border-teal-500">
+            </div>
           </div>
         </div>
-        <div class="flex justify-end gap-2 pt-3">
+
+        <!-- 3. Antecedentes y Plan Inicial -->
+        <div class="bg-slate-900/60 p-3.5 rounded-lg border border-slate-700/80 space-y-3">
+          <p class="text-xs font-bold uppercase tracking-wider text-teal-300">3. Antecedentes Clínicos y Plan Inicial</p>
+          <div>
+            <label class="block text-xs text-slate-400 mb-1">Antecedentes Médicos Relevantes (HTA, DM2, SOP, tiroides, pancreatitis, etc.)</label>
+            <textarea id="p-antecedentes" rows="2" placeholder="Ej. Resistencia a la insulina, sin antecedentes de pancreatitis..." class="w-full bg-slate-900 border border-slate-700 rounded-lg p-2 text-sm text-slate-100 focus:outline-none focus:border-teal-500"></textarea>
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div>
+              <label class="block text-xs text-slate-400 mb-1">Alergias / Intolerancias</label>
+              <input type="text" id="p-alergias" placeholder="Ej. Ninguna conocida" class="w-full bg-slate-900 border border-slate-700 rounded-lg p-2 text-sm text-slate-100 focus:outline-none focus:border-teal-500">
+            </div>
+            <div>
+              <label class="block text-xs text-slate-400 mb-1">Medicación Habitual</label>
+              <input type="text" id="p-medicacion" placeholder="Ej. Levotiroxina 50 mcg..." class="w-full bg-slate-900 border border-slate-700 rounded-lg p-2 text-sm text-slate-100 focus:outline-none focus:border-teal-500">
+            </div>
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div>
+              <label class="block text-xs text-slate-400 mb-1">Dosis Inicial Tirzepatida (mg)</label>
+              <input type="number" step="0.05" id="p-dosis-inicial" value="2.5" class="w-full bg-slate-900 border border-slate-700 rounded-lg p-2 text-sm text-slate-100 focus:outline-none focus:border-teal-500">
+            </div>
+            <div>
+              <label class="block text-xs text-slate-400 mb-1">Objetivo Terapéutico Principal</label>
+              <input type="text" id="p-objetivo" placeholder="Ej. Reducción ponderal y control metabólico" class="w-full bg-slate-900 border border-slate-700 rounded-lg p-2 text-sm text-slate-100 focus:outline-none focus:border-teal-500">
+            </div>
+          </div>
+        </div>
+
+        <div class="flex justify-end gap-2 pt-2">
           <button type="button" onclick="cerrarModales()" class="px-4 py-2 text-xs font-semibold text-slate-400 hover:text-slate-200">Cancelar</button>
-          <button type="submit" class="bg-teal-500 hover:bg-teal-400 text-slate-950 px-4 py-2 rounded-lg text-xs font-bold">Guardar Paciente</button>
+          <button type="submit" class="bg-teal-500 hover:bg-teal-400 text-slate-950 px-5 py-2 rounded-lg text-xs font-bold">Guardar Historia y Añadir Paciente</button>
         </div>
       </form>
     </div>
   </div>
 
-  <!-- MODAL: REGISTRAR CONSULTA -->
-  <div id="modal-consulta" class="fixed inset-0 bg-slate-950/80 backdrop-blur-sm hidden flex justify-center items-center p-4 z-50">
-    <div class="bg-slate-800 rounded-xl p-6 border border-slate-700 max-w-md w-full shadow-2xl">
-      <h3 class="text-lg font-bold text-teal-400 mb-4">Nueva Consulta de Seguimiento</h3>
-      <form id="form-consulta" onsubmit="guardarNuevaConsulta(event)" class="space-y-3">
-        <div class="grid grid-cols-2 gap-3">
+  <!-- MODAL: REGISTRAR RECONSULTA (CON CAMPOS EXCLUSIVOS) -->
+  <div id="modal-consulta" class="fixed inset-0 bg-slate-950/80 backdrop-blur-sm hidden flex justify-center items-center p-4 z-50 overflow-y-auto">
+    <div class="bg-slate-800 rounded-xl p-6 border border-slate-700 max-w-lg w-full shadow-2xl my-8 max-h-[90vh] overflow-y-auto">
+      <div class="flex justify-between items-center border-b border-slate-700 pb-3 mb-4">
+        <div>
+          <h3 class="text-lg font-bold text-teal-400">Registrar Reconsulta</h3>
+          <p class="text-xs text-slate-400">Seguimiento antropométrico, ajuste/microdosis y tolerancia.</p>
+        </div>
+        <button type="button" onclick="cerrarModales()" class="text-slate-400 hover:text-slate-200">
+          <i class="fa-solid fa-xmark text-lg"></i>
+        </button>
+      </div>
+
+      <form id="form-consulta" onsubmit="guardarNuevaConsulta(event)" class="space-y-3.5">
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
           <div>
-            <label class="block text-xs text-slate-400 mb-1">Fecha</label>
+            <label class="block text-xs text-slate-400 mb-1">Fecha Reconsulta *</label>
             <input type="date" id="c-fecha" required class="w-full bg-slate-900 border border-slate-700 rounded-lg p-2 text-sm text-slate-100 focus:outline-none focus:border-teal-500">
           </div>
           <div>
-            <label class="block text-xs text-slate-400 mb-1">Peso Hoy (kg)</label>
+            <label class="block text-xs text-slate-400 mb-1">Peso Hoy (kg) *</label>
             <input type="number" step="0.1" id="c-peso" required class="w-full bg-slate-900 border border-slate-700 rounded-lg p-2 text-sm text-slate-100 focus:outline-none focus:border-teal-500">
           </div>
-        </div>
-        <div class="grid grid-cols-2 gap-3">
           <div>
-            <label class="block text-xs text-slate-400 mb-1">Dosis Tirzepatida</label>
-            <select id="c-dosis" class="w-full bg-slate-900 border border-slate-700 rounded-lg p-2 text-sm text-slate-100 focus:outline-none focus:border-teal-500">
-              <option value="2.5">2.5 mg</option>
-              <option value="5.0">5.0 mg</option>
-              <option value="7.5">7.5 mg</option>
-              <option value="10.0">10.0 mg</option>
-              <option value="12.5">12.5 mg</option>
-              <option value="15.0">15.0 mg</option>
-            </select>
-          </div>
-          <div>
-            <label class="block text-xs text-slate-400 mb-1">Zona de Inyección</label>
-            <select id="c-zona" class="w-full bg-slate-900 border border-slate-700 rounded-lg p-2 text-sm text-slate-100 focus:outline-none focus:border-teal-500">
-              <option value="Abdomen Dcho.">Abdomen Dcho.</option>
-              <option value="Abdomen Izq.">Abdomen Izq.</option>
-              <option value="Muslo Dcho.">Muslo Dcho.</option>
-              <option value="Muslo Izq.">Muslo Izq.</option>
-              <option value="Brazo">Brazo</option>
-            </select>
+            <label class="block text-xs text-slate-400 mb-1">Perímetro Abd. (cm) *</label>
+            <input type="number" step="0.1" id="c-perimetro" required placeholder="ej. 94.5" class="w-full bg-slate-900 border border-slate-700 rounded-lg p-2 text-sm text-slate-100 focus:outline-none focus:border-teal-500">
           </div>
         </div>
+
+        <!-- MANEJO DE DOSIS Y MICRODOSIS PERSONALIZADAS -->
+        <div class="bg-slate-900/70 p-3 rounded-lg border border-slate-700 space-y-2.5">
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div>
+              <label class="block text-xs text-slate-400 mb-1">Dosis / Esquema de Reconsulta</label>
+              <select id="c-dosis-modo" onchange="toggleDosisPersonalizada()" class="w-full bg-slate-900 border border-slate-700 rounded-lg p-2 text-sm text-slate-100 focus:outline-none focus:border-teal-500">
+                <option value="2.5">2.5 mg (Estándar)</option>
+                <option value="5.0">5.0 mg (Estándar)</option>
+                <option value="7.5">7.5 mg (Estándar)</option>
+                <option value="10.0">10.0 mg (Estándar)</option>
+                <option value="12.5">12.5 mg (Estándar)</option>
+                <option value="15.0">15.0 mg (Estándar)</option>
+                <option value="personalizada">Microdosis / Dosis personalizada</option>
+              </select>
+            </div>
+            <div>
+              <label class="block text-xs text-slate-400 mb-1">Zona de Inyección</label>
+              <select id="c-zona" class="w-full bg-slate-900 border border-slate-700 rounded-lg p-2 text-sm text-slate-100 focus:outline-none focus:border-teal-500">
+                <option value="Abdomen Dcho.">Abdomen Dcho.</option>
+                <option value="Abdomen Izq.">Abdomen Izq.</option>
+                <option value="Muslo Dcho.">Muslo Dcho.</option>
+                <option value="Muslo Izq.">Muslo Izq.</option>
+                <option value="Brazo">Brazo</option>
+              </select>
+            </div>
+          </div>
+
+          <div id="bloque-dosis-personalizada" class="hidden grid grid-cols-1 sm:grid-cols-2 gap-3 pt-1">
+            <div>
+              <label class="block text-xs text-teal-300 mb-1">Dosis numérica (mg)</label>
+              <input type="number" step="0.05" id="c-dosis-num" placeholder="ej. 1.25 o 3.75" class="w-full bg-slate-950 border border-teal-500/60 rounded-lg p-2 text-sm text-slate-100 focus:outline-none focus:border-teal-400">
+            </div>
+            <div>
+              <label class="block text-xs text-teal-300 mb-1">Detalle / Pauta Personalizada</label>
+              <input type="text" id="c-dosis-texto" placeholder="ej. Microdosis 1.25 mg c/5 días o 30 clics" class="w-full bg-slate-950 border border-teal-500/60 rounded-lg p-2 text-sm text-slate-100 focus:outline-none focus:border-teal-400">
+            </div>
+          </div>
+        </div>
+
+        <!-- SÍNTOMAS SECUNDARIOS EN RECONSULTA -->
         <div>
-          <label class="block text-xs text-slate-400 mb-1">Síntomas Reportados</label>
-          <div class="grid grid-cols-2 gap-2 text-xs bg-slate-900 p-2 rounded-lg border border-slate-700">
+          <label class="block text-xs text-slate-400 mb-1">Síntomas Secundarios Reportados en Reconsulta</label>
+          <div class="grid grid-cols-2 sm:grid-cols-3 gap-2 text-xs bg-slate-900 p-2.5 rounded-lg border border-slate-700">
             <label class="flex items-center gap-1.5"><input type="checkbox" value="Náuseas" class="sintoma-cb"> Náuseas</label>
-            <label class="flex items-center gap-1.5"><input type="checkbox" value="Saciedad Temprana" class="sintoma-cb"> Saciedad precoz</label>
+            <label class="flex items-center gap-1.5"><input type="checkbox" value="Vómitos" class="sintoma-cb"> Vómitos</label>
+            <label class="flex items-center gap-1.5"><input type="checkbox" value="Dolor abdominal" class="sintoma-cb"> Dolor abdominal</label>
+            <label class="flex items-center gap-1.5"><input type="checkbox" value="Saciedad temprana" class="sintoma-cb"> Saciedad precoz</label>
             <label class="flex items-center gap-1.5"><input type="checkbox" value="Reflujo" class="sintoma-cb"> Reflujo</label>
             <label class="flex items-center gap-1.5"><input type="checkbox" value="Estreñimiento" class="sintoma-cb"> Estreñimiento</label>
           </div>
         </div>
+
         <div>
-          <label class="block text-xs text-slate-400 mb-1">Notas Clínicas</label>
+          <label class="block text-xs text-slate-400 mb-1">Notas Clínicas de Reconsulta</label>
           <textarea id="c-notas" rows="2" class="w-full bg-slate-900 border border-slate-700 rounded-lg p-2 text-sm text-slate-100 focus:outline-none focus:border-teal-500"></textarea>
         </div>
-        <div class="flex justify-end gap-2 pt-3">
+
+        <div class="flex justify-end gap-2 pt-2">
           <button type="button" onclick="cerrarModales()" class="px-4 py-2 text-xs font-semibold text-slate-400 hover:text-slate-200">Cancelar</button>
-          <button type="submit" class="bg-teal-500 hover:bg-teal-400 text-slate-950 px-4 py-2 rounded-lg text-xs font-bold">Guardar Cita</button>
+          <button type="submit" class="bg-teal-500 hover:bg-teal-400 text-slate-950 px-4 py-2 rounded-lg text-xs font-bold">Guardar Reconsulta</button>
         </div>
       </form>
     </div>
@@ -242,7 +343,7 @@
     <div class="flex justify-between items-center border-b border-slate-300 pb-4 mb-6">
       <div>
         <h1 class="text-2xl font-bold text-teal-800">INFORME DE AVANCE CLÍNICO</h1>
-        <p class="text-sm text-slate-600">Tratamiento con Tirzepatida</p>
+        <p class="text-sm text-slate-600">Seguimiento de Tratamiento con Tirzepatida</p>
       </div>
       <div class="text-right">
         <p class="text-xs text-slate-500">Fecha de Emisión</p>
@@ -255,11 +356,13 @@
         <p class="text-xs text-slate-500">Paciente</p>
         <p id="pdf-nombre" class="font-bold text-lg text-slate-800">---</p>
         <p id="pdf-edad" class="text-xs text-slate-600">---</p>
+        <p id="pdf-hc-extra" class="text-xs text-slate-600 mt-1">---</p>
       </div>
       <div>
         <p class="text-xs text-slate-500">Resumen del Tratamiento</p>
         <p id="pdf-dosis-actual" class="text-sm font-semibold text-teal-700">Dosis actual: --</p>
         <p id="pdf-perdida-total" class="text-sm font-semibold text-emerald-700">Pérdida acumulada: --</p>
+        <p id="pdf-perimetro-actual" class="text-xs font-semibold text-slate-700 mt-1">Perímetro abdominal actual: --</p>
       </div>
     </div>
 
@@ -293,6 +396,30 @@
       document.getElementById('c-fecha').valueAsDate = new Date();
     });
 
+    function calcularIMC(pesoKg, alturaCm) {
+      if (!pesoKg || !alturaCm || alturaCm <= 0) return '-';
+      const metros = alturaCm / 100;
+      return (pesoKg / (metros * metros)).toFixed(1);
+    }
+
+    function formatearDosis(consulta) {
+      if (!consulta) return '2.5 mg';
+      if (consulta.dosis_personalizada_texto && consulta.dosis_personalizada_texto.trim()) {
+        return `${consulta.dosis_mg} mg (${consulta.dosis_personalizada_texto.trim()})`;
+      }
+      return `${consulta.dosis_mg} mg`;
+    }
+
+    function toggleDosisPersonalizada() {
+      const modo = document.getElementById('c-dosis-modo').value;
+      const bloque = document.getElementById('bloque-dosis-personalizada');
+      if (modo === 'personalizada') {
+        bloque.classList.remove('hidden');
+      } else {
+        bloque.classList.add('hidden');
+      }
+    }
+
     async function cargarPacientes() {
       const { data, error } = await db.from('pacientes').select('*').order('created_at', { ascending: false });
       if (error) {
@@ -306,7 +433,7 @@
     function renderListaPacientes() {
       const cont = document.getElementById('lista-pacientes');
       if (pacientes.length === 0) {
-        cont.innerHTML = `<div class="text-center text-slate-500 py-8 text-sm">No hay pacientes aún. Registra el primero arriba.</div>`;
+        cont.innerHTML = `<div class="text-center text-slate-500 py-8 text-sm">No hay pacientes aún. Completa la historia clínica arriba para añadir el primero.</div>`;
         return;
       }
       cont.innerHTML = pacientes.map(p => `
@@ -316,7 +443,7 @@
             <h3 class="font-semibold text-slate-100 text-sm">${p.nombre}</h3>
             <span class="text-xs bg-slate-900 text-teal-400 px-2 py-0.5 rounded">${p.peso_inicial_kg} kg</span>
           </div>
-          <p class="text-xs text-slate-400 mt-1">Estatura: ${p.altura_cm} cm | Meta: ${p.peso_meta_kg} kg</p>
+          <p class="text-xs text-slate-400 mt-1">${p.edad || '-'} años · Estatura: ${p.altura_cm} cm · Meta: ${p.peso_meta_kg} kg</p>
         </div>
       `).join('');
     }
@@ -327,44 +454,61 @@
 
       const p = pacientes.find(item => item.id === id);
       document.getElementById('view-nombre').innerText = p.nombre;
-      document.getElementById('view-detalles').innerText = `${p.edad} años | Estatura: ${p.altura_cm} cm | Meta: ${p.peso_meta_kg} kg`;
+      document.getElementById('view-detalles').innerText = `${p.edad || '-'} años | ${p.sexo || 'Sin especificar'} | Estatura: ${p.altura_cm} cm | Meta: ${p.peso_meta_kg} kg`;
+
+      const hcBox = document.getElementById('view-hc-resumen');
+      const ant = p.antecedentes_medicos || 'Sin antecedentes registrados';
+      const aler = p.alergias_medicamentos || 'Sin alergias reportadas';
+      const obj = p.objetivo_clinico || 'Seguimiento tirzepatida';
+      hcBox.innerHTML = `<strong>HC:</strong> ${obj} · <strong>Antecedentes:</strong> ${ant} · <strong>Alergias:</strong> ${aler}`;
+      hcBox.classList.remove('hidden');
+
       document.getElementById('acciones-paciente').classList.remove('hidden');
       document.getElementById('seccion-historial').classList.remove('hidden');
 
-      // Cargar consultas de este paciente
       const { data, error } = await db.from('consultas').select('*').eq('paciente_id', id).order('fecha', { ascending: true });
+      if (error) {
+        console.error('Error al cargar reconsultas:', error);
+      }
       consultas = data || [];
 
       actualizarMetricasYGrafico(p);
     }
 
     function actualizarMetricasYGrafico(p) {
+      const imcInicial = calcularIMC(p.peso_inicial_kg, p.altura_cm);
       document.getElementById('stat-peso-inicial').innerText = `${p.peso_inicial_kg} kg`;
+      document.getElementById('stat-imc-inicial').innerText = `IMC inicial: ${imcInicial}`;
       
       const ultimaConsulta = consultas[consultas.length - 1];
       const pesoActual = ultimaConsulta ? ultimaConsulta.peso_kg : p.peso_inicial_kg;
-      const dosisActual = ultimaConsulta ? ultimaConsulta.dosis_mg : 2.5;
+      const perimetroActual = ultimaConsulta && ultimaConsulta.perimetro_abdominal_cm != null ? `${ultimaConsulta.perimetro_abdominal_cm} cm` : '-- cm';
+      const dosisTexto = ultimaConsulta ? formatearDosis(ultimaConsulta) : `${p.dosis_inicial_mg || 2.5} mg (Inicial)`;
 
       document.getElementById('stat-peso-actual').innerText = `${pesoActual} kg`;
-      document.getElementById('stat-dosis').innerText = `${dosisActual} mg`;
+      document.getElementById('stat-perimetro-actual').innerText = `Abd: ${perimetroActual}`;
+      document.getElementById('stat-dosis').innerText = dosisTexto;
 
       const diffKg = (p.peso_inicial_kg - pesoActual).toFixed(1);
       const pctLoss = ((diffKg / p.peso_inicial_kg) * 100).toFixed(1);
       document.getElementById('stat-perdida').innerText = `-${pctLoss}% (-${diffKg} kg)`;
 
-      // Tabla de consultas
       const tbody = document.getElementById('tabla-consultas-body');
-      tbody.innerHTML = consultas.map(c => `
-        <tr class="hover:bg-slate-700/50">
-          <td class="p-3 font-mono">${c.fecha}</td>
-          <td class="p-3 font-semibold text-teal-300">${c.peso_kg} kg</td>
-          <td class="p-3">${c.dosis_mg} mg</td>
-          <td class="p-3 text-slate-400">${c.zona_inyeccion || '-'}</td>
-          <td class="p-3">${(c.sintomas || []).join(', ') || 'Sin síntomas'}</td>
-        </tr>
-      `).join('');
+      if (consultas.length === 0) {
+        tbody.innerHTML = `<tr><td colspan="6" class="p-4 text-center text-slate-500">Aún no hay reconsultas registradas para este paciente.</td></tr>`;
+      } else {
+        tbody.innerHTML = consultas.map(c => `
+          <tr class="hover:bg-slate-700/50">
+            <td class="p-3 font-mono">${c.fecha}</td>
+            <td class="p-3 font-semibold text-teal-300">${c.peso_kg} kg</td>
+            <td class="p-3">${c.perimetro_abdominal_cm != null ? c.perimetro_abdominal_cm + ' cm' : '-'}</td>
+            <td class="p-3 text-indigo-300">${formatearDosis(c)}</td>
+            <td class="p-3 text-slate-400">${c.zona_inyeccion || '-'}</td>
+            <td class="p-3">${(c.sintomas || []).join(', ') || 'Sin síntomas'}</td>
+          </tr>
+        `).join('');
+      }
 
-      // Gráfico
       const labels = [p.created_at ? p.created_at.split('T')[0] : 'Inicio', ...consultas.map(c => c.fecha)];
       const dataWeights = [p.peso_inicial_kg, ...consultas.map(c => c.peso_kg)];
 
@@ -398,11 +542,18 @@
       e.preventDefault();
       const nuevo = {
         id: 'p_' + Date.now(),
-        nombre: document.getElementById('p-nombre').value,
+        nombre: document.getElementById('p-nombre').value.trim(),
         edad: parseInt(document.getElementById('p-edad').value),
+        sexo: document.getElementById('p-sexo').value,
+        telefono: document.getElementById('p-telefono').value.trim() || null,
         altura_cm: parseFloat(document.getElementById('p-altura').value),
         peso_inicial_kg: parseFloat(document.getElementById('p-peso').value),
-        peso_meta_kg: parseFloat(document.getElementById('p-meta').value)
+        peso_meta_kg: parseFloat(document.getElementById('p-meta').value),
+        antecedentes_medicos: document.getElementById('p-antecedentes').value.trim() || null,
+        alergias_medicamentos: document.getElementById('p-alergias').value.trim() || null,
+        medicacion_actual: document.getElementById('p-medicacion').value.trim() || null,
+        dosis_inicial_mg: parseFloat(document.getElementById('p-dosis-inicial').value) || 2.5,
+        objetivo_clinico: document.getElementById('p-objetivo').value.trim() || null
       };
 
       const { error } = await db.from('pacientes').insert([nuevo]);
@@ -410,6 +561,7 @@
         alert('Error al guardar en Supabase: ' + error.message);
         return;
       }
+      document.getElementById('form-paciente').reset();
       cerrarModales();
       await cargarPacientes();
       seleccionarPaciente(nuevo.id);
@@ -420,23 +572,44 @@
       const cbs = document.querySelectorAll('.sintoma-cb:checked');
       const sintomas = Array.from(cbs).map(cb => cb.value);
 
+      const modoDosis = document.getElementById('c-dosis-modo').value;
+      let dosisValor = parseFloat(modoDosis);
+      let dosisTexto = null;
+
+      if (modoDosis === 'personalizada') {
+        const numCustom = parseFloat(document.getElementById('c-dosis-num').value);
+        dosisTexto = document.getElementById('c-dosis-texto').value.trim() || 'Dosis personalizada';
+        if (isNaN(numCustom)) {
+          alert('Ingresa la dosis numérica en mg (por ejemplo, 1.25 o 3.75) para la microdosis/dosis personalizada.');
+          return;
+        }
+        dosisValor = numCustom;
+      }
+
       const nueva = {
         id: 'c_' + Date.now(),
         paciente_id: pacienteActivoId,
         fecha: document.getElementById('c-fecha').value,
         peso_kg: parseFloat(document.getElementById('c-peso').value),
-        dosis_mg: parseFloat(document.getElementById('c-dosis').value),
+        perimetro_abdominal_cm: parseFloat(document.getElementById('c-perimetro').value),
+        dosis_mg: dosisValor,
+        dosis_personalizada_texto: dosisTexto,
         zona_inyeccion: document.getElementById('c-zona').value,
         sintomas: sintomas,
-        notas: document.getElementById('c-notas').value
+        notas: document.getElementById('c-notas').value.trim() || null,
+        es_reconsulta: true
       };
 
       const { error } = await db.from('consultas').insert([nueva]);
       if (error) {
-        alert('Error al guardar consulta: ' + error.message);
+        alert('Error al guardar reconsulta: ' + error.message);
         return;
       }
+      document.getElementById('form-consulta').reset();
+      document.getElementById('c-fecha').valueAsDate = new Date();
+      toggleDosisPersonalizada();
       cerrarModales();
+
       const p = pacientes.find(item => item.id === pacienteActivoId);
       const { data } = await db.from('consultas').select('*').eq('paciente_id', pacienteActivoId).order('fecha', { ascending: true });
       consultas = data || [];
@@ -449,14 +622,19 @@
       
       document.getElementById('pdf-fecha').innerText = new Date().toLocaleDateString();
       document.getElementById('pdf-nombre').innerText = p.nombre;
-      document.getElementById('pdf-edad').innerText = `${p.edad} años | Estatura: ${p.altura_cm} cm`;
+      document.getElementById('pdf-edad').innerText = `${p.edad || '-'} años · ${p.sexo || ''} · Estatura: ${p.altura_cm} cm`;
+      document.getElementById('pdf-hc-extra').innerText = `Alergias: ${p.alergias_medicamentos || 'Ninguna reportada'} · Objetivo: ${p.objetivo_clinico || 'Control metabólico'}`;
       
       const pesoActual = ultimaConsulta ? ultimaConsulta.peso_kg : p.peso_inicial_kg;
-      const dosisActual = ultimaConsulta ? ultimaConsulta.dosis_mg : 2.5;
+      const dosisActual = ultimaConsulta ? formatearDosis(ultimaConsulta) : `${p.dosis_inicial_mg || 2.5} mg`;
       const diffKg = (p.peso_inicial_kg - pesoActual).toFixed(1);
+      const perimTexto = ultimaConsulta && ultimaConsulta.perimetro_abdominal_cm != null
+        ? `${ultimaConsulta.perimetro_abdominal_cm} cm`
+        : 'No registrado en última reconsulta';
 
-      document.getElementById('pdf-dosis-actual').innerText = `Dosis actual: ${dosisActual} mg`;
+      document.getElementById('pdf-dosis-actual').innerText = `Dosis / esquema actual: ${dosisActual}`;
       document.getElementById('pdf-perdida-total').innerText = `Pérdida acumulada: -${diffKg} kg`;
+      document.getElementById('pdf-perimetro-actual').innerText = `Perímetro abdominal actual: ${perimTexto}`;
 
       const recs = [
         "Mantener ingesta hídrica mínima de 2.0 a 2.5 litros de agua al día.",
@@ -470,6 +648,12 @@
         }
         if (ultimaConsulta.sintomas.includes('Náuseas')) {
           recs.push("Dividir las comidas en porciones más pequeñas y evitar grasas saturadas o condimentos irritantes.");
+        }
+        if (ultimaConsulta.sintomas.includes('Vómitos')) {
+          recs.push("Priorizar hidratación fraccionada con sorbos pequeños y electrolitos; contactar si hay intolerancia persistente.");
+        }
+        if (ultimaConsulta.sintomas.includes('Dolor abdominal')) {
+          recs.push("Vigilar evolución del dolor abdominal; acudir a evaluación médica urgente si aparece dolor intenso o persistente.");
         }
       }
 
