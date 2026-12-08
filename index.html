@@ -452,13 +452,13 @@
     </div>
   </div>
 
-  <!-- MODAL: OPCIONES DE PDF Y PÁGINAS ADJUNTAS PARA EL PACIENTE -->
+  <!-- MODAL: OPCIONES DE PDF, DIETA EXTRA, EJERCICIOS Y PÁGINAS ADJUNTAS -->
   <div id="modal-pdf-opciones" class="fixed inset-0 bg-slate-950/80 backdrop-blur-sm hidden flex justify-center items-center p-4 z-50 overflow-y-auto">
-    <div class="bg-slate-800 rounded-xl p-6 border border-slate-700 max-w-lg w-full shadow-2xl my-8">
+    <div class="bg-slate-800 rounded-xl p-6 border border-slate-700 max-w-2xl w-full shadow-2xl my-8 max-h-[90vh] overflow-y-auto">
       <div class="flex justify-between items-center border-b border-slate-700 pb-3 mb-4">
         <div>
-          <h3 class="text-lg font-bold text-teal-400">Exportar PDF y Páginas Adjuntas</h3>
-          <p class="text-xs text-slate-400">Elige qué guías educativas adjuntar para entregar a tu paciente.</p>
+          <h3 class="text-lg font-bold text-teal-400">Exportar PDF, Dieta Extra y Guías</h3>
+          <p class="text-xs text-slate-400">Configura el plan proteico/verduras, adapta alimentos y adjunta guías de ejercicios y síntomas.</p>
         </div>
         <button type="button" onclick="cerrarModales()" class="text-slate-400 hover:text-slate-200">
           <i class="fa-solid fa-xmark text-lg"></i>
@@ -466,41 +466,95 @@
       </div>
 
       <div class="space-y-3 text-xs">
-        <label class="flex items-start gap-2.5 bg-slate-900/70 p-3 rounded-lg border border-slate-700 cursor-pointer">
-          <input type="checkbox" id="pdf-inc-resumen" checked class="mt-0.5">
-          <div>
-            <p class="font-semibold text-slate-100">Resumen clínico del paciente</p>
-            <p class="text-slate-400">Datos básicos, dosis actual, pérdida de peso, perímetro abdominal y recomendaciones.</p>
-          </div>
-        </label>
+        <!-- SECCIONES A INCLUIR -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+          <label class="flex items-start gap-2 bg-slate-900/70 p-2.5 rounded-lg border border-slate-700 cursor-pointer">
+            <input type="checkbox" id="pdf-inc-resumen" checked class="mt-0.5">
+            <div>
+              <p class="font-semibold text-slate-100">Resumen clínico</p>
+              <p class="text-[11px] text-slate-400">Datos, dosis, peso, abdomen y plan.</p>
+            </div>
+          </label>
 
-        <label class="flex items-start gap-2.5 bg-slate-900/70 p-3 rounded-lg border border-slate-700 cursor-pointer">
-          <input type="checkbox" id="pdf-inc-dieta" checked class="mt-0.5">
-          <div>
-            <p class="font-semibold text-teal-300">Página adjunta: Dieta diaria sugerida</p>
-            <p class="text-slate-400">Estructura de desayuno, comida, cena y colaciones con prioridad en proteína e hidratación.</p>
-          </div>
-        </label>
+          <label class="flex items-start gap-2 bg-slate-900/70 p-2.5 rounded-lg border border-slate-700 cursor-pointer">
+            <input type="checkbox" id="pdf-inc-dieta" checked class="mt-0.5">
+            <div>
+              <p class="font-semibold text-teal-300">Guía de dieta (proteína + verduras)</p>
+              <p class="text-[11px] text-slate-400">Dieta base o dieta extra personalizada.</p>
+            </div>
+          </label>
 
-        <label class="flex items-start gap-2.5 bg-slate-900/70 p-3 rounded-lg border border-slate-700 cursor-pointer">
-          <input type="checkbox" id="pdf-inc-alimentos" checked class="mt-0.5">
-          <div>
-            <p class="font-semibold text-emerald-300">Página adjunta: Alimentos permitidos, a regular y no permitidos</p>
-            <p class="text-slate-400">Guía práctica para evitar molestias gastrointestinales y favorecer adherencia.</p>
-          </div>
-        </label>
+          <label class="flex items-start gap-2 bg-slate-900/70 p-2.5 rounded-lg border border-slate-700 cursor-pointer">
+            <input type="checkbox" id="pdf-inc-alimentos" checked class="mt-0.5">
+            <div>
+              <p class="font-semibold text-emerald-300">Alimentos permitidos / regular / evitar</p>
+              <p class="text-[11px] text-slate-400">Clasificación clara y exclusiones del paciente.</p>
+            </div>
+          </label>
 
-        <label class="flex items-start gap-2.5 bg-slate-900/70 p-3 rounded-lg border border-slate-700 cursor-pointer">
-          <input type="checkbox" id="pdf-inc-sintomas" checked class="mt-0.5">
-          <div>
-            <p class="font-semibold text-amber-300">Página adjunta: Qué tener en cuenta con síntomas adversos</p>
-            <p class="text-slate-400">Manejo inicial de náuseas, vómitos, dolor abdominal, saciedad precoz, reflujo y estreñimiento.</p>
-          </div>
-        </label>
+          <label class="flex items-start gap-2 bg-slate-900/70 p-2.5 rounded-lg border border-slate-700 cursor-pointer">
+            <input type="checkbox" id="pdf-inc-ejercicios" checked class="mt-0.5">
+            <div>
+              <p class="font-semibold text-indigo-300">Ejercicio y cuidado muscular</p>
+              <p class="text-[11px] text-slate-400">Fuerza, progresión y precauciones.</p>
+            </div>
+          </label>
 
-        <div>
-          <label class="block text-xs text-slate-400 mb-1">Indicaciones adicionales personalizadas para este paciente (opcional)</label>
-          <textarea id="pdf-indicaciones-extra" rows="2" placeholder="Ej. Tomar agua a pequeños sorbos durante el día; evitar comidas pesadas por la noche..." class="w-full bg-slate-900 border border-slate-700 rounded-lg p-2 text-xs text-slate-100 focus:outline-none focus:border-teal-500"></textarea>
+          <label class="flex items-start gap-2 bg-slate-900/70 p-2.5 rounded-lg border border-slate-700 cursor-pointer">
+            <input type="checkbox" id="pdf-inc-sintomas" checked class="mt-0.5">
+            <div>
+              <p class="font-semibold text-amber-300">Qué tener en cuenta con síntomas</p>
+              <p class="text-[11px] text-slate-400">Náuseas, vómitos, dolor abd., estreñimiento.</p>
+            </div>
+          </label>
+
+          <label class="flex items-start gap-2 bg-slate-900/70 p-2.5 rounded-lg border border-slate-700 cursor-pointer">
+            <input type="checkbox" id="pdf-inc-fuentes" checked class="mt-0.5">
+            <div>
+              <p class="font-semibold text-slate-200">Fuentes de referencia clínica</p>
+              <p class="text-[11px] text-slate-400">Guías de consulta para dieta y fuerza.</p>
+            </div>
+          </label>
+        </div>
+
+        <!-- CONFIGURACIÓN DE DIETA EXTRA Y PREFERENCIAS -->
+        <div class="bg-slate-900/60 p-3.5 rounded-lg border border-teal-500/30 space-y-2.5">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+            <label class="flex items-center gap-2 font-bold text-teal-300 cursor-pointer">
+              <input type="checkbox" id="pdf-usar-dieta-extra" onchange="toggleConfigDietaExtra()">
+              Configurar Dieta Extra / Adaptada para este paciente
+            </label>
+            <div class="flex items-center gap-1.5">
+              <span class="text-[11px] text-slate-400">Plantilla:</span>
+              <select id="pdf-plantilla-dieta" onchange="aplicarPlantillaDieta()" class="bg-slate-950 border border-slate-700 rounded px-2 py-1 text-[11px] text-slate-200 focus:outline-none focus:border-teal-500">
+                <option value="proteina_bajo_carbo">Alta proteína + verduras + bajo carb.</option>
+                <option value="sin_lacteos_cerdo">Sin lácteos ni carne de cerdo</option>
+                <option value="practica_economica">Práctica y económica (alta proteína)</option>
+              </select>
+            </div>
+          </div>
+
+          <div>
+            <label class="block text-xs text-slate-400 mb-1">Alimentos que no le gustan, no tolera o desea excluir</label>
+            <input type="text" id="pdf-alimentos-excluidos" placeholder="Ej. No le gusta el pescado, brócoli o leche entera..." class="w-full bg-slate-950 border border-slate-700 rounded-lg p-2 text-xs text-slate-100 focus:outline-none focus:border-teal-500">
+          </div>
+
+          <div id="bloque-dieta-extra-editor" class="hidden space-y-2 pt-1">
+            <label class="block text-xs text-teal-200 font-semibold">Esquema de Dieta Extra (priorizando proteína y verduras, controlando carbohidratos)</label>
+            <textarea id="pdf-dieta-extra-texto" rows="4" class="w-full bg-slate-950 border border-teal-500/50 rounded-lg p-2 text-xs text-slate-100 focus:outline-none focus:border-teal-400"></textarea>
+          </div>
+        </div>
+
+        <!-- AJUSTES DE EJERCICIO Y NOTAS EXTRA -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs text-slate-400 mb-1">Notas extra de Ejercicio / Fuerza para el paciente</label>
+            <textarea id="pdf-ejercicio-extra" rows="2" placeholder="Ej. 3 días/semana de fuerza + 7,000–8,000 pasos diarios; no entrenar en ayunas si hay mareo..." class="w-full bg-slate-900 border border-slate-700 rounded-lg p-2 text-xs text-slate-100 focus:outline-none focus:border-teal-500"></textarea>
+          </div>
+          <div>
+            <label class="block text-xs text-slate-400 mb-1">Indicaciones adicionales generales (opcional)</label>
+            <textarea id="pdf-indicaciones-extra" rows="2" placeholder="Ej. Priorizar proteína en cada comida antes de los carbohidratos..." class="w-full bg-slate-900 border border-slate-700 rounded-lg p-2 text-xs text-slate-100 focus:outline-none focus:border-teal-500"></textarea>
+          </div>
         </div>
       </div>
 
@@ -564,57 +618,96 @@
       </div>
     </div>
 
-    <!-- HOJA ADJUNTA A: DIETA DIARIA SUGERIDA -->
+    <!-- HOJA ADJUNTA A: DIETA DIARIA / DIETA EXTRA -->
     <div id="pdf-bloque-dieta" class="pdf-page-break">
       <div class="border-b border-slate-300 pb-2 mb-4">
-        <h2 class="text-lg font-bold text-teal-800">GUÍA ADJUNTA: DIETA DIARIA SUGERIDA</h2>
-        <p class="text-xs text-slate-600">Come despacio, detente ante la primera señal de saciedad y prioriza proteína e hidratación.</p>
+        <h2 id="pdf-dieta-titulo" class="text-lg font-bold text-teal-800">GUÍA ADJUNTA: DIETA DIARIA SUGERIDA</h2>
+        <p class="text-xs text-slate-600">Enfoque basado en proteína y verduras con control de carbohidratos para cuidar la masa muscular.</p>
       </div>
 
-      <div class="space-y-3 text-xs text-slate-700">
+      <div id="pdf-excluidos-banner" class="hidden mb-3 p-2.5 rounded border border-amber-300 bg-amber-50 text-xs text-amber-950 pdf-avoid-break">
+        <strong>Preferencias / alimentos excluidos del paciente:</strong> <span id="pdf-excluidos-texto"></span>
+      </div>
+
+      <div id="pdf-dieta-base-contenido" class="space-y-3 text-xs text-slate-700">
         <div class="p-3 rounded border border-slate-200 bg-slate-50 pdf-avoid-break">
           <p class="font-bold text-slate-900 mb-1">Desayuno (en los primeros 60–90 min al despertar)</p>
-          <p>Fuente principal de proteína (huevos, yogur griego/natural bajo en grasa o queso fresco) + porción pequeña de fruta o pan integral, sin forzar volumen si hay saciedad temprana.</p>
+          <p>Empieza por la proteína (huevos, yogur griego o natural sin azúcar, queso cottage/fresco o proteína bien tolerada) y suma una porción pequeña de verdura o fruta baja en carga glucémica. Evita forzar volumen si aparece saciedad temprana.</p>
         </div>
         <div class="p-3 rounded border border-slate-200 bg-slate-50 pdf-avoid-break">
           <p class="font-bold text-slate-900 mb-1">Comida / Almuerzo principal</p>
-          <p>Mitad del plato con verduras cocidas o ensalada de fácil digestión, un cuarto con proteína magra (pollo, pescado, pavo, cortes magros o legumbres toleradas) y un cuarto con carbohidrato complejo moderado (arroz, papa, camote o quinua).</p>
+          <p>Prioriza proteína magra (pollo, pescado, pavo, cortes magros, huevos o tofu) + abundante verdura/vegetales. Mantén los carbohidratos (arroz, papa, camote, quinua o legumbres) en porciones pequeñas o moderadas según tolerancia y actividad física.</p>
         </div>
         <div class="p-3 rounded border border-slate-200 bg-slate-50 pdf-avoid-break">
           <p class="font-bold text-slate-900 mb-1">Cena ligera (al menos 2–3 horas antes de acostarse)</p>
-          <p>Porción moderada y suave: proteína magra + vegetales cocidos. Evitar cenas abundantes o muy grasosas para prevenir reflujo nocturno.</p>
+          <p>Proteína magra + verduras cocidas o salteadas con poca grasa; reduce o evita carbohidratos densos por la noche para facilitar el vaciamiento gástrico y evitar reflujo.</p>
         </div>
         <div class="p-3 rounded border border-slate-200 bg-slate-50 pdf-avoid-break">
           <p class="font-bold text-slate-900 mb-1">Colaciones e Hidratación</p>
-          <p>Solo si hay hambre real o requerimiento proteico: snack proteico ligero. Agua constante en sorbos a lo largo del día (meta orientativa de 2 a 2.5 L según tolerancia y indicación médica).</p>
+          <p>Si necesitas un snack para llegar a tu meta proteica o calmar hambre real, elige opciones proteicas ligeras. Toma agua en sorbos durante el día (meta orientativa de 2 a 2.5 L según tolerancia e indicación médica).</p>
         </div>
       </div>
+
+      <div id="pdf-dieta-extra-contenido" class="hidden p-3.5 rounded border border-teal-300 bg-teal-50/50 text-xs text-slate-800 whitespace-pre-line pdf-avoid-break"></div>
     </div>
 
     <!-- HOJA ADJUNTA B: ALIMENTOS PERMITIDOS, A REGULAR Y NO PERMITIDOS -->
     <div id="pdf-bloque-alimentos" class="pdf-page-break">
       <div class="border-b border-slate-300 pb-2 mb-4">
         <h2 class="text-lg font-bold text-emerald-800">GUÍA ADJUNTA: CLASIFICACIÓN DE ALIMENTOS</h2>
-        <p class="text-xs text-slate-600">Orientación práctica durante el tratamiento con tirzepatida.</p>
+        <p class="text-xs text-slate-600">Orientación práctica para priorizar proteína y verduras y reducir molestias digestivas.</p>
       </div>
 
       <div class="space-y-3 text-xs">
         <div class="p-3 rounded border border-emerald-300 bg-emerald-50/60 pdf-avoid-break">
-          <p class="font-bold text-emerald-900 mb-1">1. Alimentos Permitidos (Base diaria)</p>
-          <p class="text-slate-700">Pescados, pollo sin piel, pavo, huevos, lácteos bajos en grasa o fermentados bien tolerados; verduras cocidas y crudas según tolerancia; frutas enteras moderadas; grasas saludables en pequeñas cantidades (aceite de oliva, aguacate/palta, frutos secos).</p>
+          <p class="font-bold text-emerald-900 mb-1">1. Alimentos Permitidos (Base diaria: Proteína y Verduras)</p>
+          <p class="text-slate-700">Pescados, pollo sin piel, pavo, carnes magras, huevos, lácteos bajos en grasa o fermentados bien tolerados; verduras y hortalizas variadas (espinaca, calabacín, pepino, ejotes/vainitas, brócoli, pimientos, lechuga); grasas saludables en porciones controladas (aceite de oliva, aguacate/palta, frutos secos).</p>
         </div>
         <div class="p-3 rounded border border-amber-300 bg-amber-50/60 pdf-avoid-break">
-          <p class="font-bold text-amber-900 mb-1">2. Alimentos a Regular / Moderar</p>
-          <p class="text-slate-700">Carbohidratos densos (arroz, pastas, papas, pan, avena, legumbres), café, té, cítricos, tomate y alimentos muy fibrosos si notas pesadez o estreñimiento: ajusta porciones según saciedad y tolerancia digestiva.</p>
+          <p class="font-bold text-amber-900 mb-1">2. Alimentos a Regular / Moderar (Carbohidratos y Tolerancia)</p>
+          <p class="text-slate-700">Arroz, papa, camote, yuca, avena, pan integral, pastas y legumbres: se regulan en cantidad para no desplazar la proteína ni frenar el progreso metabólico. También moderar café, té, cítricos, tomate o fibra muy abundante si generan pesadez o estreñimiento.</p>
         </div>
         <div class="p-3 rounded border border-rose-300 bg-rose-50/60 pdf-avoid-break">
           <p class="font-bold text-rose-900 mb-1">3. Alimentos No Permitidos o a Evitar</p>
-          <p class="text-slate-700">Frituras, rebozados y comidas altas en grasa; ultraprocesados, bollería y azúcares simples en exceso; bebidas azucaradas o con gas en exceso; alcohol en grandes cantidades (aumenta riesgo de náuseas, reflujo o malestar gastrointestinal).</p>
+          <p class="text-slate-700">Frituras, rebozados y comidas muy grasosas; ultraprocesados, bollería, dulces y bebidas azucaradas; exceso de alcohol o bebidas muy gasificadas (favorecen náuseas, reflujo, distensión o vómitos al enlentecerse el vaciamiento gástrico).</p>
         </div>
       </div>
     </div>
 
-    <!-- HOJA ADJUNTA C: QUÉ TENER EN CUENTA CON SÍNTOMAS ADVERSOS -->
+    <!-- HOJA ADJUNTA C: EJERCICIOS Y CUIDADO DE MASA MUSCULAR -->
+    <div id="pdf-bloque-ejercicios" class="pdf-page-break">
+      <div class="border-b border-slate-300 pb-2 mb-4">
+        <h2 class="text-lg font-bold text-indigo-800">GUÍA ADJUNTA: EJERCICIO Y PRESERVACIÓN MUSCULAR</h2>
+        <p class="text-xs text-slate-600">Clave para perder grasa corporal manteniendo fuerza y masa muscular durante el tratamiento.</p>
+      </div>
+
+      <div class="space-y-3 text-xs text-slate-700">
+        <div class="p-3 rounded border border-indigo-200 bg-indigo-50/50 pdf-avoid-break">
+          <p class="font-bold text-indigo-950 mb-1">Recomendaciones principales de entrenamiento</p>
+          <ul class="list-disc pl-5 space-y-1">
+            <li><strong>Entrenamiento de fuerza / resistencia (2 a 4 días/semana):</strong> ejercicios multiarticulares o con peso/bandas/autocarga para estimular el músculo y evitar la pérdida de masa magra.</li>
+            <li><strong>Movimiento diario (pasos / cardio suave):</strong> caminar a paso ligero o actividad aeróbica moderada para sumar gasto energético y mejorar sensibilidad a la insulina.</li>
+            <li><strong>Sobrecarga progresiva gradual:</strong> aumentar repeticiones, control del movimiento o carga de forma progresiva según tolerancia y técnica.</li>
+          </ul>
+        </div>
+
+        <div class="p-3 rounded border border-slate-200 bg-slate-50 pdf-avoid-break">
+          <p class="font-bold text-slate-900 mb-1">Qué tener en cuenta para entrenar mejor y evitar molestias</p>
+          <ul class="list-disc pl-5 space-y-1">
+            <li><strong>Aporte proteico e hidratación:</strong> asegurar suficiente proteína diaria y beber agua antes, durante y después del ejercicio (especialmente si hubo poca ingesta o síntomas digestivos).</li>
+            <li><strong>Evitar entrenar con déficit extremo o mareos:</strong> si comes muy poco por saciedad marcada o náuseas, haz una colación ligera previa y evita cambios bruscos de postura o esfuerzos intensos sin haberte hidratado.</li>
+            <li><strong>Calentamiento, técnica y descanso:</strong> calentar 5–10 minutos, priorizar buena técnica sobre el peso y respetar días de recuperación muscular.</li>
+          </ul>
+        </div>
+
+        <div id="pdf-ejercicio-extra-box" class="hidden p-3 rounded border border-indigo-300 bg-indigo-50 text-xs text-slate-800 pdf-avoid-break">
+          <p class="font-bold text-indigo-950 mb-1">Ajustes de ejercicio para este paciente:</p>
+          <p id="pdf-ejercicio-extra-texto"></p>
+        </div>
+      </div>
+    </div>
+
+    <!-- HOJA ADJUNTA D: QUÉ TENER EN CUENTA CON SÍNTOMAS ADVERSOS -->
     <div id="pdf-bloque-sintomas" class="pdf-page-break">
       <div class="border-b border-slate-300 pb-2 mb-4">
         <h2 class="text-lg font-bold text-amber-800">GUÍA ADJUNTA: SÍNTOMAS ADVERSOS Y SEÑALES DE ALARMA</h2>
@@ -640,6 +733,29 @@
         </div>
       </div>
     </div>
+
+    <!-- HOJA ADJUNTA E: FUENTES DE REFERENCIA CLÍNICA -->
+    <div id="pdf-bloque-fuentes" class="pdf-page-break">
+      <div class="border-b border-slate-300 pb-2 mb-4">
+        <h2 class="text-lg font-bold text-slate-800">REFERENCIAS Y FUENTES DE CONSULTA CLÍNICA</h2>
+        <p class="text-xs text-slate-600">Marcos de referencia habituales para diseño nutricional, preservación de masa magra y actividad física.</p>
+      </div>
+
+      <div class="space-y-2.5 text-xs text-slate-700 pdf-avoid-break">
+        <div class="p-3 rounded border border-slate-200 bg-slate-50">
+          <p class="font-bold text-slate-900">1. Guías clínicas de obesidad y terapia basada en incretinas (GIP / GLP-1)</p>
+          <p>Recomendaciones de titulación gradual, manejo de síntomas gastrointestinales y acompañamiento nutricional estructurado para evitar déficits y pérdida excesiva de masa magra.</p>
+        </div>
+        <div class="p-3 rounded border border-slate-200 bg-slate-50">
+          <p class="font-bold text-slate-900">2. Guías de nutrición clínica y soporte proteico en pérdida de peso (ESPEN / guías de composición corporal)</p>
+          <p>Prioridad en ingesta proteica adecuada distribuida en el día, verduras/micronutrientes y control calórico/de carbohidratos refinados para proteger el músculo esquelético.</p>
+        </div>
+        <div class="p-3 rounded border border-slate-200 bg-slate-50">
+          <p class="font-bold text-slate-900">3. Guías de actividad física y entrenamiento de fuerza (OMS / ACSM)</p>
+          <p>Combinación de ejercicios de fortalecimiento muscular al menos 2–3 días por semana y actividad aeróbica/caminata regular para mejorar salud cardiometabólica y composición corporal.</p>
+        </div>
+      </div>
+    </div>
   </div>
 
   <!-- SCRIPT LÓGICO DE LA APP -->
@@ -653,13 +769,36 @@
 
     const DOSIS_ESTANDAR = ['2.5', '5.0', '7.5', '10.0', '12.5', '15.0'];
 
+    const PLANTILLAS_DIETA = {
+      proteina_bajo_carbo: `• Desayuno: 2–3 huevos revueltos o tortilla con espinaca/champiñones + 1 porción pequeña de queso fresco o yogur natural sin azúcar.\n• Media mañana (si hay hambre): yogur griego sin azúcar o puñado pequeño de frutos secos.\n• Comida: 120–150 g de pollo, pescado o carne magra + ensalada/verduras abundantes + 3–4 cucharadas de arroz, papa o quinua (opcional según saciedad).\n• Merienda / tarde: infusión o agua + porción pequeña de proteína si hubo poco apetito en la comida.\n• Cena: pescado o pollo a la plancha + verduras cocidas al vapor (sin harinas ni azúcares).`,
+      sin_lacteos_cerdo: `• Desayuno: huevos al gusto con vegetales salteados + 1 rebanada de pan integral o media palta/aguacate.\n• Comida: pollo, res magra o pescado al horno/plancha + abundante verdura cocida o cruda + porción moderada de camote, papa o arroz.\n• Cena: tortilla de claras/huevos con verduras o proteína magra + vegetales al vapor.\n• Hidratación: agua natural y caldos ligeros desgrasados durante el día.`,
+      practica_economica: `• Desayuno: huevos revueltos con tomate/cebolla o avena cocida con huevo/yogur (porción moderada).\n• Comida: pollo o atún al agua + verduras de estación (repollo, zanahoria, zapallo/calabacín, ensalada) + porción controlada de arroz o papa.\n• Cena: porción pequeña de la comida del mediodía o huevos/vegetales cocidos con poca grasa.\n• Clave: priorizar siempre primero la proteína y las verduras del plato.`
+    };
+
     document.addEventListener('DOMContentLoaded', () => {
       cargarPacientes();
       document.getElementById('c-fecha').valueAsDate = new Date();
+      document.getElementById('pdf-dieta-extra-texto').value = PLANTILLAS_DIETA.proteina_bajo_carbo;
       toggleApartadoFemenino();
       toggleDetalleAnticonceptivo();
       toggleDosisPersonalizada();
+      toggleConfigDietaExtra();
     });
+
+    function toggleConfigDietaExtra() {
+      const activa = document.getElementById('pdf-usar-dieta-extra').checked;
+      document.getElementById('bloque-dieta-extra-editor').classList.toggle('hidden', !activa);
+    }
+
+    function aplicarPlantillaDieta() {
+      const clave = document.getElementById('pdf-plantilla-dieta').value;
+      const textoArea = document.getElementById('pdf-dieta-extra-texto');
+      if (PLANTILLAS_DIETA[clave]) {
+        textoArea.value = PLANTILLAS_DIETA[clave];
+      }
+      document.getElementById('pdf-usar-dieta-extra').checked = true;
+      toggleConfigDietaExtra();
+    }
 
     function toggleApartadoFemenino() {
       const sexo = document.getElementById('p-sexo').value;
@@ -1082,9 +1221,11 @@
       const incResumen = document.getElementById('pdf-inc-resumen').checked;
       const incDieta = document.getElementById('pdf-inc-dieta').checked;
       const incAlimentos = document.getElementById('pdf-inc-alimentos').checked;
+      const incEjercicios = document.getElementById('pdf-inc-ejercicios').checked;
       const incSintomas = document.getElementById('pdf-inc-sintomas').checked;
+      const incFuentes = document.getElementById('pdf-inc-fuentes').checked;
 
-      if (!incResumen && !incDieta && !incAlimentos && !incSintomas) {
+      if (!incResumen && !incDieta && !incAlimentos && !incEjercicios && !incSintomas && !incFuentes) {
         alert('Selecciona al menos una sección o guía adjunta para generar el PDF.');
         return;
       }
@@ -1094,13 +1235,16 @@
       document.getElementById('pdf-bloque-resumen').style.display = incResumen ? 'block' : 'none';
       document.getElementById('pdf-bloque-dieta').style.display = incDieta ? 'block' : 'none';
       document.getElementById('pdf-bloque-alimentos').style.display = incAlimentos ? 'block' : 'none';
+      document.getElementById('pdf-bloque-ejercicios').style.display = incEjercicios ? 'block' : 'none';
       document.getElementById('pdf-bloque-sintomas').style.display = incSintomas ? 'block' : 'none';
+      document.getElementById('pdf-bloque-fuentes').style.display = incFuentes ? 'block' : 'none';
 
-      // Gestionar saltos de página solo entre bloques visibles
       const bloquesAdjuntos = [
         document.getElementById('pdf-bloque-dieta'),
         document.getElementById('pdf-bloque-alimentos'),
-        document.getElementById('pdf-bloque-sintomas')
+        document.getElementById('pdf-bloque-ejercicios'),
+        document.getElementById('pdf-bloque-sintomas'),
+        document.getElementById('pdf-bloque-fuentes')
       ];
       let hayContenidoPrevio = incResumen;
       bloquesAdjuntos.forEach(bloque => {
@@ -1141,9 +1285,9 @@
       document.getElementById('pdf-perimetro-actual').innerText = `Perímetro abdominal actual: ${perimTexto}`;
 
       const recs = [
-        "Mantener ingesta hídrica mínima de 2.0 a 2.5 litros de agua al día.",
-        "Priorizar consumo de proteína limpia (1.2g a 1.5g por kg de peso) para preservar masa magra.",
-        "Realizar actividad física de fuerza o resistencia al menos 3 veces por semana."
+        "Priorizar proteínas y verduras en cada comida, moderando carbohidratos para proteger la masa muscular.",
+        "Mantener ingesta hídrica adecuada (orientativa 2.0 a 2.5 litros de agua al día según tolerancia).",
+        "Combinar entrenamiento de fuerza/resistencia con caminata o actividad diaria regular."
       ];
 
       if (p.sexo === 'Femenino' && p.usa_anticonceptivos && p.usa_anticonceptivos.toLowerCase().includes('pastilla')) {
@@ -1152,7 +1296,7 @@
 
       if (ultimaConsulta && ultimaConsulta.sintomas) {
         if (ultimaConsulta.sintomas.includes('Estreñimiento')) {
-          recs.push("Incrementar fibra dietética y valorar suplementación con citrato de magnesio por la noche.");
+          recs.push("Incrementar fibra dietética tolerable, agua y movimiento; valorar suplementación con citrato de magnesio si corresponde.");
         }
         if (ultimaConsulta.sintomas.includes('Náuseas')) {
           recs.push("Dividir las comidas en porciones más pequeñas y evitar grasas saturadas o condimentos irritantes.");
@@ -1174,6 +1318,43 @@
         extraBox.classList.remove('hidden');
       } else {
         extraBox.classList.add('hidden');
+      }
+
+      // Dieta extra / excluidos
+      const excluidosTexto = (document.getElementById('pdf-alimentos-excluidos')?.value || '').trim();
+      const excluidosBanner = document.getElementById('pdf-excluidos-banner');
+      if (excluidosTexto) {
+        document.getElementById('pdf-excluidos-texto').innerText = excluidosTexto;
+        excluidosBanner.classList.remove('hidden');
+      } else {
+        excluidosBanner.classList.add('hidden');
+      }
+
+      const usarDietaExtra = document.getElementById('pdf-usar-dieta-extra').checked;
+      const dietaExtraTexto = (document.getElementById('pdf-dieta-extra-texto')?.value || '').trim();
+      const dietaBaseEl = document.getElementById('pdf-dieta-base-contenido');
+      const dietaExtraEl = document.getElementById('pdf-dieta-extra-contenido');
+      const dietaTituloEl = document.getElementById('pdf-dieta-titulo');
+
+      if (usarDietaExtra && dietaExtraTexto) {
+        dietaTituloEl.innerText = 'GUÍA ADJUNTA: DIETA EXTRA PERSONALIZADA';
+        dietaExtraEl.innerText = dietaExtraTexto;
+        dietaExtraEl.classList.remove('hidden');
+        dietaBaseEl.classList.add('hidden');
+      } else {
+        dietaTituloEl.innerText = 'GUÍA ADJUNTA: DIETA DIARIA SUGERIDA';
+        dietaExtraEl.classList.add('hidden');
+        dietaBaseEl.classList.remove('hidden');
+      }
+
+      // Ejercicio extra
+      const ejercicioExtraTexto = (document.getElementById('pdf-ejercicio-extra')?.value || '').trim();
+      const ejercicioExtraBox = document.getElementById('pdf-ejercicio-extra-box');
+      if (ejercicioExtraTexto) {
+        document.getElementById('pdf-ejercicio-extra-texto').innerText = ejercicioExtraTexto;
+        ejercicioExtraBox.classList.remove('hidden');
+      } else {
+        ejercicioExtraBox.classList.add('hidden');
       }
 
       cerrarModales();
