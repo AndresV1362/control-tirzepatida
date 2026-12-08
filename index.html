@@ -27,10 +27,11 @@
         margin: 0 !important;
         padding: 0 !important;
       }
-      body > :not(#printable-report) {
+
+      body.print-menu-directo > :not(#printable-menu-directo) {
         display: none !important;
       }
-      #printable-report {
+      body.print-menu-directo #printable-menu-directo {
         display: block !important;
         visibility: visible !important;
         position: static !important;
@@ -41,9 +42,28 @@
         background: #ffffff !important;
         color: #0f172a !important;
       }
-      #printable-report * {
+      body.print-menu-directo #printable-menu-directo * {
         visibility: visible !important;
       }
+
+      body:not(.print-menu-directo) > :not(#printable-report) {
+        display: none !important;
+      }
+      body:not(.print-menu-directo) #printable-report {
+        display: block !important;
+        visibility: visible !important;
+        position: static !important;
+        width: 100% !important;
+        max-width: 100% !important;
+        margin: 0 !important;
+        padding: 0 !important;
+        background: #ffffff !important;
+        color: #0f172a !important;
+      }
+      body:not(.print-menu-directo) #printable-report * {
+        visibility: visible !important;
+      }
+
       .pdf-page-break {
         break-before: page;
         page-break-before: always;
@@ -66,7 +86,7 @@
   </script>
 
   <!-- NAVBAR -->
-  <nav class="bg-slate-800 border-b border-slate-700 px-4 py-3 sticky top-0 z-50 flex justify-between items-center shadow-lg">
+  <nav class="bg-slate-800 border-b border-slate-700 px-4 py-3 sticky top-0 z-50 flex justify-between items-center shadow-lg gap-2">
     <div class="flex items-center space-x-3">
       <div class="bg-teal-500 text-slate-900 p-2 rounded-lg font-bold text-lg">
         <i class="fa-solid fa-syringe"></i>
@@ -80,9 +100,14 @@
       </div>
     </div>
     
-    <button onclick="abrirModalNuevoPaciente()" class="bg-teal-500 hover:bg-teal-400 text-slate-950 font-semibold px-3 py-1.5 rounded-lg text-sm flex items-center gap-2 transition">
-      <i class="fa-solid fa-user-plus"></i> <span class="hidden sm:inline">Historia Clínica / Nuevo Paciente</span>
-    </button>
+    <div class="flex items-center gap-2">
+      <button type="button" onclick="abrirModalMenuReferencial()" class="bg-emerald-500/15 hover:bg-emerald-500/25 text-emerald-300 border border-emerald-500/40 font-semibold px-3 py-1.5 rounded-lg text-xs sm:text-sm flex items-center gap-2 transition">
+        <i class="fa-solid fa-utensils"></i> <span class="hidden sm:inline">Menú Referencial</span>
+      </button>
+      <button type="button" onclick="abrirModalNuevoPaciente()" class="bg-teal-500 hover:bg-teal-400 text-slate-950 font-semibold px-3 py-1.5 rounded-lg text-xs sm:text-sm flex items-center gap-2 transition">
+        <i class="fa-solid fa-user-plus"></i> <span class="hidden sm:inline">Historia Clínica / Nuevo Paciente</span>
+      </button>
+    </div>
   </nav>
 
   <!-- CONTENIDO PRINCIPAL -->
@@ -116,7 +141,7 @@
         <div>
           <h2 id="view-nombre" class="text-2xl font-bold text-teal-400">Selecciona un paciente</h2>
           <p id="view-detalles" class="text-slate-400 text-sm">Haz clic en la lista de la izquierda para ver su historia clínica, reconsultas y reportes.</p>
-          <div id="view-hc-resumen" class="text-xs text-slate-300 mt-2.5 hidden bg-slate-900/70 border border-slate-700 rounded-lg p-3 space-y-1"></div>
+          <div id="view-hc-resumen" class="text-xs text-slate-300 mt-2.5 hidden bg-slate-900/70 border border-slate-700 rounded-lg p-3 space-y-1.5"></div>
         </div>
         <div id="acciones-paciente" class="hidden flex flex-wrap gap-2">
           <button onclick="abrirModalNuevaConsulta()" class="bg-teal-500 hover:bg-teal-400 text-slate-950 font-semibold px-3.5 py-2 rounded-lg text-xs sm:text-sm flex items-center gap-2 transition shadow">
@@ -202,11 +227,11 @@
 
   <!-- MODAL: HISTORIA CLÍNICA (CREAR O EDITAR PACIENTE) -->
   <div id="modal-paciente" class="fixed inset-0 bg-slate-950/80 backdrop-blur-sm hidden flex justify-center items-center p-4 z-50 overflow-y-auto">
-    <div class="bg-slate-800 rounded-xl p-6 border border-slate-700 max-w-2xl w-full shadow-2xl my-8 max-h-[90vh] overflow-y-auto">
+    <div class="bg-slate-800 rounded-xl p-6 border border-slate-700 max-w-3xl w-full shadow-2xl my-8 max-h-[90vh] overflow-y-auto">
       <div class="flex justify-between items-center border-b border-slate-700 pb-3 mb-4">
         <div>
           <h3 id="modal-paciente-titulo" class="text-lg font-bold text-teal-400">Historia Clínica Inicial</h3>
-          <p id="modal-paciente-subtitulo" class="text-xs text-slate-400">Completa la evaluación basal antes de registrar al paciente.</p>
+          <p id="modal-paciente-subtitulo" class="text-xs text-slate-400">Completa la evaluación basal, calculadoras y laboratorios de ingreso.</p>
         </div>
         <button type="button" onclick="cerrarModales()" class="text-slate-400 hover:text-slate-200">
           <i class="fa-solid fa-xmark text-lg"></i>
@@ -224,13 +249,13 @@
             </div>
             <div>
               <label class="block text-xs text-slate-400 mb-1">Edad *</label>
-              <input type="number" id="p-edad" required min="1" max="120" class="w-full bg-slate-900 border border-slate-700 rounded-lg p-2 text-sm text-slate-100 focus:outline-none focus:border-teal-500">
+              <input type="number" id="p-edad" oninput="recalcularCalculadorasHC()" required min="1" max="120" class="w-full bg-slate-900 border border-slate-700 rounded-lg p-2 text-sm text-slate-100 focus:outline-none focus:border-teal-500">
             </div>
           </div>
           <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
             <div>
               <label class="block text-xs text-slate-400 mb-1">Sexo *</label>
-              <select id="p-sexo" onchange="toggleApartadoFemenino()" class="w-full bg-slate-900 border border-slate-700 rounded-lg p-2 text-sm text-slate-100 focus:outline-none focus:border-teal-500">
+              <select id="p-sexo" onchange="toggleApartadoFemenino(); recalcularCalculadorasHC();" class="w-full bg-slate-900 border border-slate-700 rounded-lg p-2 text-sm text-slate-100 focus:outline-none focus:border-teal-500">
                 <option value="Femenino">Femenino</option>
                 <option value="Masculino">Masculino</option>
                 <option value="Otro / Prefiere no indicar">Otro / Prefiere no indicar</option>
@@ -280,17 +305,17 @@
           </div>
         </div>
 
-        <!-- 2. Antropometría Basal (AMBOS) -->
+        <!-- 2. Antropometría Basal y Calculadoras -->
         <div class="bg-slate-900/60 p-3.5 rounded-lg border border-slate-700/80 space-y-3">
-          <p class="text-xs font-bold uppercase tracking-wider text-teal-300">2. Antropometría Basal</p>
+          <p class="text-xs font-bold uppercase tracking-wider text-teal-300">2. Antropometría Basal y Calculadoras Clínicas</p>
           <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
             <div>
-              <label class="block text-xs text-slate-400 mb-1">Estatura (cm) *</label>
-              <input type="number" id="p-altura" required min="80" max="250" placeholder="ej. 165" class="w-full bg-slate-900 border border-slate-700 rounded-lg p-2 text-sm text-slate-100 focus:outline-none focus:border-teal-500">
+              <label class="block text-xs text-slate-400 mb-1">Estatura / Talla (cm) *</label>
+              <input type="number" id="p-altura" oninput="recalcularCalculadorasHC()" required min="80" max="250" placeholder="ej. 165" class="w-full bg-slate-900 border border-slate-700 rounded-lg p-2 text-sm text-slate-100 focus:outline-none focus:border-teal-500">
             </div>
             <div>
               <label class="block text-xs text-slate-400 mb-1">Peso Inicial (kg) *</label>
-              <input type="number" step="0.1" id="p-peso" required min="20" max="350" class="w-full bg-slate-900 border border-slate-700 rounded-lg p-2 text-sm text-slate-100 focus:outline-none focus:border-teal-500">
+              <input type="number" step="0.1" id="p-peso" oninput="recalcularCalculadorasHC()" required min="20" max="350" class="w-full bg-slate-900 border border-slate-700 rounded-lg p-2 text-sm text-slate-100 focus:outline-none focus:border-teal-500">
             </div>
             <div>
               <label class="block text-xs text-slate-400 mb-1">Peso Meta (kg) *</label>
@@ -298,14 +323,53 @@
             </div>
             <div>
               <label class="block text-xs text-slate-400 mb-1">Perímetro Abd. Inicial (cm) *</label>
-              <input type="number" step="0.1" id="p-perimetro-inicial" required min="40" max="250" placeholder="ej. 98.0" class="w-full bg-slate-900 border border-slate-700 rounded-lg p-2 text-sm text-slate-100 focus:outline-none focus:border-teal-500">
+              <input type="number" step="0.1" id="p-perimetro-inicial" oninput="recalcularCalculadorasHC()" required min="40" max="250" placeholder="ej. 98.0" class="w-full bg-slate-900 border border-slate-700 rounded-lg p-2 text-sm text-slate-100 focus:outline-none focus:border-teal-500">
+            </div>
+          </div>
+
+          <!-- PANEL CALCULADORAS EN HC -->
+          <div class="bg-slate-950/70 border border-slate-700 rounded-lg p-3 space-y-2.5 text-xs">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <span class="font-semibold text-teal-300"><i class="fa-solid fa-calculator mr-1"></i> Calculadoras: IMC, Talla/Perímetro (ICA) y CKD-EPI</span>
+              <div class="flex items-center gap-2">
+                <label class="text-slate-400">Creatinina (mg/dL):</label>
+                <input type="number" step="0.01" id="p-creatinina-calc" oninput="recalcularCalculadorasHC()" placeholder="ej. 0.9" class="w-24 bg-slate-900 border border-slate-700 rounded px-2 py-1 text-xs text-slate-100 focus:outline-none focus:border-teal-500">
+              </div>
+            </div>
+            <div id="calc-hc-resultados" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2 text-[11px]">
+              <div class="bg-slate-900 p-2 rounded border border-slate-800">
+                <p class="text-slate-400">IMC Basal</p>
+                <p id="calc-hc-imc" class="font-bold text-slate-100 mt-0.5">--</p>
+              </div>
+              <div class="bg-slate-900 p-2 rounded border border-slate-800">
+                <p class="text-slate-400">Talla / Perím. Abd. (ICA)</p>
+                <p id="calc-hc-ica" class="font-bold text-slate-100 mt-0.5">--</p>
+              </div>
+              <div class="bg-slate-900 p-2 rounded border border-slate-800">
+                <p class="text-slate-400">CKD-EPI (TFGe 2021)</p>
+                <p id="calc-hc-ckd" class="font-bold text-slate-100 mt-0.5">--</p>
+              </div>
+              <div class="bg-slate-900 p-2 rounded border border-slate-800">
+                <p class="text-slate-400">Peso Ideal / Ajustado</p>
+                <p id="calc-hc-peso-ref" class="font-bold text-slate-100 mt-0.5">--</p>
+              </div>
             </div>
           </div>
         </div>
 
-        <!-- 3. Antecedentes y Plan Inicial -->
+        <!-- 3. Antecedentes, Laboratorios de Ingreso y Plan Inicial -->
         <div class="bg-slate-900/60 p-3.5 rounded-lg border border-slate-700/80 space-y-3">
-          <p class="text-xs font-bold uppercase tracking-wider text-teal-300">3. Antecedentes Clínicos y Plan Inicial</p>
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <p class="text-xs font-bold uppercase tracking-wider text-teal-300">3. Antecedentes, Laboratorios y Plan Inicial</p>
+            <button type="button" onclick="abrirModalLaboratorios('hc')" class="bg-indigo-500/20 hover:bg-indigo-500/30 text-indigo-300 border border-indigo-500/40 px-3 py-1 rounded-lg text-xs font-semibold flex items-center gap-1.5 transition">
+              <i class="fa-solid fa-flask-vial"></i> Laboratorios (<span id="hc-contador-labs">0</span>)
+            </button>
+          </div>
+
+          <div id="hc-labs-preview" class="text-[11px] text-slate-300 bg-slate-950/60 border border-slate-800 rounded-lg p-2">
+            Sin laboratorios de ingreso registrados aún. Usa el botón <strong>Laboratorios</strong> para añadir exámenes con su fecha.
+          </div>
+
           <div>
             <label class="block text-xs text-slate-400 mb-1">Antecedentes Médicos Relevantes (HTA, DM2, SOP, tiroides, pancreatitis, etc.)</label>
             <textarea id="p-antecedentes" rows="2" placeholder="Ej. HTA, DM2 / prediabetes, resistencia a la insulina..." class="w-full bg-slate-900 border border-slate-700 rounded-lg p-2 text-sm text-slate-100 focus:outline-none focus:border-teal-500"></textarea>
@@ -340,13 +404,13 @@
     </div>
   </div>
 
-  <!-- MODAL: CREAR O EDITAR RECONSULTA (CON SOAP Y CAMPOS EXCLUSIVOS) -->
+  <!-- MODAL: CREAR O EDITAR RECONSULTA (CON SOAP, CALCULADORAS Y LABORATORIOS) -->
   <div id="modal-consulta" class="fixed inset-0 bg-slate-950/80 backdrop-blur-sm hidden flex justify-center items-center p-4 z-50 overflow-y-auto">
-    <div class="bg-slate-800 rounded-xl p-6 border border-slate-700 max-w-2xl w-full shadow-2xl my-8 max-h-[90vh] overflow-y-auto">
+    <div class="bg-slate-800 rounded-xl p-6 border border-slate-700 max-w-3xl w-full shadow-2xl my-8 max-h-[90vh] overflow-y-auto">
       <div class="flex justify-between items-center border-b border-slate-700 pb-3 mb-4">
         <div>
           <h3 id="modal-consulta-titulo" class="text-lg font-bold text-teal-400">Registrar Reconsulta</h3>
-          <p id="modal-consulta-subtitulo" class="text-xs text-slate-400">Seguimiento antropométrico, microdosis/dosis, síntomas y evolución SOAP.</p>
+          <p id="modal-consulta-subtitulo" class="text-xs text-slate-400">Seguimiento antropométrico, calculadoras, laboratorios, síntomas y SOAP.</p>
         </div>
         <button type="button" onclick="cerrarModales()" class="text-slate-400 hover:text-slate-200">
           <i class="fa-solid fa-xmark text-lg"></i>
@@ -361,11 +425,46 @@
           </div>
           <div>
             <label class="block text-xs text-slate-400 mb-1">Peso Hoy (kg) *</label>
-            <input type="number" step="0.1" id="c-peso" required class="w-full bg-slate-900 border border-slate-700 rounded-lg p-2 text-sm text-slate-100 focus:outline-none focus:border-teal-500">
+            <input type="number" step="0.1" id="c-peso" oninput="recalcularCalculadorasConsulta()" required class="w-full bg-slate-900 border border-slate-700 rounded-lg p-2 text-sm text-slate-100 focus:outline-none focus:border-teal-500">
           </div>
           <div>
             <label class="block text-xs text-slate-400 mb-1">Perímetro Abd. (cm) *</label>
-            <input type="number" step="0.1" id="c-perimetro" required placeholder="ej. 94.5" class="w-full bg-slate-900 border border-slate-700 rounded-lg p-2 text-sm text-slate-100 focus:outline-none focus:border-teal-500">
+            <input type="number" step="0.1" id="c-perimetro" oninput="recalcularCalculadorasConsulta()" required placeholder="ej. 94.5" class="w-full bg-slate-900 border border-slate-700 rounded-lg p-2 text-sm text-slate-100 focus:outline-none focus:border-teal-500">
+          </div>
+        </div>
+
+        <!-- PANEL CALCULADORAS Y BOTÓN LABORATORIOS EN RECONSULTA -->
+        <div class="bg-slate-950/70 border border-slate-700 rounded-lg p-3 space-y-2.5 text-xs">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <span class="font-semibold text-teal-300"><i class="fa-solid fa-calculator mr-1"></i> Calculadoras en Reconsulta</span>
+            <div class="flex flex-wrap items-center gap-2">
+              <label class="text-slate-400">Creatinina (mg/dL):</label>
+              <input type="number" step="0.01" id="c-creatinina-calc" oninput="recalcularCalculadorasConsulta()" placeholder="ej. 0.9" class="w-24 bg-slate-900 border border-slate-700 rounded px-2 py-1 text-xs text-slate-100 focus:outline-none focus:border-teal-500">
+              <button type="button" onclick="abrirModalLaboratorios('consulta')" class="bg-indigo-500/20 hover:bg-indigo-500/30 text-indigo-300 border border-indigo-500/40 px-2.5 py-1 rounded-lg text-xs font-semibold flex items-center gap-1.5 transition">
+                <i class="fa-solid fa-flask-vial"></i> Laboratorios (<span id="c-contador-labs">0</span>)
+              </button>
+            </div>
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2 text-[11px]">
+            <div class="bg-slate-900 p-2 rounded border border-slate-800">
+              <p class="text-slate-400">IMC Actual</p>
+              <p id="calc-c-imc" class="font-bold text-slate-100 mt-0.5">--</p>
+            </div>
+            <div class="bg-slate-900 p-2 rounded border border-slate-800">
+              <p class="text-slate-400">Talla / Perím. Abd. (ICA)</p>
+              <p id="calc-c-ica" class="font-bold text-slate-100 mt-0.5">--</p>
+            </div>
+            <div class="bg-slate-900 p-2 rounded border border-slate-800">
+              <p class="text-slate-400">CKD-EPI (TFGe 2021)</p>
+              <p id="calc-c-ckd" class="font-bold text-slate-100 mt-0.5">--</p>
+            </div>
+            <div class="bg-slate-900 p-2 rounded border border-slate-800">
+              <p class="text-slate-400">Peso Ideal / Ajustado</p>
+              <p id="calc-c-peso-ref" class="font-bold text-slate-100 mt-0.5">--</p>
+            </div>
+          </div>
+          <div id="c-labs-preview" class="text-[11px] text-slate-300 pt-1 border-t border-slate-800/80">
+            Sin laboratorios adjuntos a esta reconsulta.
           </div>
         </div>
 
@@ -452,6 +551,111 @@
     </div>
   </div>
 
+  <!-- MODAL: LABORATORIOS CON FECHA (HISTORIA CLÍNICA Y RECONSULTA) -->
+  <div id="modal-laboratorios" class="fixed inset-0 bg-slate-950/80 backdrop-blur-sm hidden flex justify-center items-center p-4 z-50 overflow-y-auto">
+    <div class="bg-slate-800 rounded-xl p-6 border border-slate-700 max-w-2xl w-full shadow-2xl my-8 max-h-[90vh] overflow-y-auto">
+      <div class="flex justify-between items-center border-b border-slate-700 pb-3 mb-4">
+        <div>
+          <h3 id="modal-labs-titulo" class="text-lg font-bold text-indigo-400">Laboratorios de Ingreso</h3>
+          <p class="text-xs text-slate-400">Registra exámenes con la fecha en que se realizaron (glucosa, HbA1c, creatinina, perfil lipídico, etc.).</p>
+        </div>
+        <button type="button" onclick="cerrarModalLaboratorios()" class="text-slate-400 hover:text-slate-200">
+          <i class="fa-solid fa-xmark text-lg"></i>
+        </button>
+      </div>
+
+      <div class="bg-slate-900/70 p-3.5 rounded-lg border border-slate-700 space-y-3 text-xs mb-4">
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+          <div>
+            <label class="block text-slate-400 mb-1">Fecha de realización *</label>
+            <input type="date" id="lab-fecha" class="w-full bg-slate-950 border border-slate-700 rounded-lg p-2 text-xs text-slate-100 focus:outline-none focus:border-indigo-500">
+          </div>
+          <div>
+            <label class="block text-slate-400 mb-1">Examen / Analito *</label>
+            <input type="text" id="lab-nombre" list="sugerencias-labs" placeholder="Ej. Creatinina, HbA1c, Glucosa..." class="w-full bg-slate-950 border border-slate-700 rounded-lg p-2 text-xs text-slate-100 focus:outline-none focus:border-indigo-500">
+            <datalist id="sugerencias-labs">
+              <option value="Creatinina sérica (mg/dL)"></option>
+              <option value="Glucosa en ayunas (mg/dL)"></option>
+              <option value="Hemoglobina glicosilada HbA1c (%)"></option>
+              <option value="Colesterol total (mg/dL)"></option>
+              <option value="Triglicéridos (mg/dL)"></option>
+              <option value="HDL / LDL (mg/dL)"></option>
+              <option value="TSH / T4 libre"></option>
+              <option value="Perfil hepático (TGO/TGP)"></option>
+            </datalist>
+          </div>
+          <div>
+            <label class="block text-slate-400 mb-1">Resultado / Valor *</label>
+            <input type="text" id="lab-valor" placeholder="Ej. 0.88 mg/dL o 5.6%" class="w-full bg-slate-950 border border-slate-700 rounded-lg p-2 text-xs text-slate-100 focus:outline-none focus:border-indigo-500">
+          </div>
+        </div>
+        <div class="flex flex-col sm:flex-row gap-2.5 items-stretch sm:items-end">
+          <div class="flex-1">
+            <label class="block text-slate-400 mb-1">Observación / Nota (opcional)</label>
+            <input type="text" id="lab-nota" placeholder="Ej. En ayunas, laboratorio de ingreso..." class="w-full bg-slate-950 border border-slate-700 rounded-lg p-2 text-xs text-slate-100 focus:outline-none focus:border-indigo-500">
+          </div>
+          <button type="button" onclick="agregarLaboratorioItem()" class="bg-indigo-500 hover:bg-indigo-400 text-slate-950 font-bold px-4 py-2 rounded-lg text-xs whitespace-nowrap transition">
+            + Añadir Examen
+          </button>
+        </div>
+      </div>
+
+      <div id="lista-labs-items" class="space-y-2 max-h-60 overflow-y-auto text-xs"></div>
+
+      <div class="flex justify-end gap-2 pt-4 mt-4 border-t border-slate-700">
+        <button type="button" onclick="cerrarModalLaboratorios()" class="bg-teal-500 hover:bg-teal-400 text-slate-950 font-bold px-4 py-2 rounded-lg text-xs">Listo</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL: MENÚ REFERENCIAL IMPRIMIBLE DIRECTO -->
+  <div id="modal-menu-referencial" class="fixed inset-0 bg-slate-950/80 backdrop-blur-sm hidden flex justify-center items-center p-4 z-50 overflow-y-auto">
+    <div class="bg-slate-800 rounded-xl p-6 border border-slate-700 max-w-2xl w-full shadow-2xl my-8 max-h-[90vh] overflow-y-auto">
+      <div class="flex justify-between items-center border-b border-slate-700 pb-3 mb-4">
+        <div>
+          <h3 class="text-lg font-bold text-emerald-400">Menú Referencial (Impresión Directa)</h3>
+          <p class="text-xs text-slate-400">Sube o pega aquí tu menú referencial completo para tenerlo siempre guardado e imprimirlo directamente.</p>
+        </div>
+        <button type="button" onclick="cerrarModales()" class="text-slate-400 hover:text-slate-200">
+          <i class="fa-solid fa-xmark text-lg"></i>
+        </button>
+      </div>
+
+      <div class="space-y-3 text-xs">
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+          <div class="sm:col-span-2">
+            <label class="block text-slate-400 mb-1">Título del Menú Referencial</label>
+            <input type="text" id="menu-ref-titulo" oninput="guardarMenuReferencialLocal()" class="w-full bg-slate-900 border border-slate-700 rounded-lg p-2 text-xs text-slate-100 focus:outline-none focus:border-emerald-500">
+          </div>
+          <div>
+            <label class="block text-slate-400 mb-1">Subtítulo / Entorno</label>
+            <input type="text" id="menu-ref-subtitulo" oninput="guardarMenuReferencialLocal()" class="w-full bg-slate-900 border border-slate-700 rounded-lg p-2 text-xs text-slate-100 focus:outline-none focus:border-emerald-500">
+          </div>
+        </div>
+
+        <div>
+          <div class="flex justify-between items-center mb-1">
+            <label class="text-slate-300 font-semibold">Contenido completo del Menú Referencial</label>
+            <button type="button" onclick="restaurarMenuReferencialBase()" class="text-[11px] text-slate-400 hover:text-teal-300">Restaurar base La Paz</button>
+          </div>
+          <textarea id="menu-ref-contenido" rows="10" oninput="guardarMenuReferencialLocal()" placeholder="Pega aquí tu menú referencial completo..." class="w-full bg-slate-950 border border-emerald-500/40 rounded-lg p-2.5 text-xs text-slate-100 focus:outline-none focus:border-emerald-400"></textarea>
+        </div>
+      </div>
+
+      <div class="flex flex-wrap justify-between items-center gap-2 pt-4 mt-4 border-t border-slate-700">
+        <span class="text-[11px] text-emerald-400"><i class="fa-solid fa-check-circle mr-1"></i> Guardado automáticamente en tu navegador</span>
+        <div class="flex gap-2">
+          <button type="button" onclick="cargarMenuEnPDFPaciente()" class="bg-slate-700 hover:bg-slate-600 text-slate-100 border border-slate-600 px-3.5 py-2 rounded-lg text-xs font-semibold">
+            Usar en PDF del Paciente
+          </button>
+          <button type="button" onclick="imprimirMenuReferencialDirecto()" class="bg-emerald-500 hover:bg-emerald-400 text-slate-950 px-4 py-2 rounded-lg text-xs font-bold flex items-center gap-2">
+            <i class="fa-solid fa-print"></i> Imprimir Menú Directo
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
   <!-- MODAL: OPCIONES DE PDF, DIETAS CLÍNICAS (LA PAZ), EJERCICIOS Y PÁGINAS ADJUNTAS -->
   <div id="modal-pdf-opciones" class="fixed inset-0 bg-slate-950/80 backdrop-blur-sm hidden flex justify-center items-center p-4 z-50 overflow-y-auto">
     <div class="bg-slate-800 rounded-xl p-6 border border-slate-700 max-w-2xl w-full shadow-2xl my-8 max-h-[90vh] overflow-y-auto">
@@ -466,13 +670,12 @@
       </div>
 
       <div class="space-y-3 text-xs">
-        <!-- SECCIONES A INCLUIR -->
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
           <label class="flex items-start gap-2 bg-slate-900/70 p-2.5 rounded-lg border border-slate-700 cursor-pointer">
             <input type="checkbox" id="pdf-inc-resumen" checked class="mt-0.5">
             <div>
               <p class="font-semibold text-slate-100">Resumen clínico</p>
-              <p class="text-[11px] text-slate-400">Datos, dosis, peso, abdomen y plan.</p>
+              <p class="text-[11px] text-slate-400">Datos, dosis, peso, abdomen, labs y plan.</p>
             </div>
           </label>
 
@@ -517,7 +720,6 @@
           </label>
         </div>
 
-        <!-- CONFIGURACIÓN DE DIETAS CLÍNICAS Y PREFERENCIAS -->
         <div class="bg-slate-900/60 p-3.5 rounded-lg border border-teal-500/30 space-y-2.5">
           <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
             <label class="flex items-center gap-2 font-bold text-teal-300 cursor-pointer">
@@ -553,7 +755,6 @@
           </div>
         </div>
 
-        <!-- AJUSTES DE EJERCICIO Y NOTAS EXTRA -->
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
           <div>
             <label class="block text-xs text-slate-400 mb-1">Notas extra de Ejercicio / Fuerza para el paciente</label>
@@ -573,6 +774,21 @@
         </button>
       </div>
     </div>
+  </div>
+
+  <!-- IMPRESIÓN DIRECTA DEL MENÚ REFERENCIAL -->
+  <div id="printable-menu-directo" class="hidden bg-white text-slate-900 p-6 max-w-4xl mx-auto">
+    <div class="flex justify-between items-center border-b border-slate-300 pb-3 mb-4">
+      <div>
+        <h1 id="print-menu-titulo" class="text-xl font-bold text-emerald-800">MENÚ REFERENCIAL</h1>
+        <p id="print-menu-subtitulo" class="text-xs text-slate-600">La Paz, Bolivia · Orientación Nutricional</p>
+      </div>
+      <div class="text-right">
+        <p class="text-xs text-slate-500">Fecha</p>
+        <p id="print-menu-fecha" class="font-bold text-sm">--/--/----</p>
+      </div>
+    </div>
+    <div id="print-menu-cuerpo" class="text-xs text-slate-800 whitespace-pre-line leading-relaxed bg-slate-50 p-4 rounded-lg border border-slate-200"></div>
   </div>
 
   <!-- INFORME IMPRESO/PDF + PÁGINAS ADJUNTAS -->
@@ -599,11 +815,17 @@
           <p id="pdf-gineco-extra" class="text-xs text-slate-600 mt-1"></p>
         </div>
         <div>
-          <p class="text-xs text-slate-500">Resumen del Tratamiento</p>
+          <p class="text-xs text-slate-500">Resumen del Tratamiento y Cálculos</p>
           <p id="pdf-dosis-actual" class="text-sm font-semibold text-teal-700">Dosis actual: --</p>
           <p id="pdf-perdida-total" class="text-sm font-semibold text-emerald-700">Pérdida acumulada: --</p>
           <p id="pdf-perimetro-actual" class="text-xs font-semibold text-slate-700 mt-1">Perímetro abdominal actual: --</p>
+          <p id="pdf-calc-resumen" class="text-xs text-slate-600 mt-1"></p>
         </div>
+      </div>
+
+      <div id="pdf-labs-box" class="hidden mb-5 p-3 bg-slate-50 rounded-lg border border-slate-200 pdf-avoid-break">
+        <h3 class="font-bold text-xs text-slate-800 uppercase tracking-wide mb-1.5">Laboratorios Registrados</h3>
+        <ul id="pdf-labs-lista" class="list-disc pl-5 text-xs space-y-1 text-slate-700"></ul>
       </div>
 
       <div class="mb-5 pdf-avoid-break">
@@ -779,7 +1001,31 @@
     let editandoConsultaId = null;
     let chartInstance = null;
 
+    let labsHCActuales = [];
+    let labsConsultaActuales = [];
+    let contextoLabsActivo = 'hc';
+
+    const STORAGE_KEY_MENU_REF = 'control_tirzepatida_menu_referencial_v1';
     const DOSIS_ESTANDAR = ['2.5', '5.0', '7.5', '10.0', '12.5', '15.0'];
+
+    const MENU_REFERENCIAL_BASE = {
+      titulo: 'MENÚ REFERENCIAL DIARIO (LA PAZ · PROTEÍNA + VERDURAS)',
+      subtitulo: 'Guía práctica de referencia para el paciente · Control metabólico y preservación muscular',
+      contenido: `LUNES A VIERNES (ESQUEMA REFERENCIAL)
+• Desayuno: Huevos (2–3 u.) con acelga o espinaca + queso fresco/yogur natural sin azúcar.
+• Almuerzo: Pollo sin piel, pescado o carne magra + verduras locales (acelga, vainita, zapallo, zanahoria, repollo) + porción moderada de quinua, arroz o papa.
+• Cena ligera: Proteína magra + verduras cocidas suaves; evitar comidas pesadas o dulces de noche.
+
+SÁBADO Y DOMINGO (ESQUEMA REFERENCIAL)
+• Desayuno: Huevos o alternativa proteica tolerable + verduras/porción pequeña de fruta baja en azúcar.
+• Almuerzo: Preparación magra con verduras de temporada en La Paz y carbohidratos regulados.
+• Cena: Opción proteica ligera + ensalada/verduras cocidas.
+
+RECORDATORIOS GENERALES
+• Hidratación fraccionada en sorbos a lo largo del día.
+• Ajustar sal si hay hipertensión y evitar azúcares simples si hay diabetes/resistencia a la insulina.
+• Excluir estrictamente cualquier alimento que cause alergia o intolerancia.`
+    };
 
     const PLANTILLAS_DIETA = {
       proteina_bajo_carbo: `• Desayuno: 2–3 huevos revueltos o cocidos (poca sal) + verduras picadas (acelga, espinaca o tomate) + queso fresco o yogur natural sin azúcar.\n• Media mañana (si hay hambre): yogur natural sin azúcar o porción pequeña de proteína.\n• Comida (La Paz): pollo sin piel, pescado o carne magra + abundante verdura local (acelga, espinaca, zapallo, vainita o repollo) + porción pequeña/moderada de quinua, arroz o papa.\n• Cena ligera: proteína magra + verduras cocidas (zapallo, acelga, zanahoria o vainita) sin harinas ni azúcares.\n• Hidratación: agua en sorbos durante el día (2–2.5 L orientativos).`,
@@ -800,14 +1046,339 @@
     document.addEventListener('DOMContentLoaded', () => {
       cargarPacientes();
       document.getElementById('c-fecha').valueAsDate = new Date();
+      document.getElementById('lab-fecha').valueAsDate = new Date();
       document.getElementById('pdf-dieta-extra-texto').value = PLANTILLAS_DIETA.proteina_bajo_carbo;
       document.getElementById('pdf-enfoque-restriccion').value = ENFOQUES_POR_PLANTILLA.proteina_bajo_carbo;
+      cargarMenuReferencialLocal();
       toggleApartadoFemenino();
       toggleDetalleAnticonceptivo();
       toggleDosisPersonalizada();
       toggleConfigDietaExtra();
+      recalcularCalculadorasHC();
     });
 
+    // --- MENÚ REFERENCIAL ---
+    function obtenerMenuReferencialData() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY_MENU_REF);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          return {
+            titulo: parsed.titulo ?? MENU_REFERENCIAL_BASE.titulo,
+            subtitulo: parsed.subtitulo ?? MENU_REFERENCIAL_BASE.subtitulo,
+            contenido: parsed.contenido ?? MENU_REFERENCIAL_BASE.contenido
+          };
+        }
+      } catch (e) {
+        console.error('Error leyendo menú referencial:', e);
+      }
+      return { ...MENU_REFERENCIAL_BASE };
+    }
+
+    function cargarMenuReferencialLocal() {
+      const data = obtenerMenuReferencialData();
+      document.getElementById('menu-ref-titulo').value = data.titulo;
+      document.getElementById('menu-ref-subtitulo').value = data.subtitulo;
+      document.getElementById('menu-ref-contenido').value = data.contenido;
+    }
+
+    function guardarMenuReferencialLocal() {
+      const payload = {
+        titulo: document.getElementById('menu-ref-titulo').value,
+        subtitulo: document.getElementById('menu-ref-subtitulo').value,
+        contenido: document.getElementById('menu-ref-contenido').value
+      };
+      try {
+        localStorage.setItem(STORAGE_KEY_MENU_REF, JSON.stringify(payload));
+      } catch (e) {
+        console.error('Error guardando menú referencial:', e);
+      }
+    }
+
+    function restaurarMenuReferencialBase() {
+      if (!confirm('¿Restaurar el texto base de La Paz para el menú referencial?')) return;
+      document.getElementById('menu-ref-titulo').value = MENU_REFERENCIAL_BASE.titulo;
+      document.getElementById('menu-ref-subtitulo').value = MENU_REFERENCIAL_BASE.subtitulo;
+      document.getElementById('menu-ref-contenido').value = MENU_REFERENCIAL_BASE.contenido;
+      guardarMenuReferencialLocal();
+    }
+
+    function abrirModalMenuReferencial() {
+      cargarMenuReferencialLocal();
+      document.getElementById('modal-menu-referencial').classList.remove('hidden');
+    }
+
+    function imprimirMenuReferencialDirecto() {
+      guardarMenuReferencialLocal();
+      const data = obtenerMenuReferencialData();
+      document.getElementById('print-menu-titulo').innerText = data.titulo || 'MENÚ REFERENCIAL';
+      document.getElementById('print-menu-subtitulo').innerText = data.subtitulo || '';
+      document.getElementById('print-menu-fecha').innerText = new Date().toLocaleDateString();
+      document.getElementById('print-menu-cuerpo').innerText = data.contenido || '';
+
+      document.body.classList.add('print-menu-directo');
+      cerrarModales();
+      setTimeout(() => {
+        window.print();
+        setTimeout(() => {
+          document.body.classList.remove('print-menu-directo');
+        }, 250);
+      }, 100);
+    }
+
+    function cargarMenuEnPDFPaciente() {
+      guardarMenuReferencialLocal();
+      const data = obtenerMenuReferencialData();
+      if (!data.contenido || !data.contenido.trim()) {
+        alert('El menú referencial está vacío.');
+        return;
+      }
+      document.getElementById('pdf-usar-dieta-extra').checked = true;
+      toggleConfigDietaExtra();
+      document.getElementById('pdf-dieta-extra-texto').value = data.contenido.trim();
+      cerrarModales();
+      if (pacienteActivoId) {
+        abrirModalOpcionesPDF();
+      } else {
+        alert('Menú cargado como dieta extra. Selecciona un paciente y abre "PDF / Guías" para exportarlo.');
+      }
+    }
+
+    // --- CALCULADORAS CLÍNICAS ---
+    function calcularIMCInfo(pesoKg, alturaCm) {
+      if (!pesoKg || !alturaCm || alturaCm <= 0) return { valor: '-', cat: '' };
+      const imc = pesoKg / Math.pow(alturaCm / 100, 2);
+      let cat = 'Normal';
+      if (imc < 18.5) cat = 'Bajo peso';
+      else if (imc < 25) cat = 'Normopeso';
+      else if (imc < 30) cat = 'Sobrepeso';
+      else if (imc < 35) cat = 'Obesidad I';
+      else if (imc < 40) cat = 'Obesidad II';
+      else cat = 'Obesidad III';
+      return { valor: imc.toFixed(1), cat };
+    }
+
+    function calcularICAInfo(perimetroCm, alturaCm) {
+      if (!perimetroCm || !alturaCm || alturaCm <= 0) return { valor: '-', alerta: '' };
+      const ica = perimetroCm / alturaCm;
+      const alerta = ica >= 0.5 ? 'ICA ≥ 0.50 (Adiposidad central)' : 'ICA < 0.50 (Menor riesgo central)';
+      return { valor: ica.toFixed(2), alerta };
+    }
+
+    // CKD-EPI 2021 (sin raza): scr en mg/dL, edad en años, sexo ('Femenino' | 'Masculino')
+    function calcularCKDEPI2021(scr, edad, sexo) {
+      if (!scr || scr <= 0 || !edad || edad <= 0) return null;
+      const esMujer = (sexo || '').toLowerCase().includes('fem');
+      const kappa = esMujer ? 0.7 : 0.9;
+      const alpha = esMujer ? -0.241 : -0.302;
+      const factorSexo = esMujer ? 1.012 : 1.0;
+      const ratio = scr / kappa;
+      const minTerm = Math.pow(Math.min(ratio, 1), alpha);
+      const maxTerm = Math.pow(Math.max(ratio, 1), -1.200);
+      const edadTerm = Math.pow(0.9938, edad);
+      const egfr = 142 * minTerm * maxTerm * edadTerm * factorSexo;
+      const val = Math.round(egfr);
+
+      let estadio = 'G1';
+      if (val >= 90) estadio = 'G1 (Normal/alto)';
+      else if (val >= 60) estadio = 'G2 (Levemente ↓)';
+      else if (val >= 45) estadio = 'G3a (Descenso leve-mod)';
+      else if (val >= 30) estadio = 'G3b (Descenso mod-grave)';
+      else if (val >= 15) estadio = 'G4 (Descenso grave)';
+      else estadio = 'G5 (Fallo renal)';
+
+      return { valor: val, estadio };
+    }
+
+    function calcularPesoReferencia(alturaCm, pesoActualKg, sexo) {
+      if (!alturaCm || alturaCm <= 100) return null;
+      const pulgadasSobre5Pies = Math.max(0, (alturaCm - 152.4) / 2.54);
+      const esMujer = (sexo || '').toLowerCase().includes('fem');
+      const pesoIdeal = esMujer
+        ? 45.5 + 2.3 * pulgadasSobre5Pies
+        : 50.0 + 2.3 * pulgadasSobre5Pies;
+
+      let pesoAjustado = pesoIdeal;
+      if (pesoActualKg && pesoActualKg > pesoIdeal * 1.2) {
+        pesoAjustado = pesoIdeal + 0.4 * (pesoActualKg - pesoIdeal);
+      }
+      return {
+        ideal: pesoIdeal.toFixed(1),
+        ajustado: pesoAjustado.toFixed(1)
+      };
+    }
+
+    function recalcularCalculadorasHC() {
+      const altura = parseFloat(document.getElementById('p-altura')?.value);
+      const peso = parseFloat(document.getElementById('p-peso')?.value);
+      const perim = parseFloat(document.getElementById('p-perimetro-inicial')?.value);
+      const edad = parseInt(document.getElementById('p-edad')?.value);
+      const sexo = document.getElementById('p-sexo')?.value;
+      const scr = parseFloat(document.getElementById('p-creatinina-calc')?.value);
+
+      const imcInfo = calcularIMCInfo(peso, altura);
+      document.getElementById('calc-hc-imc').innerText = imcInfo.valor !== '-' ? `${imcInfo.valor} (${imcInfo.cat})` : '--';
+
+      const icaInfo = calcularICAInfo(perim, altura);
+      document.getElementById('calc-hc-ica').innerText = icaInfo.valor !== '-' ? `${icaInfo.valor} · ${icaInfo.alerta}` : '--';
+
+      const ckd = calcularCKDEPI2021(scr, edad, sexo);
+      document.getElementById('calc-hc-ckd').innerText = ckd ? `${ckd.valor} mL/min · ${ckd.estadio}` : 'Ingresa creatinina';
+
+      const pref = calcularPesoReferencia(altura, peso, sexo);
+      document.getElementById('calc-hc-peso-ref').innerText = pref ? `Ideal ~${pref.ideal} kg · Aj ~${pref.ajustado} kg` : '--';
+    }
+
+    function recalcularCalculadorasConsulta() {
+      const p = pacientes.find(item => item.id === pacienteActivoId);
+      const altura = p ? parseFloat(p.altura_cm) : NaN;
+      const edad = p ? parseInt(p.edad) : NaN;
+      const sexo = p ? p.sexo : '';
+      const peso = parseFloat(document.getElementById('c-peso')?.value);
+      const perim = parseFloat(document.getElementById('c-perimetro')?.value);
+      const scr = parseFloat(document.getElementById('c-creatinina-calc')?.value);
+
+      const imcInfo = calcularIMCInfo(peso, altura);
+      document.getElementById('calc-c-imc').innerText = imcInfo.valor !== '-' ? `${imcInfo.valor} (${imcInfo.cat})` : '--';
+
+      const icaInfo = calcularICAInfo(perim, altura);
+      document.getElementById('calc-c-ica').innerText = icaInfo.valor !== '-' ? `${icaInfo.valor} · ${icaInfo.alerta}` : '--';
+
+      const ckd = calcularCKDEPI2021(scr, edad, sexo);
+      document.getElementById('calc-c-ckd').innerText = ckd ? `${ckd.valor} mL/min · ${ckd.estadio}` : 'Ingresa creatinina';
+
+      const pref = calcularPesoReferencia(altura, peso, sexo);
+      document.getElementById('calc-c-peso-ref').innerText = pref ? `Ideal ~${pref.ideal} kg · Aj ~${pref.ajustado} kg` : '--';
+    }
+
+    // --- LABORATORIOS CON FECHA ---
+    function getLabsActivosArray() {
+      return contextoLabsActivo === 'consulta' ? labsConsultaActuales : labsHCActuales;
+    }
+
+    function setLabsActivosArray(arr) {
+      if (contextoLabsActivo === 'consulta') labsConsultaActuales = arr;
+      else labsHCActuales = arr;
+    }
+
+    function abrirModalLaboratorios(contexto) {
+      contextoLabsActivo = contexto;
+      document.getElementById('modal-labs-titulo').innerText = contexto === 'consulta'
+        ? 'Laboratorios de Reconsulta'
+        : 'Laboratorios de Ingreso (Historia Clínica)';
+      if (!document.getElementById('lab-fecha').value) {
+        document.getElementById('lab-fecha').valueAsDate = new Date();
+      }
+      renderListaLabsModal();
+      document.getElementById('modal-laboratorios').classList.remove('hidden');
+    }
+
+    function cerrarModalLaboratorios() {
+      document.getElementById('modal-laboratorios').classList.add('hidden');
+      renderPreviewsLabs();
+      intentarAutocompletarCreatininaDesdeLabs();
+    }
+
+    function agregarLaboratorioItem() {
+      const fecha = document.getElementById('lab-fecha').value;
+      const nombre = document.getElementById('lab-nombre').value.trim();
+      const valor = document.getElementById('lab-valor').value.trim();
+      const nota = document.getElementById('lab-nota').value.trim();
+
+      if (!fecha || !nombre || !valor) {
+        alert('Completa la fecha de realización, el nombre del examen y el resultado.');
+        return;
+      }
+
+      const arr = getLabsActivosArray();
+      arr.push({
+        id: 'lab_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6),
+        fecha,
+        nombre,
+        valor,
+        nota
+      });
+      arr.sort((a, b) => (b.fecha || '').localeCompare(a.fecha || ''));
+      setLabsActivosArray(arr);
+
+      document.getElementById('lab-nombre').value = '';
+      document.getElementById('lab-valor').value = '';
+      document.getElementById('lab-nota').value = '';
+
+      renderListaLabsModal();
+      renderPreviewsLabs();
+    }
+
+    function eliminarLaboratorioItem(idLab) {
+      const arr = getLabsActivosArray().filter(item => item.id !== idLab);
+      setLabsActivosArray(arr);
+      renderListaLabsModal();
+      renderPreviewsLabs();
+    }
+
+    function renderListaLabsModal() {
+      const cont = document.getElementById('lista-labs-items');
+      const arr = getLabsActivosArray();
+      if (!arr.length) {
+        cont.innerHTML = `<div class="text-center text-slate-500 py-4 border border-dashed border-slate-700 rounded-lg">Aún no hay exámenes añadidos aquí.</div>`;
+        return;
+      }
+      cont.innerHTML = arr.map(l => `
+        <div class="flex justify-between items-start gap-2 bg-slate-900 border border-slate-700 rounded-lg p-2.5">
+          <div>
+            <p class="font-semibold text-slate-100">${l.nombre} — <span class="text-teal-300">${l.valor}</span></p>
+            <p class="text-[11px] text-slate-400">Fecha: <span class="font-mono text-indigo-300">${l.fecha}</span>${l.nota ? ` · ${l.nota}` : ''}</p>
+          </div>
+          <button type="button" onclick="eliminarLaboratorioItem('${l.id}')" class="text-rose-400 hover:text-rose-200 px-2 py-1" title="Eliminar">
+            <i class="fa-solid fa-trash"></i>
+          </button>
+        </div>
+      `).join('');
+    }
+
+    function renderPreviewsLabs() {
+      const hcCont = document.getElementById('hc-contador-labs');
+      const hcPrev = document.getElementById('hc-labs-preview');
+      if (hcCont) hcCont.innerText = labsHCActuales.length;
+      if (hcPrev) {
+        hcPrev.innerHTML = labsHCActuales.length
+          ? labsHCActuales.map(l => `<span class="inline-block bg-slate-900 border border-slate-700 rounded px-2 py-0.5 mr-1.5 mb-1"><strong>${l.fecha}:</strong> ${l.nombre} (${l.valor})</span>`).join('')
+          : 'Sin laboratorios de ingreso registrados aún. Usa el botón <strong>Laboratorios</strong> para añadir exámenes con su fecha.';
+      }
+
+      const cCont = document.getElementById('c-contador-labs');
+      const cPrev = document.getElementById('c-labs-preview');
+      if (cCont) cCont.innerText = labsConsultaActuales.length;
+      if (cPrev) {
+        cPrev.innerHTML = labsConsultaActuales.length
+          ? labsConsultaActuales.map(l => `<span class="inline-block bg-slate-900 border border-slate-700 rounded px-2 py-0.5 mr-1.5 mb-1"><strong>${l.fecha}:</strong> ${l.nombre} (${l.valor})</span>`).join('')
+          : 'Sin laboratorios adjuntos a esta reconsulta.';
+      }
+    }
+
+    function intentarAutocompletarCreatininaDesdeLabs() {
+      if (contextoLabsActivo === 'consulta') {
+        const labCreat = labsConsultaActuales.find(l => (l.nombre || '').toLowerCase().includes('creatinina'));
+        if (labCreat) {
+          const num = parseFloat(String(labCreat.valor).replace(',', '.'));
+          if (!isNaN(num)) {
+            document.getElementById('c-creatinina-calc').value = num;
+            recalcularCalculadorasConsulta();
+          }
+        }
+      } else {
+        const labCreat = labsHCActuales.find(l => (l.nombre || '').toLowerCase().includes('creatinina'));
+        if (labCreat) {
+          const num = parseFloat(String(labCreat.valor).replace(',', '.'));
+          if (!isNaN(num)) {
+            document.getElementById('p-creatinina-calc').value = num;
+            recalcularCalculadorasHC();
+          }
+        }
+      }
+    }
+
+    // --- DIETAS Y UI ---
     function toggleConfigDietaExtra() {
       const activa = document.getElementById('pdf-usar-dieta-extra').checked;
       document.getElementById('bloque-dieta-extra-editor').classList.toggle('hidden', !activa);
@@ -869,6 +1440,10 @@
       if (consulta.soap_plan) partes.push(`<strong>P:</strong> ${consulta.soap_plan}`);
       if (partes.length === 0 && consulta.notas) {
         partes.push(`<strong>Nota:</strong> ${consulta.notas}`);
+      }
+      if (Array.isArray(consulta.laboratorios) && consulta.laboratorios.length > 0) {
+        const labsTxt = consulta.laboratorios.map(l => `${l.fecha}: ${l.nombre} ${l.valor}`).join('; ');
+        partes.push(`<strong>Labs:</strong> ${labsTxt}`);
       }
       return partes.length ? partes.join(' · ') : '<span class="text-slate-500">Sin SOAP registrado</span>';
     }
@@ -972,11 +1547,18 @@
       const aler = p.alergias_medicamentos || 'Sin alergias reportadas';
       const obj = p.objetivo_clinico || 'Seguimiento tirzepatida';
       const perimIni = p.perimetro_abdominal_inicial_cm != null ? `${p.perimetro_abdominal_inicial_cm} cm` : 'No registrado';
+      const icaIni = calcularICAInfo(p.perimetro_abdominal_inicial_cm, p.altura_cm);
       const ginecoHtml = formatearResumenGineco(p);
 
+      const labsIngreso = Array.isArray(p.laboratorios_ingreso) ? p.laboratorios_ingreso : [];
+      const labsHtml = labsIngreso.length
+        ? `<div class="text-indigo-200"><strong>Laboratorios ingreso:</strong> ${labsIngreso.map(l => `${l.fecha}: ${l.nombre} (${l.valor})`).join(' · ')}</div>`
+        : '';
+
       hcBox.innerHTML = `
-        <div><strong>HC:</strong> ${obj} · <strong>Perím. abd. inicial:</strong> ${perimIni} · <strong>Antecedentes:</strong> ${ant} · <strong>Alergias:</strong> ${aler}</div>
+        <div><strong>HC:</strong> ${obj} · <strong>Perím. abd. inicial:</strong> ${perimIni}${icaIni.valor !== '-' ? ` (ICA ${icaIni.valor})` : ''} · <strong>Antecedentes:</strong> ${ant} · <strong>Alergias:</strong> ${aler}</div>
         ${ginecoHtml ? `<div class="text-rose-200">${ginecoHtml}</div>` : ''}
+        ${labsHtml}
       `;
       hcBox.classList.remove('hidden');
 
@@ -1120,7 +1702,8 @@
         alergias_medicamentos: document.getElementById('p-alergias').value.trim() || null,
         medicacion_actual: document.getElementById('p-medicacion').value.trim() || null,
         dosis_inicial_mg: parseFloat(document.getElementById('p-dosis-inicial').value) || 2.5,
-        objetivo_clinico: document.getElementById('p-objetivo').value.trim() || null
+        objetivo_clinico: document.getElementById('p-objetivo').value.trim() || null,
+        laboratorios_ingreso: labsHCActuales
       };
 
       if (editandoPacienteId) {
@@ -1201,6 +1784,7 @@
         soap_objetivo: document.getElementById('c-soap-o').value.trim() || null,
         soap_analisis: document.getElementById('c-soap-a').value.trim() || null,
         soap_plan: document.getElementById('c-soap-p').value.trim() || null,
+        laboratorios: labsConsultaActuales,
         es_reconsulta: true
       };
 
@@ -1311,6 +1895,27 @@
       document.getElementById('pdf-perdida-total').innerText = `Pérdida acumulada: -${diffKg} kg`;
       document.getElementById('pdf-perimetro-actual').innerText = `Perímetro abdominal actual: ${perimTexto}`;
 
+      const imcAct = calcularIMCInfo(pesoActual, p.altura_cm);
+      const icaAct = calcularICAInfo(perimActual, p.altura_cm);
+      const calcResumenEl = document.getElementById('pdf-calc-resumen');
+      const partesCalc = [];
+      if (imcAct.valor !== '-') partesCalc.push(`IMC actual: ${imcAct.valor} (${imcAct.cat})`);
+      if (icaAct.valor !== '-') partesCalc.push(`ICA: ${icaAct.valor}`);
+      calcResumenEl.innerText = partesCalc.join(' · ');
+
+      // Laboratorios en PDF
+      const labsCombinados = [
+        ...(Array.isArray(p.laboratorios_ingreso) ? p.laboratorios_ingreso.map(l => `[Ingreso] ${l.fecha} — ${l.nombre}: ${l.valor}${l.nota ? ` (${l.nota})` : ''}`) : []),
+        ...(Array.isArray(ultimaConsulta?.laboratorios) ? ultimaConsulta.laboratorios.map(l => `[Reconsulta] ${l.fecha} — ${l.nombre}: ${l.valor}${l.nota ? ` (${l.nota})` : ''}`) : [])
+      ];
+      const labsBox = document.getElementById('pdf-labs-box');
+      if (labsCombinados.length > 0) {
+        document.getElementById('pdf-labs-lista').innerHTML = labsCombinados.map(item => `<li>${item}</li>`).join('');
+        labsBox.classList.remove('hidden');
+      } else {
+        labsBox.classList.add('hidden');
+      }
+
       const recs = [
         "Priorizar proteínas y verduras accesibles en La Paz, regulando carbohidratos para proteger la masa muscular.",
         "Mantener hidratación fraccionada en sorbos durante el día (orientativa 2.0 a 2.5 L según tolerancia y altura).",
@@ -1347,7 +1952,6 @@
         extraBox.classList.add('hidden');
       }
 
-      // Enfoque de restricción y alergias / excluidos
       const enfoqueTexto = (document.getElementById('pdf-enfoque-restriccion')?.value || '').trim();
       const enfoqueBanner = document.getElementById('pdf-enfoque-banner');
       if (enfoqueTexto) {
@@ -1383,7 +1987,6 @@
         dietaBaseEl.classList.remove('hidden');
       }
 
-      // Ejercicio extra
       const ejercicioExtraTexto = (document.getElementById('pdf-ejercicio-extra')?.value || '').trim();
       const ejercicioExtraBox = document.getElementById('pdf-ejercicio-extra-box');
       if (ejercicioExtraTexto) {
@@ -1393,6 +1996,7 @@
         ejercicioExtraBox.classList.add('hidden');
       }
 
+      document.body.classList.remove('print-menu-directo');
       cerrarModales();
       setTimeout(() => {
         window.print();
@@ -1401,13 +2005,17 @@
 
     function abrirModalNuevoPaciente() {
       editandoPacienteId = null;
+      labsHCActuales = [];
       document.getElementById('form-paciente').reset();
       document.getElementById('p-dosis-inicial').value = '2.5';
+      document.getElementById('p-creatinina-calc').value = '';
       document.getElementById('modal-paciente-titulo').innerText = 'Historia Clínica Inicial';
-      document.getElementById('modal-paciente-subtitulo').innerText = 'Completa la evaluación basal antes de registrar al paciente.';
+      document.getElementById('modal-paciente-subtitulo').innerText = 'Completa la evaluación basal, calculadoras y laboratorios de ingreso.';
       document.getElementById('btn-submit-paciente').innerText = 'Guardar Historia y Añadir Paciente';
       toggleApartadoFemenino();
       toggleDetalleAnticonceptivo();
+      renderPreviewsLabs();
+      recalcularCalculadorasHC();
       document.getElementById('modal-paciente').classList.remove('hidden');
     }
 
@@ -1417,6 +2025,7 @@
       if (!p) return;
 
       editandoPacienteId = p.id;
+      labsHCActuales = Array.isArray(p.laboratorios_ingreso) ? [...p.laboratorios_ingreso] : [];
       document.getElementById('p-nombre').value = p.nombre || '';
       document.getElementById('p-edad').value = p.edad ?? '';
       document.getElementById('p-sexo').value = p.sexo || 'Femenino';
@@ -1435,23 +2044,32 @@
       document.getElementById('p-dosis-inicial').value = p.dosis_inicial_mg ?? 2.5;
       document.getElementById('p-objetivo').value = p.objetivo_clinico || '';
 
+      const labCreat = labsHCActuales.find(l => (l.nombre || '').toLowerCase().includes('creatinina'));
+      document.getElementById('p-creatinina-calc').value = labCreat ? parseFloat(String(labCreat.valor).replace(',', '.')) || '' : '';
+
       document.getElementById('modal-paciente-titulo').innerText = 'Editar Historia Clínica';
       document.getElementById('modal-paciente-subtitulo').innerText = `Actualizando ficha de ${p.nombre}`;
       document.getElementById('btn-submit-paciente').innerText = 'Guardar Cambios de HC';
 
       toggleApartadoFemenino();
       toggleDetalleAnticonceptivo();
+      renderPreviewsLabs();
+      recalcularCalculadorasHC();
       document.getElementById('modal-paciente').classList.remove('hidden');
     }
 
     function abrirModalNuevaConsulta() {
       editandoConsultaId = null;
+      labsConsultaActuales = [];
       document.getElementById('form-consulta').reset();
       document.getElementById('c-fecha').valueAsDate = new Date();
+      document.getElementById('c-creatinina-calc').value = '';
       document.getElementById('modal-consulta-titulo').innerText = 'Registrar Reconsulta';
-      document.getElementById('modal-consulta-subtitulo').innerText = 'Seguimiento antropométrico, microdosis/dosis, síntomas y evolución SOAP.';
+      document.getElementById('modal-consulta-subtitulo').innerText = 'Seguimiento antropométrico, calculadoras, laboratorios, síntomas y SOAP.';
       document.getElementById('btn-submit-consulta').innerText = 'Guardar Reconsulta';
       toggleDosisPersonalizada();
+      renderPreviewsLabs();
+      recalcularCalculadorasConsulta();
       document.getElementById('modal-consulta').classList.remove('hidden');
     }
 
@@ -1460,6 +2078,7 @@
       if (!c) return;
 
       editandoConsultaId = c.id;
+      labsConsultaActuales = Array.isArray(c.laboratorios) ? [...c.laboratorios] : [];
       document.getElementById('form-consulta').reset();
       document.getElementById('c-fecha').value = c.fecha || '';
       document.getElementById('c-peso').value = c.peso_kg ?? '';
@@ -1490,10 +2109,15 @@
       document.getElementById('c-soap-a').value = c.soap_analisis || '';
       document.getElementById('c-soap-p').value = c.soap_plan || '';
 
+      const labCreat = labsConsultaActuales.find(l => (l.nombre || '').toLowerCase().includes('creatinina'));
+      document.getElementById('c-creatinina-calc').value = labCreat ? parseFloat(String(labCreat.valor).replace(',', '.')) || '' : '';
+
       document.getElementById('modal-consulta-titulo').innerText = 'Editar Reconsulta';
       document.getElementById('modal-consulta-subtitulo').innerText = `Editando consulta del ${c.fecha}`;
       document.getElementById('btn-submit-consulta').innerText = 'Guardar Cambios de Reconsulta';
 
+      renderPreviewsLabs();
+      recalcularCalculadorasConsulta();
       document.getElementById('modal-consulta').classList.remove('hidden');
     }
 
@@ -1536,6 +2160,8 @@
       editandoConsultaId = null;
       document.getElementById('modal-paciente').classList.add('hidden');
       document.getElementById('modal-consulta').classList.add('hidden');
+      document.getElementById('modal-laboratorios').classList.add('hidden');
+      document.getElementById('modal-menu-referencial').classList.add('hidden');
       document.getElementById('modal-pdf-opciones').classList.add('hidden');
     }
   </script>
