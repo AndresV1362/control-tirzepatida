@@ -72,7 +72,7 @@
         <div>
           <h2 id="view-nombre" class="text-2xl font-bold text-teal-400">Selecciona un paciente</h2>
           <p id="view-detalles" class="text-slate-400 text-sm">Haz clic en la lista de la izquierda para ver su historia clínica, reconsultas y reportes.</p>
-          <p id="view-hc-resumen" class="text-xs text-slate-300 mt-2 hidden bg-slate-900/70 border border-slate-700 rounded-lg p-2.5"></p>
+          <div id="view-hc-resumen" class="text-xs text-slate-300 mt-2.5 hidden bg-slate-900/70 border border-slate-700 rounded-lg p-3 space-y-1"></div>
         </div>
         <div id="acciones-paciente" class="hidden flex flex-wrap gap-2">
           <button onclick="abrirModalNuevaConsulta()" class="bg-teal-500 hover:bg-teal-400 text-slate-950 font-semibold px-4 py-2 rounded-lg text-sm flex items-center gap-2 transition shadow">
@@ -102,6 +102,7 @@
           <div class="bg-slate-800 p-4 rounded-xl border border-slate-700">
             <p class="text-xs text-slate-400">Pérdida Total</p>
             <p id="stat-perdida" class="text-xl font-bold text-emerald-400">-- %</p>
+            <p id="stat-diff-perimetro" class="text-xs text-slate-400 mt-0.5">Abd inicial: --</p>
           </div>
           <div class="bg-slate-800 p-4 rounded-xl border border-slate-700">
             <p class="text-xs text-slate-400">Esquema / Dosis Actual</p>
@@ -174,8 +175,8 @@
           </div>
           <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
             <div>
-              <label class="block text-xs text-slate-400 mb-1">Sexo</label>
-              <select id="p-sexo" class="w-full bg-slate-900 border border-slate-700 rounded-lg p-2 text-sm text-slate-100 focus:outline-none focus:border-teal-500">
+              <label class="block text-xs text-slate-400 mb-1">Sexo *</label>
+              <select id="p-sexo" onchange="toggleApartadoFemenino()" class="w-full bg-slate-900 border border-slate-700 rounded-lg p-2 text-sm text-slate-100 focus:outline-none focus:border-teal-500">
                 <option value="Femenino">Femenino</option>
                 <option value="Masculino">Masculino</option>
                 <option value="Otro / Prefiere no indicar">Otro / Prefiere no indicar</option>
@@ -188,10 +189,47 @@
           </div>
         </div>
 
-        <!-- 2. Antropometría Basal -->
+        <!-- 1B. APARTADO EXCLUSIVO MUJERES (GINECO-OBSTÉTRICO) -->
+        <div id="bloque-femenino" class="bg-rose-950/25 p-3.5 rounded-lg border border-rose-500/40 space-y-3">
+          <p class="text-xs font-bold uppercase tracking-wider text-rose-300">
+            <i class="fa-solid fa-venus mr-1"></i> Datos Gineco-Obstétricos
+          </p>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div>
+              <label class="block text-xs text-slate-300 mb-1">Fecha de Última Menstruación (FUM)</label>
+              <input type="date" id="p-fum" class="w-full bg-slate-900 border border-slate-700 rounded-lg p-2 text-sm text-slate-100 focus:outline-none focus:border-rose-400">
+            </div>
+            <div>
+              <label class="block text-xs text-slate-300 mb-1">Fórmula Obstétrica</label>
+              <input type="text" id="p-formula-obstetrica" placeholder="ej. G2P1A1V1 o G0P0" class="w-full bg-slate-900 border border-slate-700 rounded-lg p-2 text-sm text-slate-100 focus:outline-none focus:border-rose-400">
+            </div>
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div>
+              <label class="block text-xs text-slate-300 mb-1">Uso de Anticonceptivos</label>
+              <select id="p-usa-anticonceptivos" onchange="toggleDetalleAnticonceptivo()" class="w-full bg-slate-900 border border-slate-700 rounded-lg p-2 text-sm text-slate-100 focus:outline-none focus:border-rose-400">
+                <option value="No">No</option>
+                <option value="Sí">Sí</option>
+                <option value="No aplica / Menopausia">No aplica / Menopausia</option>
+              </select>
+            </div>
+            <div id="bloque-tipo-anticonceptivo" class="hidden">
+              <label class="block text-xs text-rose-200 mb-1">Tipo de Anticonceptivo (Pastillas / DIU / Otro)</label>
+              <input type="text" id="p-tipo-anticonceptivo" list="opciones-anticonceptivos" placeholder="Pastillas, DIU hormonal, DIU cobre..." class="w-full bg-slate-900 border border-rose-400/60 rounded-lg p-2 text-sm text-slate-100 focus:outline-none focus:border-rose-300">
+              <datalist id="opciones-anticonceptivos">
+                <option value="Pastillas (ACO)"></option>
+                <option value="Pastillas solo progestágeno"></option>
+                <option value="DIU hormonal (Levonorgestrel)"></option>
+                <option value="DIU de cobre"></option>
+              </datalist>
+            </div>
+          </div>
+        </div>
+
+        <!-- 2. Antropometría Basal (AMBOS) -->
         <div class="bg-slate-900/60 p-3.5 rounded-lg border border-slate-700/80 space-y-3">
           <p class="text-xs font-bold uppercase tracking-wider text-teal-300">2. Antropometría Basal</p>
-          <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
             <div>
               <label class="block text-xs text-slate-400 mb-1">Estatura (cm) *</label>
               <input type="number" id="p-altura" required min="80" max="250" placeholder="ej. 165" class="w-full bg-slate-900 border border-slate-700 rounded-lg p-2 text-sm text-slate-100 focus:outline-none focus:border-teal-500">
@@ -203,6 +241,10 @@
             <div>
               <label class="block text-xs text-slate-400 mb-1">Peso Meta (kg) *</label>
               <input type="number" step="0.1" id="p-meta" required min="20" max="350" class="w-full bg-slate-900 border border-slate-700 rounded-lg p-2 text-sm text-slate-100 focus:outline-none focus:border-teal-500">
+            </div>
+            <div>
+              <label class="block text-xs text-slate-400 mb-1">Perímetro Abd. Inicial (cm) *</label>
+              <input type="number" step="0.1" id="p-perimetro-inicial" required min="40" max="250" placeholder="ej. 98.0" class="w-full bg-slate-900 border border-slate-700 rounded-lg p-2 text-sm text-slate-100 focus:outline-none focus:border-teal-500">
             </div>
           </div>
         </div>
@@ -357,6 +399,7 @@
         <p id="pdf-nombre" class="font-bold text-lg text-slate-800">---</p>
         <p id="pdf-edad" class="text-xs text-slate-600">---</p>
         <p id="pdf-hc-extra" class="text-xs text-slate-600 mt-1">---</p>
+        <p id="pdf-gineco-extra" class="text-xs text-slate-600 mt-1"></p>
       </div>
       <div>
         <p class="text-xs text-slate-500">Resumen del Tratamiento</p>
@@ -394,7 +437,29 @@
     document.addEventListener('DOMContentLoaded', () => {
       cargarPacientes();
       document.getElementById('c-fecha').valueAsDate = new Date();
+      toggleApartadoFemenino();
+      toggleDetalleAnticonceptivo();
     });
+
+    function toggleApartadoFemenino() {
+      const sexo = document.getElementById('p-sexo').value;
+      const bloqueFem = document.getElementById('bloque-femenino');
+      if (sexo === 'Femenino') {
+        bloqueFem.classList.remove('hidden');
+      } else {
+        bloqueFem.classList.add('hidden');
+      }
+    }
+
+    function toggleDetalleAnticonceptivo() {
+      const usa = document.getElementById('p-usa-anticonceptivos').value;
+      const bloqueTipo = document.getElementById('bloque-tipo-anticonceptivo');
+      if (usa === 'Sí') {
+        bloqueTipo.classList.remove('hidden');
+      } else {
+        bloqueTipo.classList.add('hidden');
+      }
+    }
 
     function calcularIMC(pesoKg, alturaCm) {
       if (!pesoKg || !alturaCm || alturaCm <= 0) return '-';
@@ -443,9 +508,23 @@
             <h3 class="font-semibold text-slate-100 text-sm">${p.nombre}</h3>
             <span class="text-xs bg-slate-900 text-teal-400 px-2 py-0.5 rounded">${p.peso_inicial_kg} kg</span>
           </div>
-          <p class="text-xs text-slate-400 mt-1">${p.edad || '-'} años · Estatura: ${p.altura_cm} cm · Meta: ${p.peso_meta_kg} kg</p>
+          <p class="text-xs text-slate-400 mt-1">${p.edad || '-'} años · ${p.sexo || ''} · Meta: ${p.peso_meta_kg} kg</p>
         </div>
       `).join('');
+    }
+
+    function formatearResumenGineco(p) {
+      if (p.sexo !== 'Femenino') return '';
+      const partes = [];
+      if (p.fum) partes.push(`FUM: ${p.fum}`);
+      if (p.formula_obstetrica) partes.push(`Fórmula obstétrica: ${p.formula_obstetrica}`);
+      if (p.usa_anticonceptivos) {
+        const acoTexto = p.usa_anticonceptivos === 'Sí' && p.tipo_anticonceptivo
+          ? `Anticonceptivos: Sí (${p.tipo_anticonceptivo})`
+          : `Anticonceptivos: ${p.usa_anticonceptivos}`;
+        partes.push(acoTexto);
+      }
+      return partes.length ? `<strong>Gineco-obstétrico:</strong> ${partes.join(' · ')}` : '';
     }
 
     async function seleccionarPaciente(id) {
@@ -460,7 +539,13 @@
       const ant = p.antecedentes_medicos || 'Sin antecedentes registrados';
       const aler = p.alergias_medicamentos || 'Sin alergias reportadas';
       const obj = p.objetivo_clinico || 'Seguimiento tirzepatida';
-      hcBox.innerHTML = `<strong>HC:</strong> ${obj} · <strong>Antecedentes:</strong> ${ant} · <strong>Alergias:</strong> ${aler}`;
+      const perimIni = p.perimetro_abdominal_inicial_cm != null ? `${p.perimetro_abdominal_inicial_cm} cm` : 'No registrado';
+      const ginecoHtml = formatearResumenGineco(p);
+
+      hcBox.innerHTML = `
+        <div><strong>HC:</strong> ${obj} · <strong>Perím. abd. inicial:</strong> ${perimIni} · <strong>Antecedentes:</strong> ${ant} · <strong>Alergias:</strong> ${aler}</div>
+        ${ginecoHtml ? `<div class="text-rose-200">${ginecoHtml}</div>` : ''}
+      `;
       hcBox.classList.remove('hidden');
 
       document.getElementById('acciones-paciente').classList.remove('hidden');
@@ -482,16 +567,26 @@
       
       const ultimaConsulta = consultas[consultas.length - 1];
       const pesoActual = ultimaConsulta ? ultimaConsulta.peso_kg : p.peso_inicial_kg;
-      const perimetroActual = ultimaConsulta && ultimaConsulta.perimetro_abdominal_cm != null ? `${ultimaConsulta.perimetro_abdominal_cm} cm` : '-- cm';
+      const perimetroActualNum = ultimaConsulta && ultimaConsulta.perimetro_abdominal_cm != null
+        ? parseFloat(ultimaConsulta.perimetro_abdominal_cm)
+        : p.perimetro_abdominal_inicial_cm;
+      const perimetroActualTexto = perimetroActualNum != null ? `${perimetroActualNum} cm` : '-- cm';
       const dosisTexto = ultimaConsulta ? formatearDosis(ultimaConsulta) : `${p.dosis_inicial_mg || 2.5} mg (Inicial)`;
 
       document.getElementById('stat-peso-actual').innerText = `${pesoActual} kg`;
-      document.getElementById('stat-perimetro-actual').innerText = `Abd: ${perimetroActual}`;
+      document.getElementById('stat-perimetro-actual').innerText = `Abd: ${perimetroActualTexto}`;
       document.getElementById('stat-dosis').innerText = dosisTexto;
 
       const diffKg = (p.peso_inicial_kg - pesoActual).toFixed(1);
       const pctLoss = ((diffKg / p.peso_inicial_kg) * 100).toFixed(1);
       document.getElementById('stat-perdida').innerText = `-${pctLoss}% (-${diffKg} kg)`;
+
+      if (p.perimetro_abdominal_inicial_cm != null && perimetroActualNum != null) {
+        const diffAbd = (p.perimetro_abdominal_inicial_cm - perimetroActualNum).toFixed(1);
+        document.getElementById('stat-diff-perimetro').innerText = `Abd inicial: ${p.perimetro_abdominal_inicial_cm} cm (${diffAbd >= 0 ? '-' : '+'}${Math.abs(diffAbd)} cm)`;
+      } else {
+        document.getElementById('stat-diff-perimetro').innerText = `Abd inicial: ${p.perimetro_abdominal_inicial_cm != null ? p.perimetro_abdominal_inicial_cm + ' cm' : '--'}`;
+      }
 
       const tbody = document.getElementById('tabla-consultas-body');
       if (consultas.length === 0) {
@@ -540,15 +635,24 @@
 
     async function guardarNuevoPaciente(e) {
       e.preventDefault();
+      const sexo = document.getElementById('p-sexo').value;
+      const esFemenino = sexo === 'Femenino';
+      const usaAco = esFemenino ? document.getElementById('p-usa-anticonceptivos').value : null;
+
       const nuevo = {
         id: 'p_' + Date.now(),
         nombre: document.getElementById('p-nombre').value.trim(),
         edad: parseInt(document.getElementById('p-edad').value),
-        sexo: document.getElementById('p-sexo').value,
+        sexo: sexo,
         telefono: document.getElementById('p-telefono').value.trim() || null,
         altura_cm: parseFloat(document.getElementById('p-altura').value),
         peso_inicial_kg: parseFloat(document.getElementById('p-peso').value),
         peso_meta_kg: parseFloat(document.getElementById('p-meta').value),
+        perimetro_abdominal_inicial_cm: parseFloat(document.getElementById('p-perimetro-inicial').value),
+        fum: esFemenino && document.getElementById('p-fum').value ? document.getElementById('p-fum').value : null,
+        formula_obstetrica: esFemenino && document.getElementById('p-formula-obstetrica').value.trim() ? document.getElementById('p-formula-obstetrica').value.trim() : null,
+        usa_anticonceptivos: usaAco,
+        tipo_anticonceptivo: esFemenino && usaAco === 'Sí' && document.getElementById('p-tipo-anticonceptivo').value.trim() ? document.getElementById('p-tipo-anticonceptivo').value.trim() : null,
         antecedentes_medicos: document.getElementById('p-antecedentes').value.trim() || null,
         alergias_medicamentos: document.getElementById('p-alergias').value.trim() || null,
         medicacion_actual: document.getElementById('p-medicacion').value.trim() || null,
@@ -562,6 +666,8 @@
         return;
       }
       document.getElementById('form-paciente').reset();
+      toggleApartadoFemenino();
+      toggleDetalleAnticonceptivo();
       cerrarModales();
       await cargarPacientes();
       seleccionarPaciente(nuevo.id);
@@ -624,13 +730,24 @@
       document.getElementById('pdf-nombre').innerText = p.nombre;
       document.getElementById('pdf-edad').innerText = `${p.edad || '-'} años · ${p.sexo || ''} · Estatura: ${p.altura_cm} cm`;
       document.getElementById('pdf-hc-extra').innerText = `Alergias: ${p.alergias_medicamentos || 'Ninguna reportada'} · Objetivo: ${p.objetivo_clinico || 'Control metabólico'}`;
+
+      const ginecoEl = document.getElementById('pdf-gineco-extra');
+      if (p.sexo === 'Femenino') {
+        const acoDet = p.usa_anticonceptivos === 'Sí' && p.tipo_anticonceptivo
+          ? `Sí (${p.tipo_anticonceptivo})`
+          : (p.usa_anticonceptivos || 'No especificado');
+        ginecoEl.innerText = `FUM: ${p.fum || 'No registrada'} · Fórmula obstétrica: ${p.formula_obstetrica || 'No registrada'} · Anticonceptivos: ${acoDet}`;
+      } else {
+        ginecoEl.innerText = '';
+      }
       
       const pesoActual = ultimaConsulta ? ultimaConsulta.peso_kg : p.peso_inicial_kg;
       const dosisActual = ultimaConsulta ? formatearDosis(ultimaConsulta) : `${p.dosis_inicial_mg || 2.5} mg`;
       const diffKg = (p.peso_inicial_kg - pesoActual).toFixed(1);
-      const perimTexto = ultimaConsulta && ultimaConsulta.perimetro_abdominal_cm != null
-        ? `${ultimaConsulta.perimetro_abdominal_cm} cm`
-        : 'No registrado en última reconsulta';
+      const perimActual = ultimaConsulta && ultimaConsulta.perimetro_abdominal_cm != null
+        ? ultimaConsulta.perimetro_abdominal_cm
+        : p.perimetro_abdominal_inicial_cm;
+      const perimTexto = perimActual != null ? `${perimActual} cm` : 'No registrado';
 
       document.getElementById('pdf-dosis-actual').innerText = `Dosis / esquema actual: ${dosisActual}`;
       document.getElementById('pdf-perdida-total').innerText = `Pérdida acumulada: -${diffKg} kg`;
@@ -641,6 +758,10 @@
         "Priorizar consumo de proteína limpia (1.2g a 1.5g por kg de peso) para preservar masa magra.",
         "Realizar actividad física de fuerza o resistencia al menos 3 veces por semana."
       ];
+
+      if (p.sexo === 'Femenino' && p.usa_anticonceptivos && p.usa_anticonceptivos.toLowerCase().includes('pastilla')) {
+        recs.push("Considerar anticoncepción adicional o respaldo no oral ante cambios en la absorción gastrointestinal o episodios de vómitos/diarrea.");
+      }
 
       if (ultimaConsulta && ultimaConsulta.sintomas) {
         if (ultimaConsulta.sintomas.includes('Estreñimiento')) {
@@ -663,6 +784,8 @@
     }
 
     function abrirModalNuevoPaciente() {
+      toggleApartadoFemenino();
+      toggleDetalleAnticonceptivo();
       document.getElementById('modal-paciente').classList.remove('hidden');
     }
 
