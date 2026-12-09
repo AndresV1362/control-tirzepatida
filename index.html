@@ -82,7 +82,13 @@
     const SUPABASE_URL = 'https://eybamzpesowzyckazfes.supabase.co';
     const SUPABASE_ANON_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImV5YmFtenBlc293enlja2F6ZmVzIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTY2NDE4OTcsImV4cCI6MjExMjIxNzg5N30.obb6pAbhEUKxKdPj21vYb65yOVLoyuPFpmtchiXarcU';
     
-    const db = supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+    const db = supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY, {
+      auth: {
+        persistSession: true,
+        autoRefreshToken: true,
+        detectSessionInUrl: true
+      }
+    });
   </script>
 
   <!-- PANTALLA DE INICIO DE SESIÓN (BLOQUEA LA APP HASTA AUTENTICAR) -->
@@ -104,7 +110,7 @@
 
       <div id="auth-error" class="hidden bg-rose-950/70 border border-rose-500/50 text-rose-200 text-xs rounded-lg p-3"></div>
 
-      <form id="form-login" onsubmit="iniciarSesion(event)" class="space-y-3.5">
+      <form id="form-login" onsubmit="return iniciarSesion(event)" class="space-y-3.5">
         <div>
           <label class="block text-xs text-slate-300 mb-1">Correo electrónico</label>
           <input type="email" id="login-email" required autocomplete="email" placeholder="medico@ejemplo.com" class="w-full bg-slate-900 border border-slate-700 rounded-lg p-2.5 text-sm text-slate-100 focus:outline-none focus:border-teal-500">
@@ -1105,18 +1111,17 @@
       titulo: 'PAUTA BASE DE 15 DÍAS (1 PERSONA · LA PAZ)',
       subtitulo: 'Esquema base individual · Proteína + verduras locales + carbohidratos regulados',
       contenido: `BASE INDIVIDUAL DE 15 DÍAS (REFERENCIA PARA CÁLCULO PERSONALIZADO)
-• Día 1: Desayuno (huevos, clara, zucchini, tomate, palta) · Almuerzo (pollo cítrico, arroz, vainitas, zanahoria) · Cena (crema zanahoria/jengibre, pollo, papa, yogur)
-• Día 2: Desayuno (avena, yogur proteico, manzana, nueces) · Almuerzo (carne magra salteada, arroz, pimiento, zanahoria, zucchini) · Cena (tortilla papa y zucchini)
-• Día 3: Desayuno (panqueques avena/banana, huevo, claras, yogur) · Almuerzo (cerdo cítrico, camote, repollo) · Cena (ensalada tibia pollo, papa, vainitas, zanahoria, palta)
-• Día 4: Desayuno (huevos, yogur proteico, papa, tomate) · Almuerzo (pastel carne magra, papa, zanahoria, vainitas, tomate) · Cena (guiso pollo y mote, zanahoria, zapallo, espinaca)
-• Día 5: Desayuno (yogur proteico, papaya, chía, avena) · Almuerzo (pollo al horno, papa, zanahoria, brócoli) · Cena (barquitas zucchini, pollo, tomate, arroz)
-• Día 6: Desayuno (tortita maíz, huevos, palta, tomate) · Almuerzo (albóndigas carne magra, arroz, tomate, zanahoria, avena) · Cena (salteado huevos/claras, repollo, zanahoria, zucchini, arroz)
-• Día 7: Desayuno (papa, huevos/claras, tomate, palta) · Almuerzo (cerdo mostaza suave, papa, zanahoria, repollo) · Cena (bowl pollo, arroz, brócoli/vainitas, zanahoria, palta)
-• Días 8–15: Rotación individual de proteínas magras (pollo, pescado, res/cerdo magro, huevo/claras, yogur proteico), carbohidratos medidos (quinua, arroz, papa, camote, mote, avena) y verduras de La Paz (acelga, espinaca, zapallo, zanahoria, vainitas, repollo, brócoli).`
+- Día 1: Desayuno (huevos, clara, zucchini, tomate, palta) · Almuerzo (pollo cítrico, arroz, vainitas, zanahoria) · Cena (crema zanahoria/jengibre, pollo, papa, yogur)
+- Día 2: Desayuno (avena, yogur proteico, manzana, nueces) · Almuerzo (carne magra salteada, arroz, pimiento, zanahoria, zucchini) · Cena (tortilla papa y zucchini)
+- Día 3: Desayuno (panqueques avena/banana, huevo, claras, yogur) · Almuerzo (cerdo cítrico, camote, repollo) · Cena (ensalada tibia pollo, papa, vainitas, zanahoria, palta)
+- Día 4: Desayuno (huevos, yogur proteico, papa, tomate) · Almuerzo (pastel carne magra, papa, zanahoria, vainitas, tomate) · Cena (guiso pollo y mote, zanahoria, zapallo, espinaca)
+- Día 5: Desayuno (yogur proteico, papaya, chía, avena) · Almuerzo (pollo al horno, papa, zanahoria, brócoli) · Cena (barquitas zucchini, pollo, tomate, arroz)
+- Día 6: Desayuno (tortita maíz, huevos, palta, tomate) · Almuerzo (albóndigas carne magra, arroz, tomate, zanahoria, avena) · Cena (salteado huevos/claras, repollo, zanahoria, zucchini, arroz)
+- Día 7: Desayuno (papa, huevos/claras, tomate, palta) · Almuerzo (cerdo mostaza suave, papa, zanahoria, repollo) · Cena (bowl pollo, arroz, brócoli/vainitas, zanahoria, palta)
+- Días 8–15: Rotación individual de proteínas magras (pollo, pescado, res/cerdo magro, huevo/claras, yogur proteico), carbohidratos medidos (quinua, arroz, papa, camote, mote, avena) y verduras de La Paz (acelga, espinaca, zapallo, zanahoria, vainitas, repollo, brócoli).`
     };
 
     // --- MOTOR DE DIETA INDIVIDUAL DE 15 DÍAS (1 PERSONA) ---
-    // Valores de referencia por comida para 1 adulto base (~70 kg ref., 1.3 g/kg proteína, 1.6 g/kg CHO, 0.7 g/kg grasa)
     const PLAN_15_DIAS_TEMPLATE = [
       {
         dia: 1,
@@ -1234,7 +1239,6 @@
         const ref = Math.round(baseAjustada * 10) / 10;
         return { kg: ref || pesoActual || 70, etiqueta: `Peso ajustado/ref. (${ref} kg)` };
       }
-      // Modo automático
       if (imcActual >= 30 || (pesoMeta && pesoActual - pesoMeta >= 15)) {
         const ref = Math.round(baseAjustada * 10) / 10;
         return { kg: ref || pesoActual || 70, etiqueta: `Peso ajustado auto (${ref} kg · IMC ${imcActual.toFixed(1)})` };
@@ -1294,7 +1298,6 @@
       const baseRefKg = 70;
       const escalaGeneral = Math.max(0.7, Math.min(1.65, (wRef.kg * protFactor) / (baseRefKg * 1.3)));
 
-      // Multiplicadores por comorbilidades (intersección estricta)
       let multCho = 1.0;
       let multGrasa = 1.0;
       const etiquetasCondiciones = [];
@@ -1344,14 +1347,13 @@
       document.getElementById('dieta-calc-resumen-parametros').innerText =
         `Paciente: ${p.nombre} · ${wRef.etiqueta} · Factor CHO: ${multCho.toFixed(2)}x · Factor Grasa: ${multGrasa.toFixed(2)}x`;
 
-      const filtrarAlergia = (txt) => {
-        if (!excluidosLower || !txt) return txt;
-        let out = txt;
-        const excluyeLacteos = excluidosLower.includes('lactosa') || excluidosLower.includes('lácteo') || excluidosLower.includes('lacteo') || excluidosLower.includes('yogur') || excluidosLower.includes('leche');
-        const excluyeHuevo = excluidosLower.includes('huevo');
-        const excluyeFrutosSecos = excluidosLower.includes('maní') || excluidosLower.includes('mani') || excluidosLower.includes('nuez') || excluidosLower.includes('nueces') || excluidosLower.includes('almendra') || excluidosLower.includes('chía') || excluidosLower.includes('chia');
-        const excluyePalta = excluidosLower.includes('palta') || excluidosLower.includes('aguacate');
+      const excluyeLacteos = excluidosLower.includes('láct') || excluidosLower.includes('lact') || excluidosLower.includes('yogur') || excluidosLower.includes('leche') || excluidosLower.includes('queso');
+      const excluyeHuevo = excluidosLower.includes('huevo') || excluidosLower.includes('clara');
+      const excluyeFrutosSecos = excluidosLower.includes('frutos secos') || excluidosLower.includes('nuez') || excluidosLower.includes('nueces') || excluidosLower.includes('almendra') || excluidosLower.includes('maní') || excluidosLower.includes('mani') || excluidosLower.includes('chía') || excluidosLower.includes('chia');
+      const excluyePalta = excluidosLower.includes('palta') || excluidosLower.includes('aguacate');
 
+      const filtrarAlergia = (txt) => {
+        let out = txt || '';
         if (excluyeLacteos) {
           out = out.replace(/yogur natural alto en proteína \d+ g/gi, 'pollo desmenuzado o huevo cocido (sin lácteos)')
                    .replace(/yogur natural \d+ g/gi, 'opción sin lácteos')
@@ -1408,8 +1410,7 @@
         lineas.push(`  • Cena:     ${formatComida(item.cena, reflujo ? 0.75 : 0.85, reflujo ? 0.7 : 0.85)}`);
       });
 
-      const textoFinal = lineas.join('
-');
+      const textoFinal = lineas.join('\n');
       if (actualizarTextarea) {
         document.getElementById('pdf-dieta-extra-texto').value = textoFinal;
       }
@@ -1461,22 +1462,26 @@
         return;
       }
 
-      const { data, error } = await db.auth.getSession();
-      if (!error && data?.session?.user) {
-        mostrarEstadoAutenticado(data.session.user);
-      } else {
-        mostrarEstadoNoAutenticado();
-      }
-
       if (!authListenerRegistered) {
         authListenerRegistered = true;
-        db.auth.onAuthStateChange((event, newSession) => {
-          if (newSession?.user) {
-            mostrarEstadoAutenticado(newSession.user);
+        db.auth.onAuthStateChange((event, session) => {
+          if (session?.user) {
+            mostrarEstadoAutenticado(session.user);
           } else if (event === 'SIGNED_OUT') {
             mostrarEstadoNoAutenticado();
           }
         });
+      }
+
+      try {
+        const { data, error } = await db.auth.getSession();
+        if (!error && data?.session?.user) {
+          mostrarEstadoAutenticado(data.session.user);
+        } else {
+          mostrarEstadoNoAutenticado();
+        }
+      } catch (_err) {
+        mostrarEstadoNoAutenticado();
       }
     }
 
