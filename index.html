@@ -1417,9 +1417,12 @@
     }
 
     // --- AUTENTICACIÓN (SUPABASE AUTH) ---
+    let authListenerRegistered = false;
+
     function toggleVerPassword() {
       const input = document.getElementById('login-password');
       const icon = document.getElementById('icon-ver-pass');
+      if (!input || !icon) return;
       if (input.type === 'password') {
         input.type = 'text';
         icon.classList.remove('fa-eye');
@@ -1432,81 +1435,128 @@
     }
 
     function mostrarEstadoAutenticado(user) {
-      document.getElementById('auth-screen').classList.add('hidden');
-      document.getElementById('app-container').classList.remove('hidden');
-      document.getElementById('nav-user-email').innerText = user?.email ? `Dr. · ${user.email}` : 'Sesión activa';
-      cargarPacientes();
+      document.getElementById('auth-screen')?.classList.add('hidden');
+      document.getElementById('app-container')?.classList.remove('hidden');
+      const emailSpan = document.getElementById('nav-user-email');
+      if (emailSpan) {
+        emailSpan.innerText = user?.email ? `Dr. · ${user.email}` : 'Sesión activa';
+      }
+      if (typeof cargarPacientes === 'function') {
+        cargarPacientes();
+      }
     }
 
     function mostrarEstadoNoAutenticado() {
-      cerrarModales();
-      limpiarSeleccionPaciente();
-      pacientes = [];
-      consultas = [];
-      document.getElementById('app-container').classList.add('hidden');
-      document.getElementById('auth-screen').classList.remove('hidden');
+      if (typeof cerrarModales === 'function') cerrarModales();
+      if (typeof limpiarSeleccionPaciente === 'function') limpiarSeleccionPaciente();
+      if (typeof pacientes !== 'undefined') pacientes = [];
+      if (typeof consultas !== 'undefined') consultas = [];
+      document.getElementById('app-container')?.classList.add('hidden');
+      document.getElementById('auth-screen')?.classList.remove('hidden');
     }
 
     async function verificarSesionInicial() {
-      const { data: { session } } = await db.auth.getSession();
-      if (session?.user) {
-        mostrarEstadoAutenticado(session.user);
+      if (typeof db === 'undefined' || !db || !db.auth) {
+        mostrarEstadoNoAutenticado();
+        return;
+      }
+
+      const { data, error } = await db.auth.getSession();
+      if (!error && data?.session?.user) {
+        mostrarEstadoAutenticado(data.session.user);
       } else {
         mostrarEstadoNoAutenticado();
       }
 
-      db.auth.onAuthStateChange((_event, newSession) => {
-        if (newSession?.user) {
-          mostrarEstadoAutenticado(newSession.user);
-        } else {
-          mostrarEstadoNoAutenticado();
-        }
-      });
+      if (!authListenerRegistered) {
+        authListenerRegistered = true;
+        db.auth.onAuthStateChange((event, newSession) => {
+          if (newSession?.user) {
+            mostrarEstadoAutenticado(newSession.user);
+          } else if (event === 'SIGNED_OUT') {
+            mostrarEstadoNoAutenticado();
+          }
+        });
+      }
     }
 
     async function iniciarSesion(e) {
-      e.preventDefault();
-      const email = document.getElementById('login-email').value.trim();
-      const password = document.getElementById('login-password').value;
+      if (e && typeof e.preventDefault === 'function') {
+        e.preventDefault();
+      }
+
+      const email = document.getElementById('login-email')?.value.trim() || '';
+      const password = document.getElementById('login-password')?.value || '';
       const errorBox = document.getElementById('auth-error');
       const btnLogin = document.getElementById('btn-login');
 
-      errorBox.classList.add('hidden');
-      errorBox.innerText = '';
-      btnLogin.disabled = true;
-      btnLogin.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> Verificando...';
-
-      const { data, error } = await db.auth.signInWithPassword({ email, password });
-
-      btnLogin.disabled = false;
-      btnLogin.innerHTML = '<i class="fa-solid fa-right-to-bracket"></i> Ingresar a la Consulta';
-
-      if (error) {
-        errorBox.innerText = 'Credenciales inválidas o acceso no autorizado. Verifica tu correo y contraseña.';
-        errorBox.classList.remove('hidden');
-        return;
+      if (errorBox) {
+        errorBox.classList.add('hidden');
+        errorBox.innerText = '';
       }
 
-      if (data?.user) {
-        document.getElementById('login-password').value = '';
-        mostrarEstadoAutenticado(data.user);
+      if (typeof db === 'undefined' || !db || !db.auth) {
+        if (errorBox) {
+          errorBox.innerText = 'No se cargó el servicio de autenticación. Recarga la página con Ctrl + F5.';
+          errorBox.classList.remove('hidden');
+        }
+        return false;
       }
+
+      if (btnLogin) {
+        btnLogin.disabled = true;
+        btnLogin.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> Verificando...';
+      }
+
+      try {
+        const { data, error } = await db.auth.signInWithPassword({ email, password });
+
+        if (error) {
+          if (errorBox) {
+            errorBox.innerText = error.message || 'Credenciales inválidas o acceso no autorizado.';
+            errorBox.classList.remove('hidden');
+          }
+          return false;
+        }
+
+        if (data?.user) {
+          const passInput = document.getElementById('login-password');
+          if (passInput) passInput.value = '';
+          mostrarEstadoAutenticado(data.user);
+        }
+      } catch (_err) {
+        if (errorBox) {
+          errorBox.innerText = 'Ocurrió un problema de conexión al iniciar sesión. Intenta nuevamente.';
+          errorBox.classList.remove('hidden');
+        }
+      } finally {
+        if (btnLogin) {
+          btnLogin.disabled = false;
+          btnLogin.innerHTML = '<i class="fa-solid fa-right-to-bracket"></i> Ingresar a la Consulta';
+        }
+      }
+
+      return false;
     }
 
     async function cerrarSesion() {
       if (!confirm('¿Deseas cerrar la sesión clínica actual?')) return;
-      await db.auth.signOut();
+      if (typeof db !== 'undefined' && db?.auth) {
+        await db.auth.signOut();
+      }
       mostrarEstadoNoAutenticado();
     }
 
     document.addEventListener('DOMContentLoaded', () => {
-      document.getElementById('c-fecha').valueAsDate = new Date();
-      document.getElementById('lab-fecha').valueAsDate = new Date();
-      cargarMenuReferencialLocal();
-      toggleApartadoFemenino();
-      toggleDetalleAnticonceptivo();
-      toggleDosisPersonalizada();
-      recalcularCalculadorasHC();
+      const cFecha = document.getElementById('c-fecha');
+      const labFecha = document.getElementById('lab-fecha');
+      if (cFecha) cFecha.valueAsDate = new Date();
+      if (labFecha) labFecha.valueAsDate = new Date();
+      if (typeof cargarMenuReferencialLocal === 'function') cargarMenuReferencialLocal();
+      if (typeof toggleApartadoFemenino === 'function') toggleApartadoFemenino();
+      if (typeof toggleDetalleAnticonceptivo === 'function') toggleDetalleAnticonceptivo();
+      if (typeof toggleDosisPersonalizada === 'function') toggleDosisPersonalizada();
+      if (typeof recalcularCalculadorasHC === 'function') recalcularCalculadorasHC();
       verificarSesionInicial();
     });
 
