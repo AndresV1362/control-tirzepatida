@@ -150,7 +150,7 @@
       
       <div class="flex items-center gap-2">
         <button type="button" onclick="abrirModalMenuReferencial()" class="bg-emerald-500/15 hover:bg-emerald-500/25 text-emerald-300 border border-emerald-500/40 font-semibold px-3 py-1.5 rounded-lg text-xs sm:text-sm flex items-center gap-2 transition">
-          <i class="fa-solid fa-utensils"></i> <span class="hidden sm:inline">Menú Referencial</span>
+          <i class="fa-solid fa-utensils"></i> <span class="hidden sm:inline">Pauta Base 15 Días</span>
         </button>
         <button type="button" onclick="abrirModalNuevoPaciente()" class="bg-teal-500 hover:bg-teal-400 text-slate-950 font-semibold px-3 py-1.5 rounded-lg text-xs sm:text-sm flex items-center gap-2 transition">
           <i class="fa-solid fa-user-plus"></i> <span class="hidden md:inline">Historia Clínica / Nuevo Paciente</span>
@@ -191,7 +191,7 @@
         <div id="paciente-seleccionado-header" class="bg-slate-800 rounded-xl p-6 border border-slate-700 shadow-md flex flex-col md:flex-row justify-between items-start md:items-center gap-4">
           <div>
             <h2 id="view-nombre" class="text-2xl font-bold text-teal-400">Selecciona un paciente</h2>
-            <p id="view-detalles" class="text-slate-400 text-sm">Haz clic en la lista de la izquierda para ver su historia clínica, reconsultas y reportes.</p>
+            <p id="view-detalles" class="text-slate-400 text-sm">Haz clic en la lista de la izquierda para ver su historia clínica, reconsultas y dieta personalizada.</p>
             <div id="view-hc-resumen" class="text-xs text-slate-300 mt-2.5 hidden bg-slate-900/70 border border-slate-700 rounded-lg p-3 space-y-1.5"></div>
           </div>
           <div id="acciones-paciente" class="hidden flex flex-wrap gap-2">
@@ -201,8 +201,8 @@
             <button onclick="abrirModalEditarPaciente()" class="bg-slate-700 hover:bg-slate-600 text-slate-100 font-semibold px-3.5 py-2 rounded-lg text-xs sm:text-sm flex items-center gap-2 transition border border-slate-600">
               <i class="fa-solid fa-pen-to-square text-amber-400"></i> Editar HC
             </button>
-            <button onclick="abrirModalOpcionesPDF()" class="bg-slate-700 hover:bg-slate-600 text-slate-200 font-semibold px-3.5 py-2 rounded-lg text-xs sm:text-sm flex items-center gap-2 transition border border-slate-600">
-              <i class="fa-solid fa-file-pdf text-red-400"></i> PDF / Guías
+            <button onclick="abrirModalOpcionesPDF()" class="bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-bold px-3.5 py-2 rounded-lg text-xs sm:text-sm flex items-center gap-2 transition shadow">
+              <i class="fa-solid fa-file-pdf"></i> Dieta y PDF Paciente
             </button>
             <button onclick="eliminarPacienteActual()" class="bg-rose-950/70 hover:bg-rose-900 text-rose-200 font-semibold px-3.5 py-2 rounded-lg text-xs sm:text-sm flex items-center gap-2 transition border border-rose-700/60">
               <i class="fa-solid fa-trash"></i> Borrar
@@ -423,8 +423,8 @@
           </div>
 
           <div>
-            <label class="block text-xs text-slate-400 mb-1">Antecedentes Médicos Relevantes (HTA, DM2, SOP, tiroides, pancreatitis, etc.)</label>
-            <textarea id="p-antecedentes" rows="2" placeholder="Ej. HTA, DM2 / prediabetes, resistencia a la insulina..." class="w-full bg-slate-900 border border-slate-700 rounded-lg p-2 text-sm text-slate-100 focus:outline-none focus:border-teal-500"></textarea>
+            <label class="block text-xs text-slate-400 mb-1">Antecedentes Médicos Relevantes (HTA, DM2, SOP, tiroides, dislipidemia, reflujo, etc.)</label>
+            <textarea id="p-antecedentes" rows="2" placeholder="Ej. HTA, DM2 / prediabetes, resistencia a la insulina, dislipidemia, reflujo..." class="w-full bg-slate-900 border border-slate-700 rounded-lg p-2 text-sm text-slate-100 focus:outline-none focus:border-teal-500"></textarea>
           </div>
           <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
             <div>
@@ -660,13 +660,13 @@
     </div>
   </div>
 
-  <!-- MODAL: MENÚ REFERENCIAL IMPRIMIBLE DIRECTO -->
+  <!-- MODAL: PAUTA BASE DE 15 DÍAS (REFERENCIA GENERAL PARA 1 PERSONA) -->
   <div id="modal-menu-referencial" class="fixed inset-0 bg-slate-950/80 backdrop-blur-sm hidden flex justify-center items-center p-4 z-50 overflow-y-auto">
     <div class="bg-slate-800 rounded-xl p-6 border border-slate-700 max-w-2xl w-full shadow-2xl my-8 max-h-[90vh] overflow-y-auto">
       <div class="flex justify-between items-center border-b border-slate-700 pb-3 mb-4">
         <div>
-          <h3 class="text-lg font-bold text-emerald-400">Menú Referencial (Impresión Directa)</h3>
-          <p class="text-xs text-slate-400">Sube o pega aquí tu menú referencial completo para tenerlo siempre guardado e imprimirlo directamente.</p>
+          <h3 class="text-lg font-bold text-emerald-400">Pauta Base de 15 Días (1 Persona · La Paz)</h3>
+          <p class="text-xs text-slate-400">Base editable de 15 días para 1 persona; el motor de dieta escalará automáticamente según cada paciente.</p>
         </div>
         <button type="button" onclick="cerrarModales()" class="text-slate-400 hover:text-slate-200">
           <i class="fa-solid fa-xmark text-lg"></i>
@@ -676,53 +676,148 @@
       <div class="space-y-3 text-xs">
         <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
           <div class="sm:col-span-2">
-            <label class="block text-slate-400 mb-1">Título del Menú Referencial</label>
+            <label class="block text-slate-400 mb-1">Título de la Pauta Base</label>
             <input type="text" id="menu-ref-titulo" oninput="guardarMenuReferencialLocal()" class="w-full bg-slate-900 border border-slate-700 rounded-lg p-2 text-xs text-slate-100 focus:outline-none focus:border-emerald-500">
           </div>
           <div>
-            <label class="block text-slate-400 mb-1">Subtítulo / Entorno</label>
+            <label class="block text-slate-400 mb-1">Subtítulo / Contexto</label>
             <input type="text" id="menu-ref-subtitulo" oninput="guardarMenuReferencialLocal()" class="w-full bg-slate-900 border border-slate-700 rounded-lg p-2 text-xs text-slate-100 focus:outline-none focus:border-emerald-500">
           </div>
         </div>
 
         <div>
           <div class="flex justify-between items-center mb-1">
-            <label class="text-slate-300 font-semibold">Contenido completo del Menú Referencial</label>
-            <button type="button" onclick="restaurarMenuReferencialBase()" class="text-[11px] text-slate-400 hover:text-teal-300">Restaurar base La Paz</button>
+            <label class="text-slate-300 font-semibold">Esquema base de 15 días (referencia individual)</label>
+            <button type="button" onclick="restaurarMenuReferencialBase()" class="text-[11px] text-slate-400 hover:text-teal-300">Restaurar base 15 días La Paz</button>
           </div>
-          <textarea id="menu-ref-contenido" rows="10" oninput="guardarMenuReferencialLocal()" placeholder="Pega aquí tu menú referencial completo..." class="w-full bg-slate-950 border border-emerald-500/40 rounded-lg p-2.5 text-xs text-slate-100 focus:outline-none focus:border-emerald-400"></textarea>
+          <textarea id="menu-ref-contenido" rows="11" oninput="guardarMenuReferencialLocal()" class="w-full bg-slate-950 border border-emerald-500/40 rounded-lg p-2.5 text-xs text-slate-100 focus:outline-none focus:border-emerald-400"></textarea>
         </div>
       </div>
 
       <div class="flex flex-wrap justify-between items-center gap-2 pt-4 mt-4 border-t border-slate-700">
-        <span class="text-[11px] text-emerald-400"><i class="fa-solid fa-check-circle mr-1"></i> Guardado automáticamente en tu navegador</span>
+        <span class="text-[11px] text-emerald-400"><i class="fa-solid fa-check-circle mr-1"></i> Guardado automáticamente en este dispositivo</span>
         <div class="flex gap-2">
-          <button type="button" onclick="cargarMenuEnPDFPaciente()" class="bg-slate-700 hover:bg-slate-600 text-slate-100 border border-slate-600 px-3.5 py-2 rounded-lg text-xs font-semibold">
-            Usar en PDF del Paciente
+          <button type="button" onclick="abrirCalculadorDirectoPaciente()" class="bg-teal-500 hover:bg-teal-400 text-slate-950 px-3.5 py-2 rounded-lg text-xs font-bold">
+            Calcular para Paciente
           </button>
           <button type="button" onclick="imprimirMenuReferencialDirecto()" class="bg-emerald-500 hover:bg-emerald-400 text-slate-950 px-4 py-2 rounded-lg text-xs font-bold flex items-center gap-2">
-            <i class="fa-solid fa-print"></i> Imprimir Menú Directo
+            <i class="fa-solid fa-print"></i> Imprimir Base
           </button>
         </div>
       </div>
     </div>
   </div>
 
-  <!-- MODAL: OPCIONES DE PDF, DIETAS CLÍNICAS (LA PAZ), EJERCICIOS Y PÁGINAS ADJUNTAS -->
+  <!-- MODAL: DIETA PERSONALIZADA DE 15 DÍAS (1 PACIENTE) Y EXPORTACIÓN PDF -->
   <div id="modal-pdf-opciones" class="fixed inset-0 bg-slate-950/80 backdrop-blur-sm hidden flex justify-center items-center p-4 z-50 overflow-y-auto">
-    <div class="bg-slate-800 rounded-xl p-6 border border-slate-700 max-w-2xl w-full shadow-2xl my-8 max-h-[90vh] overflow-y-auto">
+    <div class="bg-slate-800 rounded-xl p-6 border border-slate-700 max-w-4xl w-full shadow-2xl my-8 max-h-[90vh] overflow-y-auto">
       <div class="flex justify-between items-center border-b border-slate-700 pb-3 mb-4">
         <div>
-          <h3 class="text-lg font-bold text-teal-400">Exportar PDF, Dietas Clínicas y Guías</h3>
-          <p class="text-xs text-slate-400">Planes adaptados a La Paz (proteína + verduras locales), restricción de azúcar/sal y alergias.</p>
+          <h3 class="text-lg font-bold text-teal-400">Dieta Personalizada de 15 Días y Exportación PDF</h3>
+          <p id="dieta-calc-subtitulo" class="text-xs text-slate-400">Cálculo individual para 1 persona · Adaptado a La Paz, comorbilidades y tolerancia a tirzepatida.</p>
         </div>
         <button type="button" onclick="cerrarModales()" class="text-slate-400 hover:text-slate-200">
           <i class="fa-solid fa-xmark text-lg"></i>
         </button>
       </div>
 
-      <div class="space-y-3 text-xs">
-        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+      <div class="space-y-4 text-xs">
+        <!-- BLOQUE PRINCIPAL: CÁLCULO AUTOMÁTICO INDIVIDUAL DE 15 DÍAS -->
+        <div class="bg-slate-900/75 p-4 rounded-xl border border-teal-500/40 space-y-3">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <p class="text-xs font-bold uppercase tracking-wider text-teal-300">
+                <i class="fa-solid fa-sliders mr-1"></i> Cálculo Individual de 15 Días (Solo Este Paciente)
+              </p>
+              <p id="dieta-calc-resumen-parametros" class="text-[11px] text-slate-400 mt-0.5"></p>
+            </div>
+            <button type="button" onclick="recalcularDietaPersonalizadaPaciente(true)" class="bg-teal-500 hover:bg-teal-400 text-slate-950 font-bold px-3 py-1.5 rounded-lg text-xs flex items-center gap-1.5 transition">
+              <i class="fa-solid fa-rotate"></i> Recalcular 15 Días
+            </button>
+          </div>
+
+          <!-- CONTROLES DE CÁLCULO Y COMORBILIDADES -->
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5 bg-slate-950/70 p-3 rounded-lg border border-slate-800">
+            <div>
+              <label class="block text-[11px] text-slate-400 mb-1">Peso de referencia para cálculo</label>
+              <select id="dieta-peso-modo" onchange="recalcularDietaPersonalizadaPaciente(true)" class="w-full bg-slate-900 border border-slate-700 rounded-lg p-2 text-xs text-slate-100 focus:outline-none focus:border-teal-500">
+                <option value="auto">Automático (Peso ajustado si IMC ≥ 30, sino actual)</option>
+                <option value="actual">Peso actual del paciente</option>
+                <option value="ajustado">Peso ajustado / meta clínica</option>
+              </select>
+            </div>
+            <div>
+              <label class="block text-[11px] text-slate-400 mb-1">Meta proteica diaria (g/kg ref.)</label>
+              <select id="dieta-proteina-factor" onchange="recalcularDietaPersonalizadaPaciente(true)" class="w-full bg-slate-900 border border-slate-700 rounded-lg p-2 text-xs text-slate-100 focus:outline-none focus:border-teal-500">
+                <option value="1.2">1.2 g/kg (Suave / cautela renal o GI)</option>
+                <option value="1.3" selected>1.3 g/kg (Estándar tirzepatida)</option>
+                <option value="1.5">1.5 g/kg (Alta preservación muscular)</option>
+              </select>
+            </div>
+            <div>
+              <label class="block text-[11px] text-slate-400 mb-1">Días en el plan</label>
+              <select id="dieta-dias-cantidad" onchange="recalcularDietaPersonalizadaPaciente(true)" class="w-full bg-slate-900 border border-slate-700 rounded-lg p-2 text-xs text-slate-100 focus:outline-none focus:border-teal-500">
+                <option value="15" selected>Plan completo de 15 días</option>
+                <option value="7">Primeros 7 días</option>
+              </select>
+            </div>
+          </div>
+
+          <!-- CHECKBOXES DE COMORBILIDADES Y TOLERANCIA (COMBINABLES) -->
+          <div class="bg-slate-950/70 p-3 rounded-lg border border-slate-800 space-y-2">
+            <p class="text-[11px] font-semibold text-slate-300">Condiciones / Comorbilidades (se aplican en conjunto si hay varias):</p>
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2 text-[11px]">
+              <label class="flex items-center gap-2 bg-slate-900/90 p-2 rounded border border-slate-800 cursor-pointer">
+                <input type="checkbox" id="comorb-dm2" onchange="recalcularDietaPersonalizadaPaciente(true)">
+                <span>Diabetes / Prediabetes / RI</span>
+              </label>
+              <label class="flex items-center gap-2 bg-slate-900/90 p-2 rounded border border-slate-800 cursor-pointer">
+                <input type="checkbox" id="comorb-hta" onchange="recalcularDietaPersonalizadaPaciente(true)">
+                <span>Hipertensión (bajo sodio/sal)</span>
+              </label>
+              <label class="flex items-center gap-2 bg-slate-900/90 p-2 rounded border border-slate-800 cursor-pointer">
+                <input type="checkbox" id="comorb-dislip" onchange="recalcularDietaPersonalizadaPaciente(true)">
+                <span>Dislipidemia (colesterol/TG)</span>
+              </label>
+              <label class="flex items-center gap-2 bg-slate-900/90 p-2 rounded border border-slate-800 cursor-pointer">
+                <input type="checkbox" id="comorb-reflujo" onchange="recalcularDietaPersonalizadaPaciente(true)">
+                <span>Reflujo / Náuseas / Saciedad precoz</span>
+              </label>
+              <label class="flex items-center gap-2 bg-slate-900/90 p-2 rounded border border-slate-800 cursor-pointer">
+                <input type="checkbox" id="comorb-estrenimiento" onchange="recalcularDietaPersonalizadaPaciente(true)">
+                <span>Estreñimiento (fibra + agua)</span>
+              </label>
+              <label class="flex items-center gap-2 bg-slate-900/90 p-2 rounded border border-slate-800 cursor-pointer">
+                <input type="checkbox" id="comorb-renal" onchange="recalcularDietaPersonalizadaPaciente(true)">
+                <span>Cautela renal (CKD-EPI bajo)</span>
+              </label>
+            </div>
+          </div>
+
+          <!-- ALERGIAS / EXCLUSIONES Y ENFOQUE -->
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+            <div>
+              <label class="block text-xs text-amber-200 mb-1">Alergias / alimentos a excluir para este paciente</label>
+              <input type="text" id="pdf-alimentos-excluidos" oninput="recalcularDietaPersonalizadaPaciente(true)" placeholder="Ej. Mariscos, maní, lactosa, palta..." class="w-full bg-slate-950 border border-slate-700 rounded-lg p-2 text-xs text-slate-100 focus:outline-none focus:border-teal-500">
+            </div>
+            <div>
+              <label class="block text-xs text-teal-200 mb-1">Resumen del perfil calculado</label>
+              <input type="text" id="pdf-enfoque-restriccion" class="w-full bg-slate-950 border border-slate-700 rounded-lg p-2 text-xs text-slate-100 focus:outline-none focus:border-teal-500">
+            </div>
+          </div>
+
+          <!-- DIETA CALCULADA DE 15 DÍAS (EDITABLE ANTES DE IMPRIMIR/DESCARGAR) -->
+          <div class="space-y-1.5">
+            <div class="flex justify-between items-center">
+              <label class="block text-xs text-teal-200 font-semibold">Plan de 15 Días Calculado para el Paciente (revisable/editable en consulta)</label>
+              <span class="text-[11px] text-slate-400">Listo para revisar en celular/laptop o guardar como PDF</span>
+            </div>
+            <textarea id="pdf-dieta-extra-texto" rows="10" class="w-full bg-slate-950 border border-teal-500/50 rounded-lg p-2.5 text-xs font-mono text-slate-100 leading-relaxed focus:outline-none focus:border-teal-400"></textarea>
+          </div>
+        </div>
+
+        <!-- SECCIONES DEL PDF / GUÍA CLÍNICA -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2.5">
           <label class="flex items-start gap-2 bg-slate-900/70 p-2.5 rounded-lg border border-slate-700 cursor-pointer">
             <input type="checkbox" id="pdf-inc-resumen" checked class="mt-0.5">
             <div>
@@ -734,23 +829,23 @@
           <label class="flex items-start gap-2 bg-slate-900/70 p-2.5 rounded-lg border border-slate-700 cursor-pointer">
             <input type="checkbox" id="pdf-inc-dieta" checked class="mt-0.5">
             <div>
-              <p class="font-semibold text-teal-300">Guía de dieta (La Paz · proteína + verduras)</p>
-              <p class="text-[11px] text-slate-400">Dieta base paceña o dieta clínica configurada.</p>
+              <p class="font-semibold text-teal-300">Dieta calculada (15 días · La Paz)</p>
+              <p class="text-[11px] text-slate-400">Porciones individuales + proteína y verduras.</p>
             </div>
           </label>
 
           <label class="flex items-start gap-2 bg-slate-900/70 p-2.5 rounded-lg border border-slate-700 cursor-pointer">
             <input type="checkbox" id="pdf-inc-alimentos" checked class="mt-0.5">
             <div>
-              <p class="font-semibold text-emerald-300">Alimentos permitidos / regular / evitar</p>
-              <p class="text-[11px] text-slate-400">Disponibles en La Paz + pautas de azúcar/sal/alergia.</p>
+              <p class="font-semibold text-emerald-300">Permitidos / regular / evitar</p>
+              <p class="text-[11px] text-slate-400">Mercado de La Paz + azúcar, sal y alergias.</p>
             </div>
           </label>
 
           <label class="flex items-start gap-2 bg-slate-900/70 p-2.5 rounded-lg border border-slate-700 cursor-pointer">
             <input type="checkbox" id="pdf-inc-ejercicios" checked class="mt-0.5">
             <div>
-              <p class="font-semibold text-indigo-300">Ejercicio y cuidado muscular</p>
+              <p class="font-semibold text-indigo-300">Ejercicio y masa muscular</p>
               <p class="text-[11px] text-slate-400">Fuerza, progresión y precauciones en altura.</p>
             </div>
           </label>
@@ -758,7 +853,7 @@
           <label class="flex items-start gap-2 bg-slate-900/70 p-2.5 rounded-lg border border-slate-700 cursor-pointer">
             <input type="checkbox" id="pdf-inc-sintomas" checked class="mt-0.5">
             <div>
-              <p class="font-semibold text-amber-300">Qué tener en cuenta con síntomas</p>
+              <p class="font-semibold text-amber-300">Síntomas y señales de alarma</p>
               <p class="text-[11px] text-slate-400">Náuseas, vómitos, dolor abd., estreñimiento.</p>
             </div>
           </label>
@@ -767,73 +862,38 @@
             <input type="checkbox" id="pdf-inc-fuentes" checked class="mt-0.5">
             <div>
               <p class="font-semibold text-slate-200">Fuentes de referencia clínica</p>
-              <p class="text-[11px] text-slate-400">Guías de consulta para dieta, metabólico y fuerza.</p>
+              <p class="text-[11px] text-slate-400">Guías clínicas de consulta.</p>
             </div>
           </label>
-        </div>
-
-        <div class="bg-slate-900/60 p-3.5 rounded-lg border border-teal-500/30 space-y-2.5">
-          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
-            <label class="flex items-center gap-2 font-bold text-teal-300 cursor-pointer">
-              <input type="checkbox" id="pdf-usar-dieta-extra" onchange="toggleConfigDietaExtra()">
-              Configurar Dieta Clínica / Adaptada (La Paz)
-            </label>
-            <div class="flex items-center gap-1.5">
-              <span class="text-[11px] text-slate-400">Plantilla:</span>
-              <select id="pdf-plantilla-dieta" onchange="aplicarPlantillaDieta()" class="bg-slate-950 border border-slate-700 rounded px-2 py-1 text-[11px] text-slate-200 focus:outline-none focus:border-teal-500">
-                <option value="proteina_bajo_carbo">Base La Paz: alta proteína + verduras + bajo carb.</option>
-                <option value="diabetico_sin_azucar">Diabéticos: restricción de azúcar + control glucémico</option>
-                <option value="hipertension_baja_sal">Hipertensión: restricción estricta de sal (bajo sodio)</option>
-                <option value="diabetes_y_hipertension">Diabetes + Hipertensión: sin azúcar y baja en sal</option>
-                <option value="alergias_adaptada">Alérgicos / intolerancias: exclusión segura y local</option>
-              </select>
-            </div>
-          </div>
-
-          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
-            <div>
-              <label class="block text-xs text-amber-200 mb-1">Alergias / alimentos excluidos o que no le gustan</label>
-              <input type="text" id="pdf-alimentos-excluidos" placeholder="Ej. Alergia a mariscos/maní; no le gusta acelga..." class="w-full bg-slate-950 border border-slate-700 rounded-lg p-2 text-xs text-slate-100 focus:outline-none focus:border-teal-500">
-            </div>
-            <div>
-              <label class="block text-xs text-teal-200 mb-1">Enfoque de restricción aplicado</label>
-              <input type="text" id="pdf-enfoque-restriccion" placeholder="Ej. Sin azúcar añadido · Restricción de sal · Sin alérgenos" class="w-full bg-slate-950 border border-slate-700 rounded-lg p-2 text-xs text-slate-100 focus:outline-none focus:border-teal-500">
-            </div>
-          </div>
-
-          <div id="bloque-dieta-extra-editor" class="hidden space-y-2 pt-1">
-            <label class="block text-xs text-teal-200 font-semibold">Esquema de Dieta Configurada (editable para cada paciente)</label>
-            <textarea id="pdf-dieta-extra-texto" rows="5" class="w-full bg-slate-950 border border-teal-500/50 rounded-lg p-2 text-xs text-slate-100 focus:outline-none focus:border-teal-400"></textarea>
-          </div>
         </div>
 
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
           <div>
             <label class="block text-xs text-slate-400 mb-1">Notas extra de Ejercicio / Fuerza para el paciente</label>
-            <textarea id="pdf-ejercicio-extra" rows="2" placeholder="Ej. 3 días/semana de fuerza + caminatas graduales; hidratación constante..." class="w-full bg-slate-900 border border-slate-700 rounded-lg p-2 text-xs text-slate-100 focus:outline-none focus:border-teal-500"></textarea>
+            <textarea id="pdf-ejercicio-extra" rows="2" placeholder="Ej. 3 días/semana de fuerza + caminatas graduales; hidratación en altura..." class="w-full bg-slate-900 border border-slate-700 rounded-lg p-2 text-xs text-slate-100 focus:outline-none focus:border-teal-500"></textarea>
           </div>
           <div>
             <label class="block text-xs text-slate-400 mb-1">Indicaciones adicionales generales (opcional)</label>
-            <textarea id="pdf-indicaciones-extra" rows="2" placeholder="Ej. Evitar salero en mesa; revisar etiquetas por azúcares ocultos o alérgenos..." class="w-full bg-slate-900 border border-slate-700 rounded-lg p-2 text-xs text-slate-100 focus:outline-none focus:border-teal-500"></textarea>
+            <textarea id="pdf-indicaciones-extra" rows="2" placeholder="Ej. Comer despacio, detenerse ante saciedad temprana..." class="w-full bg-slate-900 border border-slate-700 rounded-lg p-2 text-xs text-slate-100 focus:outline-none focus:border-teal-500"></textarea>
           </div>
         </div>
       </div>
 
       <div class="flex justify-end gap-2 pt-4 mt-4 border-t border-slate-700">
         <button type="button" onclick="cerrarModales()" class="px-4 py-2 text-xs font-semibold text-slate-400 hover:text-slate-200">Cancelar</button>
-        <button type="button" onclick="generarReportePDF()" class="bg-teal-500 hover:bg-teal-400 text-slate-950 px-4 py-2 rounded-lg text-xs font-bold flex items-center gap-2">
-          <i class="fa-solid fa-print"></i> Generar / Imprimir PDF
+        <button type="button" onclick="generarReportePDF()" class="bg-teal-500 hover:bg-teal-400 text-slate-950 px-5 py-2 rounded-lg text-xs font-bold flex items-center gap-2">
+          <i class="fa-solid fa-print"></i> Descargar / Imprimir PDF
         </button>
       </div>
     </div>
   </div>
 
-  <!-- IMPRESIÓN DIRECTA DEL MENÚ REFERENCIAL -->
+  <!-- IMPRESIÓN DIRECTA DE PAUTA BASE -->
   <div id="printable-menu-directo" class="hidden bg-white text-slate-900 p-6 max-w-4xl mx-auto">
     <div class="flex justify-between items-center border-b border-slate-300 pb-3 mb-4">
       <div>
-        <h1 id="print-menu-titulo" class="text-xl font-bold text-emerald-800">MENÚ REFERENCIAL</h1>
-        <p id="print-menu-subtitulo" class="text-xs text-slate-600">La Paz, Bolivia · Orientación Nutricional</p>
+        <h1 id="print-menu-titulo" class="text-xl font-bold text-emerald-800">PAUTA BASE DE 15 DÍAS</h1>
+        <p id="print-menu-subtitulo" class="text-xs text-slate-600">La Paz, Bolivia · Referencia Individual</p>
       </div>
       <div class="text-right">
         <p class="text-xs text-slate-500">Fecha</p>
@@ -849,7 +909,7 @@
     <div id="pdf-bloque-resumen">
       <div class="flex justify-between items-center border-b border-slate-300 pb-3 mb-5">
         <div>
-          <h1 class="text-xl font-bold text-teal-800">INFORME DE AVANCE CLÍNICO</h1>
+          <h1 class="text-xl font-bold text-teal-800">INFORME DE AVANCE CLÍNICO Y PLAN NUTRICIONAL</h1>
           <p class="text-xs text-slate-600">Seguimiento de Tratamiento con Tirzepatida · La Paz, Bolivia</p>
         </div>
         <div class="text-right">
@@ -891,7 +951,7 @@
 
       <div class="border-t border-slate-300 pt-6 mt-8 flex justify-between items-end pdf-avoid-break">
         <div class="text-xs text-slate-400">
-          Documento generado para orientación y seguimiento del paciente.
+          Documento generado para orientación y seguimiento individual del paciente.
         </div>
         <div class="text-center">
           <div class="w-48 border-b border-slate-400 mb-1"></div>
@@ -900,41 +960,22 @@
       </div>
     </div>
 
-    <!-- HOJA ADJUNTA A: DIETA DIARIA / DIETA CLÍNICA CONFIGURADA -->
+    <!-- HOJA ADJUNTA A: DIETA PERSONALIZADA CALCULADA (15 DÍAS · LA PAZ) -->
     <div id="pdf-bloque-dieta" class="pdf-page-break">
       <div class="border-b border-slate-300 pb-2 mb-4">
-        <h2 id="pdf-dieta-titulo" class="text-lg font-bold text-teal-800">GUÍA ADJUNTA: DIETA DIARIA SUGERIDA (LA PAZ)</h2>
-        <p class="text-xs text-slate-600">Prioridad en proteína y verduras disponibles en La Paz, con control de carbohidratos para cuidar la masa muscular.</p>
+        <h2 id="pdf-dieta-titulo" class="text-lg font-bold text-teal-800">PLAN NUTRICIONAL PERSONALIZADO (15 DÍAS · LA PAZ)</h2>
+        <p class="text-xs text-slate-600">Calculado individualmente para el paciente · Prioridad en proteína y verduras de La Paz, con control de carbohidratos y tolerancia a tirzepatida.</p>
       </div>
 
       <div id="pdf-enfoque-banner" class="hidden mb-2.5 p-2.5 rounded border border-teal-300 bg-teal-50 text-xs text-teal-950 pdf-avoid-break">
-        <strong>Enfoque clínico / restricción:</strong> <span id="pdf-enfoque-texto"></span>
+        <strong>Perfil clínico / ajustes aplicados:</strong> <span id="pdf-enfoque-texto"></span>
       </div>
 
       <div id="pdf-excluidos-banner" class="hidden mb-3 p-2.5 rounded border border-amber-300 bg-amber-50 text-xs text-amber-950 pdf-avoid-break">
-        <strong>Alergias / alimentos excluidos o no deseados:</strong> <span id="pdf-excluidos-texto"></span>
+        <strong>Alergias / alimentos excluidos:</strong> <span id="pdf-excluidos-texto"></span>
       </div>
 
-      <div id="pdf-dieta-base-contenido" class="space-y-3 text-xs text-slate-700">
-        <div class="p-3 rounded border border-slate-200 bg-slate-50 pdf-avoid-break">
-          <p class="font-bold text-slate-900 mb-1">Desayuno (en los primeros 60–90 min al despertar)</p>
-          <p>Prioriza proteína (huevos revueltos o cocidos, queso fresco/cuajada sin exceso de sal, yogur natural sin azúcar o leche/bebida tolerable) acompañada de verduras o porción pequeña de fruta baja en carga glucémica. No forces volumen si aparece saciedad temprana.</p>
-        </div>
-        <div class="p-3 rounded border border-slate-200 bg-slate-50 pdf-avoid-break">
-          <p class="font-bold text-slate-900 mb-1">Comida / Almuerzo principal (entorno La Paz)</p>
-          <p>Base de proteína magra (pollo sin piel, pescado, res magra, pavo o huevo) + verduras frecuentes en el mercado paceño (acelga, espinaca, zapallo, zanahoria, vainita, repollo, cebolla o tomate). Mantén arroz, papa, camote o quinua en porción controlada.</p>
-        </div>
-        <div class="p-3 rounded border border-slate-200 bg-slate-50 pdf-avoid-break">
-          <p class="font-bold text-slate-900 mb-1">Cena ligera (al menos 2–3 horas antes de acostarse)</p>
-          <p>Proteína magra + verduras cocidas o salteadas con poca grasa; reduce carbohidratos densos por la noche para favorecer la digestión y evitar reflujo o pesadez.</p>
-        </div>
-        <div class="p-3 rounded border border-slate-200 bg-slate-50 pdf-avoid-break">
-          <p class="font-bold text-slate-900 mb-1">Colaciones e Hidratación</p>
-          <p>Si necesitas un apoyo proteico o calmar hambre real, usa opciones sencillas y limpias. Hidratación en sorbos durante el día (meta orientativa de 2 a 2.5 L según tolerancia, altura e indicación médica).</p>
-        </div>
-      </div>
-
-      <div id="pdf-dieta-extra-contenido" class="hidden p-3.5 rounded border border-teal-300 bg-teal-50/50 text-xs text-slate-800 whitespace-pre-line pdf-avoid-break"></div>
+      <div id="pdf-dieta-calculada-contenido" class="p-3.5 rounded border border-teal-300 bg-teal-50/40 text-xs font-mono text-slate-800 whitespace-pre-line leading-relaxed"></div>
     </div>
 
     <!-- HOJA ADJUNTA B: ALIMENTOS PERMITIDOS, A REGULAR Y NO PERMITIDOS -->
@@ -947,11 +988,11 @@
       <div class="space-y-3 text-xs">
         <div class="p-3 rounded border border-emerald-300 bg-emerald-50/60 pdf-avoid-break">
           <p class="font-bold text-emerald-900 mb-1">1. Alimentos Permitidos (Base diaria: Proteína y Verduras)</p>
-          <p class="text-slate-700">Proteínas: pollo sin piel, pescado, cortes magros de res/cerdo magro, huevos, queso fresco/requesón/yogur natural sin azúcar (salvo alergia o intolerancia). Verduras comunes en La Paz: acelga, espinaca, zapallo, zanahoria, vainita, repollo, brócoli o coliflor cuando haya, pepino, cebolla y tomate. Grasas saludables en porción medida: aceite de oliva o canola/girasol, palta/aguacate.</p>
+          <p class="text-slate-700">Proteínas: pollo sin piel, pescado, cortes magros de res/cerdo magro, huevos, claras, yogur natural alto en proteína o queso fresco magro (salvo alergia o intolerancia). Verduras comunes en La Paz: acelga, espinaca, zapallo, zanahoria, vainitas, repollo, brócoli o coliflor cuando haya, pepino, cebolla y tomate. Grasas saludables en porción medida: aceite de oliva o cocina moderada, palta, nueces, chía o linaza.</p>
         </div>
         <div class="p-3 rounded border border-amber-300 bg-amber-50/60 pdf-avoid-break">
           <p class="font-bold text-amber-900 mb-1">2. Alimentos a Regular / Moderar (Carbohidratos, Sal y Tolerancia)</p>
-          <p class="text-slate-700">Carbohidratos complejos (quinua, arroz, papa, camote, chuño/tunta en porción moderada, avena, pan integral): ajustar cantidad para cuidar glucemia, saciedad y pérdida de grasa sin perder músculo. En hipertensión: medir estrictamente la sal. Si hay estreñimiento, sumar fibra tolerable y agua.</p>
+          <p class="text-slate-700">Carbohidratos (quinua, arroz, papa, camote, mote, avena, harina de maíz): ajustar cantidad según objetivo metabólico y tolerancia; priorizar primero proteína y verduras ante saciedad temprana. En hipertensión: medir estrictamente la sal. Si hay estreñimiento, sumar fibra tolerable y agua.</p>
         </div>
         <div class="p-3 rounded border border-rose-300 bg-rose-50/60 pdf-avoid-break">
           <p class="font-bold text-rose-900 mb-1">3. Alimentos No Permitidos o a Evitar</p>
@@ -1057,43 +1098,323 @@
     let labsConsultaActuales = [];
     let contextoLabsActivo = 'hc';
 
-    const STORAGE_KEY_MENU_REF = 'control_tirzepatida_menu_referencial_v1';
+    const STORAGE_KEY_MENU_REF = 'control_tirzepatida_pauta_base_15d_v1';
     const DOSIS_ESTANDAR = ['2.5', '5.0', '7.5', '10.0', '12.5', '15.0'];
 
-    const MENU_REFERENCIAL_BASE = {
-      titulo: 'MENÚ REFERENCIAL DIARIO (LA PAZ · PROTEÍNA + VERDURAS)',
-      subtitulo: 'Guía práctica de referencia para el paciente · Control metabólico y preservación muscular',
-      contenido: `LUNES A VIERNES (ESQUEMA REFERENCIAL)
-• Desayuno: Huevos (2–3 u.) con acelga o espinaca + queso fresco/yogur natural sin azúcar.
-• Almuerzo: Pollo sin piel, pescado o carne magra + verduras locales (acelga, vainita, zapallo, zanahoria, repollo) + porción moderada de quinua, arroz o papa.
-• Cena ligera: Proteína magra + verduras cocidas suaves; evitar comidas pesadas o dulces de noche.
-
-SÁBADO Y DOMINGO (ESQUEMA REFERENCIAL)
-• Desayuno: Huevos o alternativa proteica tolerable + verduras/porción pequeña de fruta baja en azúcar.
-• Almuerzo: Preparación magra con verduras de temporada en La Paz y carbohidratos regulados.
-• Cena: Opción proteica ligera + ensalada/verduras cocidas.
-
-RECORDATORIOS GENERALES
-• Hidratación fraccionada en sorbos a lo largo del día.
-• Ajustar sal si hay hipertensión y evitar azúcares simples si hay diabetes/resistencia a la insulina.
-• Excluir estrictamente cualquier alimento que cause alergia o intolerancia.`
+    const PAUTA_BASE_15_DIAS = {
+      titulo: 'PAUTA BASE DE 15 DÍAS (1 PERSONA · LA PAZ)',
+      subtitulo: 'Esquema base individual · Proteína + verduras locales + carbohidratos regulados',
+      contenido: `BASE INDIVIDUAL DE 15 DÍAS (REFERENCIA PARA CÁLCULO PERSONALIZADO)
+• Día 1: Desayuno (huevos, clara, zucchini, tomate, palta) · Almuerzo (pollo cítrico, arroz, vainitas, zanahoria) · Cena (crema zanahoria/jengibre, pollo, papa, yogur)
+• Día 2: Desayuno (avena, yogur proteico, manzana, nueces) · Almuerzo (carne magra salteada, arroz, pimiento, zanahoria, zucchini) · Cena (tortilla papa y zucchini)
+• Día 3: Desayuno (panqueques avena/banana, huevo, claras, yogur) · Almuerzo (cerdo cítrico, camote, repollo) · Cena (ensalada tibia pollo, papa, vainitas, zanahoria, palta)
+• Día 4: Desayuno (huevos, yogur proteico, papa, tomate) · Almuerzo (pastel carne magra, papa, zanahoria, vainitas, tomate) · Cena (guiso pollo y mote, zanahoria, zapallo, espinaca)
+• Día 5: Desayuno (yogur proteico, papaya, chía, avena) · Almuerzo (pollo al horno, papa, zanahoria, brócoli) · Cena (barquitas zucchini, pollo, tomate, arroz)
+• Día 6: Desayuno (tortita maíz, huevos, palta, tomate) · Almuerzo (albóndigas carne magra, arroz, tomate, zanahoria, avena) · Cena (salteado huevos/claras, repollo, zanahoria, zucchini, arroz)
+• Día 7: Desayuno (papa, huevos/claras, tomate, palta) · Almuerzo (cerdo mostaza suave, papa, zanahoria, repollo) · Cena (bowl pollo, arroz, brócoli/vainitas, zanahoria, palta)
+• Días 8–15: Rotación individual de proteínas magras (pollo, pescado, res/cerdo magro, huevo/claras, yogur proteico), carbohidratos medidos (quinua, arroz, papa, camote, mote, avena) y verduras de La Paz (acelga, espinaca, zapallo, zanahoria, vainitas, repollo, brócoli).`
     };
 
-    const PLANTILLAS_DIETA = {
-      proteina_bajo_carbo: `• Desayuno: 2–3 huevos revueltos o cocidos (poca sal) + verduras picadas (acelga, espinaca o tomate) + queso fresco o yogur natural sin azúcar.\n• Media mañana (si hay hambre): yogur natural sin azúcar o porción pequeña de proteína.\n• Comida (La Paz): pollo sin piel, pescado o carne magra + abundante verdura local (acelga, espinaca, zapallo, vainita o repollo) + porción pequeña/moderada de quinua, arroz o papa.\n• Cena ligera: proteína magra + verduras cocidas (zapallo, acelga, zanahoria o vainita) sin harinas ni azúcares.\n• Hidratación: agua en sorbos durante el día (2–2.5 L orientativos).`,
-      diabetico_sin_azucar: `• Regla clave (Diabetes / control glucémico): CERO azúcar añadido, refrescos/jugos azucarados, miel ni dulces. Priorizar proteína y fibra/verduras antes que carbohidratos.\n• Desayuno: 2 huevos con espinaca/acelga y tomate + 1 porción pequeña de queso fresco o yogur natural sin azúcar (sin pan dulce ni jugos).\n• Comida (La Paz): pollo, pescado o res magra + porción generosa de verduras (acelga, vainita, repollo, zapallo) + porción pequeña y controlada de quinua, arroz integral o papa cocida.\n• Cena: proteína magra (pollo, pescado o huevo) + verduras cocidas o ensalada sin aderezos azucarados.\n• Control: vigilar glucemias según indicación médica y evitar ayunos o cargas de carbohidratos sin proteína.`,
-      hipertension_baja_sal: `• Regla clave (Hipertensión / restricción de sal): reducir al mínimo la sal de cocina (sin salero en la mesa), evitar embutidos, caldos en cubo, quesos muy salados, encurtidos y ultraprocesados. Dar sabor con ajo, cebolla, limón, orégano, romero, cilantro/quirquiña o comino.\n• Desayuno: huevos revueltos con verduras y hierbas sin sal añadida + yogur natural sin azúcar o queso bajo en sal.\n• Comida (La Paz): pollo o pescado fresco cocido/horneado/a la plancha con hierbas y limón + verduras frescas o cocidas (acelga, zapallo, zanahoria, vainita) + porción moderada de quinua, arroz o papa.\n• Cena: proteína magra + verduras al vapor o salteadas con poca grasa y sin exceso de sodio.\n• Hidratación: agua natural abundante según tolerancia y control de presión arterial.`,
-      diabetes_y_hipertension: `• Regla clave (Diabetes + Hipertensión): SIN azúcar añadido y con RESTRICCIÓN DE SAL / sodio, priorizando proteína magra y verduras accesibles en La Paz.\n• Desayuno: 2 huevos con acelga/espinaca y hierbas (sin sal añadida) + yogur natural sin azúcar.\n• Comida (La Paz): pollo sin piel o pescado fresco + abundante verdura local (acelga, zapallo, vainita, repollo) + porción pequeña de quinua o papa cocida.\n• Cena: proteína magra + verduras cocidas suaves, sin dulces, frituras ni embutidos/sal en exceso.\n• Seguimiento: controlar glucemia y presión arterial periódicamente.`,
-      alergias_adaptada: `• Regla clave (Alergias / intolerancias): excluir estrictamente los alimentos alérgenos indicados en la ficha del paciente, evitar contaminación cruzada al cocinar y revisar siempre ingredientes.\n• Desayuno: proteína segura para el paciente (ej. huevos o alternativa libre del alérgeno) + verduras o fruta segura en porción moderada.\n• Comida (La Paz): proteína segura + verduras locales disponibles (acelga, zapallo, zanahoria, vainita, repollo) + porción controlada de carbohidrato seguro (quinua, arroz o papa).\n• Cena: preparación sencilla con ingredientes seguros y tolerados, evitando mezclas nuevas no probadas.`
-    };
+    // --- MOTOR DE DIETA INDIVIDUAL DE 15 DÍAS (1 PERSONA) ---
+    // Valores de referencia por comida para 1 adulto base (~70 kg ref., 1.3 g/kg proteína, 1.6 g/kg CHO, 0.7 g/kg grasa)
+    const PLAN_15_DIAS_TEMPLATE = [
+      {
+        dia: 1,
+        desayuno: { titulo: 'Omelette mediterráneo con palta', protG: 26, choG: 14, grasaG: 11, protDesc: '2 huevos + 1 clara', choDesc: 'tomate 70 g', grasaDesc: 'palta 45 g', extra: 'zucchini 70 g, limón y perejil' },
+        almuerzo: { titulo: 'Pollo cítrico con jengibre, arroz y verduras', protG: 36, choG: 36, grasaG: 6, protDesc: 'pollo magro cocido 150 g', choDesc: 'arroz cocido 120 g', grasaDesc: 'aceite/jugo cítrico medido', extra: 'vainitas 110 g, zanahoria 70 g, jengibre' },
+        cena: { titulo: 'Crema de zanahoria y jengibre con pollo', protG: 28, choG: 24, grasaG: 5, protDesc: 'pollo desmenuzado 115 g + yogur natural 35 g', choDesc: 'papa cocida 90 g', grasaDesc: 'yogur/aceite ligero', extra: 'zanahoria 160 g, jengibre, perejil' }
+      },
+      {
+        dia: 2,
+        desayuno: { titulo: 'Avena cremosa con manzana, yogur y nueces', protG: 27, choG: 42, grasaG: 8, protDesc: 'yogur natural alto en proteína 185 g', choDesc: 'avena seca 45 g + manzana 110 g', grasaDesc: 'nueces 9 g', extra: 'canela' },
+        almuerzo: { titulo: 'Carne magra salteada estilo chifa', protG: 36, choG: 36, grasaG: 7, protDesc: 'res magra cocida 140 g', choDesc: 'arroz cocido 120 g', grasaDesc: 'aceite/soja baja en sodio', extra: 'pimiento 70 g, zanahoria 70 g, zucchini 70 g, jengibre' },
+        cena: { titulo: 'Tortilla de papa y zucchini', protG: 27, choG: 26, grasaG: 7, protDesc: '2 huevos + 1 clara', choDesc: 'papa cocida 115 g', grasaDesc: 'aceite cocción medido', extra: 'zucchini 115 g, tomate 90 g' }
+      },
+      {
+        dia: 3,
+        desayuno: { titulo: 'Panqueques de avena y banana', protG: 26, choG: 40, grasaG: 6, protDesc: '1 huevo + 2 claras + yogur natural 110 g', choDesc: 'avena seca 45 g + banana 70 g', grasaDesc: 'aceite sartén medido', extra: 'canela' },
+        almuerzo: { titulo: 'Cerdo a la naranja con camote y repollo', protG: 36, choG: 38, grasaG: 7, protDesc: 'lomo de cerdo magro cocido 150 g', choDesc: 'camote cocido 140 g', grasaDesc: 'jugo de naranja + aceite medido', extra: 'repollo 115 g, jengibre, pimienta' },
+        cena: { titulo: 'Ensalada tibia de pollo y verduras', protG: 28, choG: 24, grasaG: 8, protDesc: 'pollo cocido 125 g', choDesc: 'papa cocida 90 g', grasaDesc: 'palta 45 g', extra: 'vainitas 110 g, zanahoria 70 g, limón' }
+      },
+      {
+        dia: 4,
+        desayuno: { titulo: 'Huevos estilo turco con yogur y papa', protG: 27, choG: 32, grasaG: 8, protDesc: '2 huevos + yogur alto en proteína 165 g', choDesc: 'papa cocida 115 g', grasaDesc: 'aceite/hierbas medido', extra: 'tomate 90 g, perejil, pimienta' },
+        almuerzo: { titulo: 'Pastel de carne y verduras', protG: 36, choG: 38, grasaG: 7, protDesc: 'carne molida magra cocida 150 g', choDesc: 'papa cocida 145 g', grasaDesc: 'salsa tomate natural + aceite', extra: 'zanahoria 70 g, vainitas 90 g, tomate 90 g' },
+        cena: { titulo: 'Guiso suave de pollo y mote', protG: 28, choG: 28, grasaG: 5, protDesc: 'pollo cocido 115 g', choDesc: 'mote cocido 115 g', grasaDesc: 'aceite ligero', extra: 'zanahoria 70 g, zapallo 90 g, espinaca 45 g' }
+      },
+      {
+        dia: 5,
+        desayuno: { titulo: 'Tazón de yogur, papaya y chía', protG: 27, choG: 36, grasaG: 8, protDesc: 'yogur alto en proteína 215 g', choDesc: 'papaya 135 g + avena seca 22 g', grasaDesc: 'chía 9 g', extra: 'hidratar 10 min' },
+        almuerzo: { titulo: 'Pollo al horno con hierbas y papas', protG: 36, choG: 38, grasaG: 6, protDesc: 'pollo magro cocido 150 g', choDesc: 'papa cocida 150 g', grasaDesc: 'aceite/hierbas medido', extra: 'zanahoria 90 g, brócoli cocido 90 g' },
+        cena: { titulo: 'Barquitas de zucchini rellenas de pollo', protG: 28, choG: 24, grasaG: 6, protDesc: 'pollo cocido 125 g', choDesc: 'arroz cocido 70 g', grasaDesc: 'aceite/tomate ligero', extra: 'zucchini 200 g, tomate 90 g' }
+      },
+      {
+        dia: 6,
+        desayuno: { titulo: 'Tortitas de maíz con huevos y palto', protG: 26, choG: 36, grasaG: 10, protDesc: '2 huevos + 1 clara', choDesc: 'harina de maíz 45 g', grasaDesc: 'palta 45 g', extra: 'tomate 70 g' },
+        almuerzo: { titulo: 'Albóndigas caseras en salsa de tomate', protG: 36, choG: 36, grasaG: 7, protDesc: 'carne magra cocida 150 g', choDesc: 'arroz cocido 110 g + avena 10 g', grasaDesc: 'salsa tomate natural', extra: 'zanahoria 90 g, perejil' },
+        cena: { titulo: 'Salteado de verduras y huevo', protG: 28, choG: 24, grasaG: 6, protDesc: '2 huevos + 2 claras', choDesc: 'arroz cocido 70 g', grasaDesc: 'aceite/soja suave', extra: 'repollo 115 g, zanahoria 70 g, zucchini 90 g' }
+      },
+      {
+        dia: 7,
+        desayuno: { titulo: 'Papa dorada con huevos y palto', protG: 26, choG: 36, grasaG: 9, protDesc: '2 huevos + 1 clara', choDesc: 'papa cocida 165 g', grasaDesc: 'palta 35 g', extra: 'tomate 70 g' },
+        almuerzo: { titulo: 'Lomo de cerdo magro con mostaza suave', protG: 36, choG: 36, grasaG: 7, protDesc: 'lomo de cerdo cocido 150 g', choDesc: 'papa cocida 135 g', grasaDesc: 'mostaza suave 6 g + aceite', extra: 'zanahoria 90 g, repollo 90 g, limón' },
+        cena: { titulo: 'Bowl tibio de pollo, arroz y verduras', protG: 28, choG: 26, grasaG: 7, protDesc: 'pollo cocido 115 g', choDesc: 'arroz cocido 90 g', grasaDesc: 'palta 35 g', extra: 'brócoli o vainitas 110 g, zanahoria 70 g' }
+      },
+      {
+        dia: 8,
+        desayuno: { titulo: 'Revuelto de huevos y espinaca con fruta', protG: 27, choG: 34, grasaG: 8, protDesc: '2 huevos + 1 clara', choDesc: 'papaya o pera 130 g', grasaDesc: 'aceite/semillas medido', extra: 'espinaca y tomate' },
+        almuerzo: { titulo: 'Pescado o pollo a la plancha con quinua', protG: 36, choG: 36, grasaG: 6, protDesc: 'pescado o pollo magro 150 g', choDesc: 'quinua cocida 120 g', grasaDesc: 'aceite/limón medido', extra: 'vainitas 100 g, zanahoria 80 g' },
+        cena: { titulo: 'Crema de zapallo con pollo desmenuzado', protG: 28, choG: 24, grasaG: 5, protDesc: 'pollo cocido 120 g', choDesc: 'zapallo/papa cocida 110 g', grasaDesc: 'aceite ligero', extra: 'verdura verde cocida' }
+      },
+      {
+        dia: 9,
+        desayuno: { titulo: 'Yogur proteico con fruta y frutos secos', protG: 27, choG: 36, grasaG: 8, protDesc: 'yogur alto en proteína 200 g', choDesc: 'manzana o pera 120 g', grasaDesc: 'nueces o chía 9 g', extra: 'canela' },
+        almuerzo: { titulo: 'Carne magra con camote y brócoli', protG: 36, choG: 38, grasaG: 7, protDesc: 'carne magra cocida 150 g', choDesc: 'camote cocido 140 g', grasaDesc: 'aceite medido', extra: 'brócoli o repollo 110 g' },
+        cena: { titulo: 'Omelette de huevo y claras con verduras', protG: 28, choG: 20, grasaG: 7, protDesc: '2 huevos + 2 claras', choDesc: 'porción ligera de vegetal/fruta', grasaDesc: 'palta o aceite medido', extra: 'champiñones/tomate/espinaca' }
+      },
+      {
+        dia: 10,
+        desayuno: { titulo: 'Huevos a la plancha con base integral y palta', protG: 27, choG: 34, grasaG: 9, protDesc: '2 huevos + 1 clara', choDesc: 'pan/tostada integral o maíz 40 g', grasaDesc: 'palta 40 g', extra: 'tomate y hierbas' },
+        almuerzo: { titulo: 'Pollo al limón con papa y verduras', protG: 36, choG: 36, grasaG: 6, protDesc: 'pollo magro cocido 150 g', choDesc: 'papa cocida 135 g', grasaDesc: 'limón + aceite medido', extra: 'vainitas 100 g, zanahoria 80 g' },
+        cena: { titulo: 'Caldo desgrasado con pollo y quinua', protG: 28, choG: 26, grasaG: 5, protDesc: 'pollo cocido 120 g', choDesc: 'quinua o fideos cocidos 90 g', grasaDesc: 'aceite ligero', extra: 'zapallo, zanahoria y acelga' }
+      },
+      {
+        dia: 11,
+        desayuno: { titulo: 'Avena cocida con canela y proteína', protG: 27, choG: 40, grasaG: 7, protDesc: 'yogur proteico 150 g + 1 huevo/clara', choDesc: 'avena seca 45 g + manzana 90 g', grasaDesc: 'frutos secos 8 g', extra: 'canela' },
+        almuerzo: { titulo: 'Carne molida magra con arroz y zucchini', protG: 36, choG: 36, grasaG: 7, protDesc: 'carne molida magra cocida 150 g', choDesc: 'arroz cocido 120 g', grasaDesc: 'aceite medido', extra: 'zucchini y pimiento 110 g' },
+        cena: { titulo: 'Salteado de pollo y verduras con camote', protG: 28, choG: 26, grasaG: 6, protDesc: 'pollo cocido 120 g', choDesc: 'camote cocido 100 g', grasaDesc: 'aceite medido', extra: 'repollo y zanahoria 110 g' }
+      },
+      {
+        dia: 12,
+        desayuno: { titulo: 'Huevos revueltos con tomate y fruta', protG: 26, choG: 32, grasaG: 8, protDesc: '2 huevos + 1 clara', choDesc: 'papaya o melón 130 g', grasaDesc: 'aceite/palta medido', extra: 'tomate y cebolla' },
+        almuerzo: { titulo: 'Pescado o pollo al horno con camote', protG: 36, choG: 38, grasaG: 6, protDesc: 'pescado o pollo magro 150 g', choDesc: 'camote o papa cocida 140 g', grasaDesc: 'aceite/hierbas medido', extra: 'verduras al vapor 110 g' },
+        cena: { titulo: 'Tortilla de espinaca y zanahoria con pollo', protG: 28, choG: 20, grasaG: 7, protDesc: 'pollo cocido 100 g + 1 huevo', choDesc: 'porción ligera de vegetal', grasaDesc: 'aceite medido', extra: 'espinaca y zanahoria 110 g' }
+      },
+      {
+        dia: 13,
+        desayuno: { titulo: 'Yogur alto en proteína con avena y chía', protG: 27, choG: 38, grasaG: 8, protDesc: 'yogur alto en proteína 200 g', choDesc: 'avena seca 30 g + fruta 90 g', grasaDesc: 'chía o nueces 9 g', extra: 'canela' },
+        almuerzo: { titulo: 'Estofado ligero de carne magra y papa', protG: 36, choG: 36, grasaG: 7, protDesc: 'carne magra cocida 150 g', choDesc: 'papa cocida 135 g', grasaDesc: 'aceite medido', extra: 'zanahoria y vainitas 110 g' },
+        cena: { titulo: 'Bowl tibio de pollo, mote y palta', protG: 28, choG: 26, grasaG: 8, protDesc: 'pollo cocido 120 g', choDesc: 'mote cocido 95 g', grasaDesc: 'palta 40 g', extra: 'pepino, tomate y hierbas' }
+      },
+      {
+        dia: 14,
+        desayuno: { titulo: 'Panqueques suaves de avena, huevo y clara', protG: 26, choG: 38, grasaG: 6, protDesc: '1 huevo + 2 claras + yogur 100 g', choDesc: 'avena seca 45 g + fruta 70 g', grasaDesc: 'aceite sartén medido', extra: 'canela' },
+        almuerzo: { titulo: 'Pollo cítrico o a la plancha con arroz', protG: 36, choG: 36, grasaG: 6, protDesc: 'pollo magro cocido 150 g', choDesc: 'arroz cocido 120 g', grasaDesc: 'cítrico/aceite medido', extra: 'verduras salteadas 110 g' },
+        cena: { titulo: 'Crema de verduras con proteína magra', protG: 28, choG: 22, grasaG: 6, protDesc: 'pollo o huevo cocido 120 g', choDesc: 'zapallo/papa cocida 90 g', grasaDesc: 'aceite ligero', extra: 'zucchini o brócoli 110 g' }
+      },
+      {
+        dia: 15,
+        desayuno: { titulo: 'Huevos revueltos con acelga, tomate y fruta', protG: 27, choG: 34, grasaG: 8, protDesc: '2 huevos + 1 clara', choDesc: 'fruta moderada 110 g', grasaDesc: 'palta o aceite medido', extra: 'acelga y tomate' },
+        almuerzo: { titulo: 'Corte magro o pollo al horno con quinua', protG: 36, choG: 36, grasaG: 7, protDesc: 'res/cerdo magro o pollo 150 g', choDesc: 'quinua o papa cocida 125 g', grasaDesc: 'aceite medido', extra: 'ensalada fresca/verduras 110 g' },
+        cena: { titulo: 'Cena ligera de fácil digestión (proteína + verdura)', protG: 28, choG: 20, grasaG: 6, protDesc: 'pollo o claras/huevo 120 g', choDesc: 'porción moderada de vegetal/carbohidrato', grasaDesc: 'aceite ligero', extra: 'verduras cocidas de La Paz' }
+      }
+    ];
 
-    const ENFOQUES_POR_PLANTILLA = {
-      proteina_bajo_carbo: 'Alta proteína + verduras locales de La Paz + carbohidratos moderados',
-      diabetico_sin_azucar: 'Diabetes: restricción estricta de azúcar + porciones controladas de carbohidratos',
-      hipertension_baja_sal: 'Hipertensión: restricción de sal / sodio + condimentos naturales',
-      diabetes_y_hipertension: 'Diabetes e hipertensión: sin azúcar añadido + restricción de sal',
-      alergias_adaptada: 'Alergias / intolerancias: exclusión segura y prevención de exposición cruzada'
-    };
+    function redondearGramos(val, paso = 5) {
+      if (isNaN(val) || val <= 0) return 0;
+      return Math.max(paso, Math.round(val / paso) * paso);
+    }
+
+    function obtenerPesoReferenciaPaciente(p, modoPeso) {
+      const ultimaConsulta = consultas[consultas.length - 1];
+      const pesoActual = ultimaConsulta ? parseFloat(ultimaConsulta.peso_kg) : parseFloat(p.peso_inicial_kg);
+      const alturaCm = parseFloat(p.altura_cm);
+      const pesoMeta = parseFloat(p.peso_meta_kg);
+      const imcActual = (pesoActual && alturaCm) ? pesoActual / Math.pow(alturaCm / 100, 2) : 0;
+
+      const pesoIdealIMC = alturaCm ? 23 * Math.pow(alturaCm / 100, 2) : (pesoMeta || pesoActual);
+      const baseAjustada = (pesoMeta && pesoMeta > 30)
+        ? Math.min(pesoActual, pesoMeta + 0.4 * Math.max(0, pesoActual - pesoMeta))
+        : (pesoIdealIMC + 0.4 * Math.max(0, pesoActual - pesoIdealIMC));
+
+      if (modoPeso === 'actual') {
+        return { kg: pesoActual || 70, etiqueta: `Peso actual (${pesoActual} kg)` };
+      }
+      if (modoPeso === 'ajustado') {
+        const ref = Math.round(baseAjustada * 10) / 10;
+        return { kg: ref || pesoActual || 70, etiqueta: `Peso ajustado/ref. (${ref} kg)` };
+      }
+      // Modo automático
+      if (imcActual >= 30 || (pesoMeta && pesoActual - pesoMeta >= 15)) {
+        const ref = Math.round(baseAjustada * 10) / 10;
+        return { kg: ref || pesoActual || 70, etiqueta: `Peso ajustado auto (${ref} kg · IMC ${imcActual.toFixed(1)})` };
+      }
+      return { kg: pesoActual || 70, etiqueta: `Peso actual (${pesoActual} kg)` };
+    }
+
+    function detectarComorbilidadesDesdeHC(p) {
+      const texto = `${p.antecedentes_medicos || ''} ${p.objetivo_clinico || ''} ${p.medicacion_actual || ''}`.toLowerCase();
+      const ultConsulta = consultas[consultas.length - 1];
+      const sintomasUlt = Array.isArray(ultConsulta?.sintomas) ? ultConsulta.sintomas.join(' ').toLowerCase() : '';
+
+      return {
+        dm2: texto.includes('diabet') || texto.includes('dm2') || texto.includes('prediabet') || texto.includes('resistencia a la insulina') || texto.includes('insulina') || texto.includes('glucosa') || texto.includes('metformina'),
+        hta: texto.includes('hipert') || texto.includes('hta') || texto.includes('presión') || texto.includes('presion') || texto.includes('losart') || texto.includes('enalapril') || texto.includes('amlodip'),
+        dislip: texto.includes('dislipid') || texto.includes('colesterol') || texto.includes('triglic') || texto.includes('ldl') || texto.includes('estatina') || texto.includes('atorvast'),
+        reflujo: texto.includes('reflujo') || texto.includes('erge') || texto.includes('gastrit') || texto.includes('náuse') || texto.includes('nause') || sintomasUlt.includes('reflujo') || sintomasUlt.includes('náuseas') || sintomasUlt.includes('saciedad temprana'),
+        estrenimiento: texto.includes('estreñ') || texto.includes('estreni') || sintomasUlt.includes('estreñimiento'),
+        renal: texto.includes('renal') || texto.includes('erc') || texto.includes('ckd')
+      };
+    }
+
+    function sincronizarControlesDietaConPaciente(p) {
+      const exclInput = document.getElementById('pdf-alimentos-excluidos');
+      if (p.alergias_medicamentos && p.alergias_medicamentos.toLowerCase() !== 'ninguna' && p.alergias_medicamentos.toLowerCase() !== 'ninguna conocida') {
+        if (!exclInput.value.trim()) exclInput.value = p.alergias_medicamentos;
+      }
+
+      const flags = detectarComorbilidadesDesdeHC(p);
+      document.getElementById('comorb-dm2').checked = flags.dm2;
+      document.getElementById('comorb-hta').checked = flags.hta;
+      document.getElementById('comorb-dislip').checked = flags.dislip;
+      document.getElementById('comorb-reflujo').checked = flags.reflujo;
+      document.getElementById('comorb-estrenimiento').checked = flags.estrenimiento;
+      document.getElementById('comorb-renal').checked = flags.renal;
+    }
+
+    function recalcularDietaPersonalizadaPaciente(actualizarTextarea = true) {
+      const p = pacientes.find(item => item.id === pacienteActivoId);
+      if (!p) return '';
+
+      const modoPeso = document.getElementById('dieta-peso-modo').value;
+      const protFactor = parseFloat(document.getElementById('dieta-proteina-factor').value) || 1.3;
+      const numDias = parseInt(document.getElementById('dieta-dias-cantidad').value) || 15;
+
+      const dm2 = document.getElementById('comorb-dm2').checked;
+      const hta = document.getElementById('comorb-hta').checked;
+      const dislip = document.getElementById('comorb-dislip').checked;
+      const reflujo = document.getElementById('comorb-reflujo').checked;
+      const estrenimiento = document.getElementById('comorb-estrenimiento').checked;
+      const renal = document.getElementById('comorb-renal').checked;
+
+      const excluidosTexto = (document.getElementById('pdf-alimentos-excluidos')?.value || '').trim();
+      const excluidosLower = excluidosTexto.toLowerCase();
+
+      const wRef = obtenerPesoReferenciaPaciente(p, modoPeso);
+      const baseRefKg = 70;
+      const escalaGeneral = Math.max(0.7, Math.min(1.65, (wRef.kg * protFactor) / (baseRefKg * 1.3)));
+
+      // Multiplicadores por comorbilidades (intersección estricta)
+      let multCho = 1.0;
+      let multGrasa = 1.0;
+      const etiquetasCondiciones = [];
+      const reglasEspeciales = [];
+
+      if (dm2) {
+        multCho = Math.min(multCho, 0.75);
+        etiquetasCondiciones.push('Control glucémico / DM2-RI');
+        reglasEspeciales.push('Sin azúcares añadidos, jugos azucarados ni dulces; porciones medidas de carbohidratos y fruta.');
+      }
+      if (hta) {
+        multGrasa = Math.min(multGrasa, 0.90);
+        etiquetasCondiciones.push('Hipertensión / Bajo sodio');
+        reglasEspeciales.push('Sin sal en mesa, sin embutidos ni caldos concentrados; saborizar con hierbas, limón, ajo o cebolla.');
+      }
+      if (dislip) {
+        multCho = Math.min(multCho, 0.85);
+        multGrasa = Math.min(multGrasa, 0.80);
+        etiquetasCondiciones.push('Dislipidemia');
+        reglasEspeciales.push('Reducir grasas saturadas y frituras; priorizar grasas insaturadas en porción medida.');
+      }
+      if (reflujo) {
+        multCho = Math.min(multCho, 0.88);
+        multGrasa = Math.min(multGrasa, 0.75);
+        etiquetasCondiciones.push('Reflujo / Tolerancia GI');
+        reglasEspeciales.push('Comer despacio, porciones moderadas, evitar cenas copiosas o acostarse recién comido.');
+      }
+      if (estrenimiento) {
+        etiquetasCondiciones.push('Soporte estreñimiento');
+        reglasEspeciales.push('Aumentar agua en sorbos, verduras/fibra tolerable y caminata diaria.');
+      }
+      if (renal) {
+        etiquetasCondiciones.push('Cautela renal');
+        reglasEspeciales.push('Ajustar proteína y electrolitos según indicación médica y función renal.');
+      }
+      if (etiquetasCondiciones.length === 0) {
+        etiquetasCondiciones.push('Sin comorbilidades · Base tirzepatida');
+        reglasEspeciales.push('Priorizar proteína y verduras en cada comida, comiendo despacio según saciedad temprana.');
+      }
+
+      const metaProtDia = Math.round(wRef.kg * protFactor);
+      const metaChoDia = Math.round(wRef.kg * 1.6 * multCho);
+      const metaGrasaDia = Math.round(wRef.kg * 0.7 * multGrasa);
+
+      const resumenEnfoque = `${etiquetasCondiciones.join(' + ')} · Meta aprox.: ${metaProtDia} g prot / ${metaChoDia} g CHO / ${metaGrasaDia} g grasa/día`;
+      document.getElementById('pdf-enfoque-restriccion').value = resumenEnfoque;
+      document.getElementById('dieta-calc-resumen-parametros').innerText =
+        `Paciente: ${p.nombre} · ${wRef.etiqueta} · Factor CHO: ${multCho.toFixed(2)}x · Factor Grasa: ${multGrasa.toFixed(2)}x`;
+
+      const filtrarAlergia = (txt) => {
+        if (!excluidosLower || !txt) return txt;
+        let out = txt;
+        const excluyeLacteos = excluidosLower.includes('lactosa') || excluidosLower.includes('lácteo') || excluidosLower.includes('lacteo') || excluidosLower.includes('yogur') || excluidosLower.includes('leche');
+        const excluyeHuevo = excluidosLower.includes('huevo');
+        const excluyeFrutosSecos = excluidosLower.includes('maní') || excluidosLower.includes('mani') || excluidosLower.includes('nuez') || excluidosLower.includes('nueces') || excluidosLower.includes('almendra') || excluidosLower.includes('chía') || excluidosLower.includes('chia');
+        const excluyePalta = excluidosLower.includes('palta') || excluidosLower.includes('aguacate');
+
+        if (excluyeLacteos) {
+          out = out.replace(/yogur natural alto en proteína \d+ g/gi, 'pollo desmenuzado o huevo cocido (sin lácteos)')
+                   .replace(/yogur natural \d+ g/gi, 'opción sin lácteos')
+                   .replace(/yogur alto en proteína \d+ g/gi, 'huevo o pollo desmenuzado (sin lácteos)')
+                   .replace(/yogur proteico \d+ g/gi, 'huevo o pollo desmenuzado (sin lácteos)')
+                   .replace(/yogur \d+ g/gi, 'sin lácteos');
+        }
+        if (excluyeHuevo) {
+          out = out.replace(/\d+ huevos?(\s*\+\s*\d+ claras?)?/gi, 'pollo desmenuzado o carne magra (sin huevo)')
+                   .replace(/1 huevo \+ 2 claras/gi, 'pollo desmenuzado (sin huevo)')
+                   .replace(/2 huevos \+ 2 claras/gi, 'pollo desmenuzado (sin huevo)');
+        }
+        if (excluyeFrutosSecos) {
+          out = out.replace(/nueces \d+ g/gi, 'palta 30 g (sin frutos secos)')
+                   .replace(/chía \d+ g/gi, 'aceite de oliva 1 cdita (sin semillas)')
+                   .replace(/nueces o chía \d+ g/gi, 'palta 30 g (sin frutos secos)')
+                   .replace(/frutos secos \d+ g/gi, 'palta 30 g (sin frutos secos)');
+        }
+        if (excluyePalta) {
+          out = out.replace(/palta \d+ g/gi, 'aceite de oliva 1 cdita o 10 g nueces (sin palta)');
+        }
+        return out;
+      };
+
+      const diasSeleccionados = PLAN_15_DIAS_TEMPLATE.slice(0, numDias);
+      const lineas = [];
+
+      lineas.push(`PLAN INDIVIDUAL (${numDias} DÍAS) · ${p.nombre.toUpperCase()}`);
+      lineas.push(`Referencia: ${wRef.etiqueta} | Meta orientativa: ~${metaProtDia} g proteína · ~${metaChoDia} g CHO · ~${metaGrasaDia} g grasa/día`);
+      lineas.push(`Enfoque: ${etiquetasCondiciones.join(' + ')}`);
+      if (excluidosTexto) {
+        lineas.push(`Exclusiones/alergias: ${excluidosTexto}`);
+      }
+      lineas.push(`Reglas: ${reglasEspeciales.join(' ')}`);
+      lineas.push(`------------------------------------------------------------`);
+
+      diasSeleccionados.forEach(item => {
+        const formatComida = (c, factorChoLocal, factorGrasaLocal) => {
+          const pG = redondearGramos(c.protG * escalaGeneral, 5);
+          const cG = redondearGramos(c.choG * escalaGeneral * multCho * factorChoLocal, 5);
+          const gG = redondearGramos(c.grasaG * escalaGeneral * multGrasa * factorGrasaLocal, 2);
+
+          const protEsc = filtrarAlergia(c.protDesc.replace(/(\d+)\s*g/g, (_, n) => `${redondearGramos(parseFloat(n) * escalaGeneral, 5)} g`));
+          const choEsc = filtrarAlergia(c.choDesc.replace(/(\d+)\s*g/g, (_, n) => `${redondearGramos(parseFloat(n) * escalaGeneral * multCho * factorChoLocal, 5)} g`));
+          const grasaEsc = filtrarAlergia(c.grasaDesc.replace(/(\d+)\s*g/g, (_, n) => `${redondearGramos(parseFloat(n) * escalaGeneral * multGrasa * factorGrasaLocal, 2)} g`));
+          const extraEsc = filtrarAlergia(c.extra || '');
+
+          return `${c.titulo} [~${pG}g prot / ${cG}g CHO / ${gG}g grasa] -> ${protEsc} + ${choEsc} + ${grasaEsc}${extraEsc ? ` (${extraEsc})` : ''}`;
+        };
+
+        lineas.push(`DÍA ${item.dia}`);
+        lineas.push(`  • Desayuno: ${formatComida(item.desayuno, 1.0, 1.0)}`);
+        lineas.push(`  • Almuerzo: ${formatComida(item.almuerzo, 1.0, 1.0)}`);
+        lineas.push(`  • Cena:     ${formatComida(item.cena, reflujo ? 0.75 : 0.85, reflujo ? 0.7 : 0.85)}`);
+      });
+
+      const textoFinal = lineas.join('
+');
+      if (actualizarTextarea) {
+        document.getElementById('pdf-dieta-extra-texto').value = textoFinal;
+      }
+      return textoFinal;
+    }
 
     // --- AUTENTICACIÓN (SUPABASE AUTH) ---
     function toggleVerPassword() {
@@ -1181,33 +1502,30 @@ RECORDATORIOS GENERALES
     document.addEventListener('DOMContentLoaded', () => {
       document.getElementById('c-fecha').valueAsDate = new Date();
       document.getElementById('lab-fecha').valueAsDate = new Date();
-      document.getElementById('pdf-dieta-extra-texto').value = PLANTILLAS_DIETA.proteina_bajo_carbo;
-      document.getElementById('pdf-enfoque-restriccion').value = ENFOQUES_POR_PLANTILLA.proteina_bajo_carbo;
       cargarMenuReferencialLocal();
       toggleApartadoFemenino();
       toggleDetalleAnticonceptivo();
       toggleDosisPersonalizada();
-      toggleConfigDietaExtra();
       recalcularCalculadorasHC();
       verificarSesionInicial();
     });
 
-    // --- MENÚ REFERENCIAL ---
+    // --- PAUTA BASE DE 15 DÍAS (REFERENCIA GENERAL) ---
     function obtenerMenuReferencialData() {
       try {
         const raw = localStorage.getItem(STORAGE_KEY_MENU_REF);
         if (raw) {
           const parsed = JSON.parse(raw);
           return {
-            titulo: parsed.titulo ?? MENU_REFERENCIAL_BASE.titulo,
-            subtitulo: parsed.subtitulo ?? MENU_REFERENCIAL_BASE.subtitulo,
-            contenido: parsed.contenido ?? MENU_REFERENCIAL_BASE.contenido
+            titulo: parsed.titulo ?? PAUTA_BASE_15_DIAS.titulo,
+            subtitulo: parsed.subtitulo ?? PAUTA_BASE_15_DIAS.subtitulo,
+            contenido: parsed.contenido ?? PAUTA_BASE_15_DIAS.contenido
           };
         }
       } catch (e) {
-        console.error('Error leyendo menú referencial:', e);
+        console.error('Error leyendo pauta base:', e);
       }
-      return { ...MENU_REFERENCIAL_BASE };
+      return { ...PAUTA_BASE_15_DIAS };
     }
 
     function cargarMenuReferencialLocal() {
@@ -1226,15 +1544,15 @@ RECORDATORIOS GENERALES
       try {
         localStorage.setItem(STORAGE_KEY_MENU_REF, JSON.stringify(payload));
       } catch (e) {
-        console.error('Error guardando menú referencial:', e);
+        console.error('Error guardando pauta base:', e);
       }
     }
 
     function restaurarMenuReferencialBase() {
-      if (!confirm('¿Restaurar el texto base de La Paz para el menú referencial?')) return;
-      document.getElementById('menu-ref-titulo').value = MENU_REFERENCIAL_BASE.titulo;
-      document.getElementById('menu-ref-subtitulo').value = MENU_REFERENCIAL_BASE.subtitulo;
-      document.getElementById('menu-ref-contenido').value = MENU_REFERENCIAL_BASE.contenido;
+      if (!confirm('¿Restaurar el esquema base individual de 15 días de La Paz?')) return;
+      document.getElementById('menu-ref-titulo').value = PAUTA_BASE_15_DIAS.titulo;
+      document.getElementById('menu-ref-subtitulo').value = PAUTA_BASE_15_DIAS.subtitulo;
+      document.getElementById('menu-ref-contenido').value = PAUTA_BASE_15_DIAS.contenido;
       guardarMenuReferencialLocal();
     }
 
@@ -1243,10 +1561,20 @@ RECORDATORIOS GENERALES
       document.getElementById('modal-menu-referencial').classList.remove('hidden');
     }
 
+    function abrirCalculadorDirectoPaciente() {
+      guardarMenuReferencialLocal();
+      cerrarModales();
+      if (pacienteActivoId) {
+        abrirModalOpcionesPDF();
+      } else {
+        alert('Selecciona primero un paciente en la lista para calcular su dieta individual de 15 días.');
+      }
+    }
+
     function imprimirMenuReferencialDirecto() {
       guardarMenuReferencialLocal();
       const data = obtenerMenuReferencialData();
-      document.getElementById('print-menu-titulo').innerText = data.titulo || 'MENÚ REFERENCIAL';
+      document.getElementById('print-menu-titulo').innerText = data.titulo || 'PAUTA BASE DE 15 DÍAS';
       document.getElementById('print-menu-subtitulo').innerText = data.subtitulo || '';
       document.getElementById('print-menu-fecha').innerText = new Date().toLocaleDateString();
       document.getElementById('print-menu-cuerpo').innerText = data.contenido || '';
@@ -1259,24 +1587,6 @@ RECORDATORIOS GENERALES
           document.body.classList.remove('print-menu-directo');
         }, 250);
       }, 100);
-    }
-
-    function cargarMenuEnPDFPaciente() {
-      guardarMenuReferencialLocal();
-      const data = obtenerMenuReferencialData();
-      if (!data.contenido || !data.contenido.trim()) {
-        alert('El menú referencial está vacío.');
-        return;
-      }
-      document.getElementById('pdf-usar-dieta-extra').checked = true;
-      toggleConfigDietaExtra();
-      document.getElementById('pdf-dieta-extra-texto').value = data.contenido.trim();
-      cerrarModales();
-      if (pacienteActivoId) {
-        abrirModalOpcionesPDF();
-      } else {
-        alert('Menú cargado como dieta extra. Selecciona un paciente y abre "PDF / Guías" para exportarlo.');
-      }
     }
 
     // --- CALCULADORAS CLÍNICAS ---
@@ -1512,26 +1822,7 @@ RECORDATORIOS GENERALES
       }
     }
 
-    // --- DIETAS Y UI ---
-    function toggleConfigDietaExtra() {
-      const activa = document.getElementById('pdf-usar-dieta-extra').checked;
-      document.getElementById('bloque-dieta-extra-editor').classList.toggle('hidden', !activa);
-    }
-
-    function aplicarPlantillaDieta() {
-      const clave = document.getElementById('pdf-plantilla-dieta').value;
-      const textoArea = document.getElementById('pdf-dieta-extra-texto');
-      const enfoqueInput = document.getElementById('pdf-enfoque-restriccion');
-      if (PLANTILLAS_DIETA[clave]) {
-        textoArea.value = PLANTILLAS_DIETA[clave];
-      }
-      if (ENFOQUES_POR_PLANTILLA[clave]) {
-        enfoqueInput.value = ENFOQUES_POR_PLANTILLA[clave];
-      }
-      document.getElementById('pdf-usar-dieta-extra').checked = true;
-      toggleConfigDietaExtra();
-    }
-
+    // --- UI HELPERS ---
     function toggleApartadoFemenino() {
       const sexo = document.getElementById('p-sexo').value;
       const bloqueFem = document.getElementById('bloque-femenino');
@@ -1718,7 +2009,7 @@ RECORDATORIOS GENERALES
       pacienteActivoId = null;
       consultas = [];
       document.getElementById('view-nombre').innerText = 'Selecciona un paciente';
-      document.getElementById('view-detalles').innerText = 'Haz clic en la lista de la izquierda para ver su historia clínica, reconsultas y reportes.';
+      document.getElementById('view-detalles').innerText = 'Haz clic en la lista de la izquierda para ver su historia clínica, reconsultas y dieta personalizada.';
       document.getElementById('view-hc-resumen').classList.add('hidden');
       document.getElementById('view-hc-resumen').innerHTML = '';
       document.getElementById('acciones-paciente').classList.add('hidden');
@@ -2103,22 +2394,10 @@ RECORDATORIOS GENERALES
         excluidosBanner.classList.add('hidden');
       }
 
-      const usarDietaExtra = document.getElementById('pdf-usar-dieta-extra').checked;
-      const dietaExtraTexto = (document.getElementById('pdf-dieta-extra-texto')?.value || '').trim();
-      const dietaBaseEl = document.getElementById('pdf-dieta-base-contenido');
-      const dietaExtraEl = document.getElementById('pdf-dieta-extra-contenido');
-      const dietaTituloEl = document.getElementById('pdf-dieta-titulo');
-
-      if (usarDietaExtra && dietaExtraTexto) {
-        dietaTituloEl.innerText = 'GUÍA ADJUNTA: DIETA CLÍNICA CONFIGURADA (LA PAZ)';
-        dietaExtraEl.innerText = dietaExtraTexto;
-        dietaExtraEl.classList.remove('hidden');
-        dietaBaseEl.classList.add('hidden');
-      } else {
-        dietaTituloEl.innerText = 'GUÍA ADJUNTA: DIETA DIARIA SUGERIDA (LA PAZ)';
-        dietaExtraEl.classList.add('hidden');
-        dietaBaseEl.classList.remove('hidden');
-      }
+      const numDias = parseInt(document.getElementById('dieta-dias-cantidad')?.value) || 15;
+      const dietaCalculadaTexto = (document.getElementById('pdf-dieta-extra-texto')?.value || '').trim() || recalcularDietaPersonalizadaPaciente(false);
+      document.getElementById('pdf-dieta-titulo').innerText = `PLAN NUTRICIONAL PERSONALIZADO (${numDias} DÍAS · LA PAZ)`;
+      document.getElementById('pdf-dieta-calculada-contenido').innerText = dietaCalculadaTexto;
 
       const ejercicioExtraTexto = (document.getElementById('pdf-ejercicio-extra')?.value || '').trim();
       const ejercicioExtraBox = document.getElementById('pdf-ejercicio-extra-box');
@@ -2257,34 +2536,13 @@ RECORDATORIOS GENERALES
     function abrirModalOpcionesPDF() {
       if (!pacienteActivoId) return;
       const p = pacientes.find(item => item.id === pacienteActivoId);
-      const excluidosInput = document.getElementById('pdf-alimentos-excluidos');
-      const enfoqueInput = document.getElementById('pdf-enfoque-restriccion');
+      if (!p) return;
 
-      if (p && p.alergias_medicamentos && p.alergias_medicamentos.toLowerCase() !== 'ninguna' && p.alergias_medicamentos.toLowerCase() !== 'ninguna conocida') {
-        if (!excluidosInput.value.trim()) {
-          excluidosInput.value = p.alergias_medicamentos;
-        }
-      }
+      document.getElementById('dieta-calc-subtitulo').innerText =
+        `Plan individual para ${p.nombre} · Sin reparto en pareja · Adaptado a La Paz y tolerancia a tirzepatida.`;
 
-      if (p) {
-        const antTexto = `${p.antecedentes_medicos || ''} ${p.objetivo_clinico || ''}`.toLowerCase();
-        const tieneDiabetes = antTexto.includes('diabet') || antTexto.includes('dm2') || antTexto.includes('glucosa') || antTexto.includes('insulina');
-        const tieneHta = antTexto.includes('hipert') || antTexto.includes('hta') || antTexto.includes('presión') || antTexto.includes('presion');
-
-        if (tieneDiabetes && tieneHta) {
-          document.getElementById('pdf-plantilla-dieta').value = 'diabetes_y_hipertension';
-          aplicarPlantillaDieta();
-        } else if (tieneDiabetes) {
-          document.getElementById('pdf-plantilla-dieta').value = 'diabetico_sin_azucar';
-          aplicarPlantillaDieta();
-        } else if (tieneHta) {
-          document.getElementById('pdf-plantilla-dieta').value = 'hipertension_baja_sal';
-          aplicarPlantillaDieta();
-        } else if (!enfoqueInput.value.trim()) {
-          enfoqueInput.value = ENFOQUES_POR_PLANTILLA.proteina_bajo_carbo;
-        }
-      }
-
+      sincronizarControlesDietaConPaciente(p);
+      recalcularDietaPersonalizadaPaciente(true);
       document.getElementById('modal-pdf-opciones').classList.remove('hidden');
     }
 
