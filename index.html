@@ -267,7 +267,6 @@
       </section>
     </main>
   </div>
-
   <!-- MODAL: AGENDA SEMANAL Y GENERAL DE CITAS -->
   <div id="modal-agenda" class="fixed inset-0 bg-slate-950/85 backdrop-blur-sm hidden flex justify-center items-center p-2 sm:p-4 z-50 overflow-y-auto">
     <div class="bg-slate-800 rounded-2xl p-4 sm:p-6 border border-slate-700 max-w-6xl w-full shadow-2xl my-4 max-h-[94vh] overflow-y-auto space-y-4">
@@ -288,7 +287,6 @@
           </button>
         </div>
       </div>
-
       <!-- FORMULARIO NUEVA CITA (COLAPSABLE O VISIBLE) -->
       <form id="form-nueva-cita" onsubmit="crearCitaDesdeAgenda(event)" class="bg-slate-900/80 border border-sky-500/35 rounded-xl p-3.5 space-y-3 text-xs">
         <div class="flex items-center justify-between">
@@ -325,7 +323,6 @@
           </button>
         </div>
       </form>
-
       <!-- BARRA DE NAVEGACIÓN SEMANAL Y FILTROS -->
       <div class="bg-slate-900/65 border border-slate-700 rounded-xl p-3 flex flex-wrap items-center justify-between gap-3 text-xs">
         <!-- CONTROLES DE SEMANA -->
@@ -343,7 +340,6 @@
           </div>
           <span id="agenda-rango-semana" class="font-bold text-slate-100 text-xs sm:text-sm px-2">Semana actual</span>
         </div>
-
         <!-- FILTROS RÁPIDOS + CAMBIO VISTA -->
         <div class="flex flex-wrap items-center gap-2">
           <select id="filtro-agenda-estado" onchange="renderAgendaGeneral()" class="bg-slate-950 border border-slate-700 rounded-lg px-2.5 py-1.5 text-xs text-slate-100 focus:outline-none focus:border-sky-500">
@@ -365,21 +361,18 @@
           </div>
         </div>
       </div>
-
       <!-- CALENDARIO SEMANAL VISUAL (7 DÍAS CON HORARIOS) -->
       <div id="vista-calendario-semanal" class="overflow-x-auto pb-2">
         <div id="grid-semana-agenda" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-7 gap-2.5 min-w-0">
           <!-- Se llena dinámicamente con JS -->
         </div>
       </div>
-
       <!-- VISTA ALTERNATIVA EN LISTA (POR SI QUIERES VER TODAS LAS FECHAS) -->
       <div id="contenedor-citas-agenda" class="hidden grid grid-cols-1 md:grid-cols-2 gap-3 text-xs">
         <!-- Se llena dinámicamente con JS -->
       </div>
     </div>
   </div>
-
   <!-- MODAL SECUNDARIO: RESUMEN RÁPIDO DE CITA + GOOGLE MAPS -->
   <div id="modal-detalle-cita" class="fixed inset-0 bg-slate-950/85 backdrop-blur-sm hidden flex justify-center items-center p-4 z-[60]">
     <div class="bg-slate-800 border border-sky-500/40 rounded-2xl p-5 sm:p-6 max-w-md w-full shadow-2xl space-y-4">
@@ -393,7 +386,6 @@
           <i class="fa-solid fa-xmark text-lg"></i>
         </button>
       </div>
-
       <!-- HORARIO Y MOTIVO -->
       <div class="bg-slate-900/80 border border-slate-700 rounded-xl p-3.5 space-y-2 text-xs">
         <div class="flex items-center justify-between">
@@ -413,7 +405,6 @@
           <p id="det-cita-notas" class="text-slate-300">--</p>
         </div>
       </div>
-
       <!-- BLOQUE DE UBICACIÓN Y BOTÓN PARA ABRIR EN GOOGLE MAPS -->
       <div class="bg-emerald-950/30 border border-emerald-500/40 rounded-xl p-3.5 space-y-2.5">
         <div class="flex items-start gap-2.5">
@@ -427,7 +418,6 @@
         </div>
         <div id="det-cita-maps-accion"></div>
       </div>
-
       <!-- ESTADO Y ACCIONES RÁPIDAS -->
       <div class="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-slate-700 text-xs">
         <div class="flex items-center gap-1.5">
@@ -449,14 +439,13 @@
       </div>
     </div>
   </div>
-
   <!-- MODAL: HISTORIA CLÍNICA (CREAR O EDITAR PACIENTE) -->
   <div id="modal-paciente" class="fixed inset-0 bg-slate-950/80 backdrop-blur-sm hidden flex justify-center items-center p-4 z-50 overflow-y-auto">
     <div class="bg-slate-800 rounded-xl p-6 border border-slate-700 max-w-3xl w-full shadow-2xl my-8 max-h-[90vh] overflow-y-auto">
       <div class="flex justify-between items-center border-b border-slate-700 pb-3 mb-4">
         <div>
           <h3 id="modal-paciente-titulo" class="text-lg font-bold text-teal-400">Historia Clínica Inicial</h3>
-          <p id="modal-paciente-subtitulo" class="text-xs text-slate-400">Completa la evaluación basal, calculadoras y laboratorios de ingreso.</p>
+          <p id="modal-paciente-subtitulo" class="text-xs text-slate-400">Completa la evaluación basal, actividad física, calculadoras y laboratorios de ingreso.</p>
         </div>
         <button type="button" onclick="cerrarModales()" class="text-slate-400 hover:text-slate-200">
           <i class="fa-solid fa-xmark text-lg"></i>
@@ -531,9 +520,9 @@
             </div>
           </div>
         </div>
-        <!-- 2. Antropometría Basal y Calculadoras -->
+        <!-- 2. Antropometría Basal, Actividad Física y Calculadoras -->
         <div class="bg-slate-900/60 p-3.5 rounded-lg border border-slate-700/80 space-y-3">
-          <p class="text-xs font-bold uppercase tracking-wider text-teal-300">2. Antropometría Basal y Calculadoras Clínicas</p>
+          <p class="text-xs font-bold uppercase tracking-wider text-teal-300">2. Antropometría Basal, Actividad Física y Calculadoras</p>
           <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
             <div>
               <label class="block text-xs text-slate-400 mb-1">Estatura / Talla (cm) *</label>
@@ -550,6 +539,22 @@
             <div>
               <label class="block text-xs text-slate-400 mb-1">Perímetro Abd. Inicial (cm) *</label>
               <input type="number" step="0.1" id="p-perimetro-inicial" oninput="recalcularCalculadorasHC()" required min="40" max="250" placeholder="ej. 98.0" class="w-full bg-slate-900 border border-slate-700 rounded-lg p-2 text-sm text-slate-100 focus:outline-none focus:border-teal-500">
+            </div>
+          </div>
+          <!-- ACTIVIDAD FÍSICA HABITUAL Y RUTINA DE EJERCICIO -->
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-1">
+            <div>
+              <label class="block text-xs text-slate-400 mb-1">Nivel de Actividad Física Habitual *</label>
+              <select id="p-actividad-nivel" class="w-full bg-slate-900 border border-slate-700 rounded-lg p-2 text-sm text-slate-100 focus:outline-none focus:border-teal-500">
+                <option value="sedentaria">Sedentaria (poco movimiento / trabajo escritorio)</option>
+                <option value="ligera">Ligera (1–2 días/sem o caminata suave)</option>
+                <option value="moderada" selected>Moderada (3–4 días/sem ejercicio o movimiento activo)</option>
+                <option value="alta">Alta (5+ días/sem entrenamiento o alta demanda física)</option>
+              </select>
+            </div>
+            <div>
+              <label class="block text-xs text-slate-400 mb-1">Detalle de Actividad Física / Ejercicio</label>
+              <input type="text" id="p-actividad-detalle" placeholder="Ej. Fuerza 3x/sem + caminata 30 min; o sin ejercicio" class="w-full bg-slate-900 border border-slate-700 rounded-lg p-2 text-sm text-slate-100 focus:outline-none focus:border-teal-500">
             </div>
           </div>
           <!-- PANEL CALCULADORAS EN HC -->
@@ -893,7 +898,7 @@
       <div class="flex justify-between items-center border-b border-slate-700 pb-3 mb-4">
         <div>
           <h3 class="text-lg font-bold text-teal-400">Dieta Personalizada de 15 Días y Exportación PDF</h3>
-          <p id="dieta-calc-subtitulo" class="text-xs text-slate-400">Cálculo individual para 1 persona · Adaptado a La Paz, comorbilidades y tolerancia a tirzepatida.</p>
+          <p id="dieta-calc-subtitulo" class="text-xs text-slate-400">Cálculo individual para 1 persona · Adaptado a actividad física, La Paz, comorbilidades y tolerancia a tirzepatida.</p>
         </div>
         <button type="button" onclick="cerrarModales()" class="text-slate-400 hover:text-slate-200">
           <i class="fa-solid fa-xmark text-lg"></i>
@@ -1086,6 +1091,7 @@
           <p class="text-xs text-slate-500">Paciente</p>
           <p id="pdf-nombre" class="font-bold text-lg text-slate-800">---</p>
           <p id="pdf-edad" class="text-xs text-slate-600">---</p>
+          <p id="pdf-actividad-extra" class="text-xs text-slate-600 mt-1">---</p>
           <p id="pdf-hc-extra" class="text-xs text-slate-600 mt-1">---</p>
           <p id="pdf-gineco-extra" class="text-xs text-slate-600 mt-1"></p>
           <p id="pdf-maps-extra" class="text-xs text-slate-600 mt-1"></p>
@@ -1246,9 +1252,51 @@
     let inicioSemanaAgenda = obtenerLunesDeSemana(new Date());
     let modoVistaAgenda = 'semanal'; // 'semanal' | 'lista'
     let citaDetalleActivaId = null;
-
     const STORAGE_KEY_MENU_REF = 'control_tirzepatida_pauta_base_15d_v1';
     const DOSIS_ESTANDAR = ['2.5', '5.0', '7.5', '10.0', '12.5', '15.0'];
+    const ACTIVIDAD_NIVELES_CONFIG = {
+      sedentaria: {
+        label: 'Sedentaria',
+        descCorta: 'Sedentaria (bajo movimiento)',
+        multChoBase: 0.85,
+        multGrasaBase: 0.95,
+        extraProt: 0,
+        notaDieta: 'Gasto diario bajo: mantener carbohidratos y porciones ajustadas para evitar superávit.'
+      },
+      ligera: {
+        label: 'Ligera',
+        descCorta: 'Ligera (1–2 días/sem o caminata suave)',
+        multChoBase: 0.95,
+        multGrasaBase: 1.00,
+        extraProt: 0,
+        notaDieta: 'Actividad ligera: base equilibrada con incremento progresivo de movimiento diario.'
+      },
+      moderada: {
+        label: 'Moderada',
+        descCorta: 'Moderada (3–4 días/sem o movimiento activo)',
+        multChoBase: 1.05,
+        multGrasaBase: 1.00,
+        extraProt: 0.05,
+        notaDieta: 'Actividad moderada: ligero respaldo energético y proteico para sostener ritmo y masa magra.'
+      },
+      alta: {
+        label: 'Alta',
+        descCorta: 'Alta (5+ días/sem o alta demanda física)',
+        multChoBase: 1.18,
+        multGrasaBase: 1.05,
+        extraProt: 0.15,
+        notaDieta: 'Alta demanda física: mayor soporte proteico y de carbohidratos medidos para rendimiento y recuperación.'
+      }
+    };
+    function obtenerConfigActividad(nivel) {
+      const key = (nivel || 'moderada').toLowerCase();
+      return ACTIVIDAD_NIVELES_CONFIG[key] || ACTIVIDAD_NIVELES_CONFIG.moderada;
+    }
+    function formatearActividadPaciente(p) {
+      const cfg = obtenerConfigActividad(p?.actividad_fisica_nivel);
+      const detalle = (p?.actividad_fisica_detalle || '').trim();
+      return detalle ? `${cfg.label} (${detalle})` : cfg.descCorta;
+    }
     const PAUTA_BASE_15_DIAS = {
       titulo: 'PAUTA BASE DE 15 DÍAS (1 PERSONA · LA PAZ)',
       subtitulo: 'Esquema base individual · Proteína + verduras locales + carbohidratos regulados',
@@ -1355,7 +1403,6 @@
         cena: { titulo: 'Cena ligera de fácil digestión (proteína + verdura)', protG: 28, choG: 20, grasaG: 6, protDesc: 'pollo o claras/huevo 120 g', choDesc: 'porción moderada de vegetal/carbohidrato', grasaDesc: 'aceite ligero', extra: 'verduras cocidas de La Paz' }
       }
     ];
-
     // --- GOOGLE MAPS HELPER (WEB + APP NATIVA DE MAPS) ---
     function normalizarMapsUrl(rawUrl) {
       if (!rawUrl) return '';
@@ -1373,7 +1420,6 @@
         : 'inline-flex items-center justify-center gap-2 text-xs font-bold text-slate-950 bg-emerald-400 hover:bg-emerald-300 px-3.5 py-2 rounded-lg transition shadow';
       return `<a href="${url}" target="_blank" rel="noopener noreferrer" class="${cls}" title="Abrir ubicación en la aplicación de Google Maps"><i class="fa-solid fa-location-dot"></i> ${label}</a>`;
     }
-
     // --- HELPERS DE FECHAS PARA CALENDARIO SEMANAL ---
     function obtenerLunesDeSemana(fechaBase) {
       const d = new Date(fechaBase.getFullYear(), fechaBase.getMonth(), fechaBase.getDate());
@@ -1396,7 +1442,6 @@
       if (!horaStr) return 'Sin hora';
       return String(horaStr).slice(0, 5);
     }
-
     // --- AGENDA SEMANAL / CITAS EN SUPABASE ---
     async function cargarCitas() {
       const { data, error } = await db
@@ -1502,7 +1547,6 @@
       citas.push(data || nueva);
       citas.sort((a, b) => (a.fecha || '').localeCompare(b.fecha || '') || (a.hora || '').localeCompare(b.hora || ''));
       actualizarBadgeCitas();
-      // Enfocar la semana de la cita recién creada
       const partes = fecha.split('-').map(Number);
       if (partes.length === 3) {
         inicioSemanaAgenda = obtenerLunesDeSemana(new Date(partes[0], partes[1] - 1, partes[2]));
@@ -1555,13 +1599,11 @@
       actualizarBadgeCitas();
       renderAgendaGeneral();
     }
-
     function abrirDetalleCitaModal(citaId) {
       const c = citas.find(item => item.id === citaId);
       if (!c) return;
       citaDetalleActivaId = citaId;
       const pac = pacientes.find(p => p.id === c.paciente_id);
-
       const badgeStyles = {
         Programada: 'bg-sky-500/20 text-sky-300 border-sky-500/40',
         Completada: 'bg-emerald-500/20 text-emerald-300 border-emerald-500/40',
@@ -1570,16 +1612,13 @@
       const badgeEl = document.getElementById('det-cita-badge');
       badgeEl.className = `inline-block text-[11px] font-semibold px-2.5 py-0.5 rounded-full border mb-1.5 ${badgeStyles[c.estado] || badgeStyles.Programada}`;
       badgeEl.innerText = c.estado;
-
       document.getElementById('det-cita-paciente').innerText = pac ? pac.nombre : 'Paciente';
       document.getElementById('det-cita-subinfo').innerText = pac
         ? `${pac.edad || '-'} años · ${pac.sexo || ''}${pac.telefono ? ' · Tel: ' + pac.telefono : ''}`
         : 'Ficha de paciente';
-
       document.getElementById('det-cita-fecha').innerText = c.fecha || '--';
       document.getElementById('det-cita-hora').innerText = c.hora ? `${formatearHoraCorta(c.hora)} hrs` : 'Horario no definido';
       document.getElementById('det-cita-motivo').innerText = c.motivo || 'Reconsulta de control';
-
       const notasBox = document.getElementById('det-cita-notas-box');
       if (c.notas && c.notas.trim()) {
         document.getElementById('det-cita-notas').innerText = c.notas;
@@ -1587,7 +1626,6 @@
       } else {
         notasBox.classList.add('hidden');
       }
-
       const dirTextoEl = document.getElementById('det-cita-direccion-texto');
       const mapsAccionEl = document.getElementById('det-cita-maps-accion');
       if (pac && pac.maps_url && pac.maps_url.trim()) {
@@ -1599,7 +1637,6 @@
           ? `<button type="button" onclick="cerrarModalDetalleCita(); cerrarModales(); seleccionarPaciente('${pac.id}').then(() => abrirModalEditarPaciente());" class="inline-flex items-center gap-1.5 text-xs font-semibold text-amber-300 hover:text-amber-200 bg-amber-500/15 hover:bg-amber-500/25 border border-amber-500/40 px-3 py-1.5 rounded-lg transition"><i class="fa-solid fa-pen"></i> Añadir ubicación en Historia Clínica</button>`
           : '';
       }
-
       document.getElementById('det-cita-estado-select').value = c.estado || 'Programada';
       document.getElementById('det-cita-btn-ir-hc').onclick = () => {
         cerrarModalDetalleCita();
@@ -1609,62 +1646,49 @@
       document.getElementById('det-cita-btn-eliminar').onclick = () => {
         eliminarCita(c.id);
       };
-
       document.getElementById('modal-detalle-cita').classList.remove('hidden');
     }
-
     function cerrarModalDetalleCita() {
       citaDetalleActivaId = null;
       document.getElementById('modal-detalle-cita').classList.add('hidden');
     }
-
     function cambiarEstadoDesdeDetalleCita(nuevoEstado) {
       if (!citaDetalleActivaId) return;
       actualizarEstadoCita(citaDetalleActivaId, nuevoEstado);
     }
-
     function renderAgendaGeneral() {
       const fEstado = document.getElementById('filtro-agenda-estado')?.value || 'todas';
       const fPaciente = document.getElementById('filtro-agenda-paciente')?.value || 'todos';
       const mapaPac = new Map(pacientes.map(p => [p.id, p]));
-
       const filtradas = citas.filter(c => {
         if (fEstado !== 'todas' && c.estado !== fEstado) return false;
         if (fPaciente !== 'todos' && c.paciente_id !== fPaciente) return false;
         return true;
       });
-
-      // Actualizar etiqueta de rango semanal
       const finSemana = new Date(inicioSemanaAgenda);
       finSemana.setDate(finSemana.getDate() + 6);
       const rangoEl = document.getElementById('agenda-rango-semana');
       if (rangoEl) {
         rangoEl.innerText = `${formatearFechaCortaES(inicioSemanaAgenda)} — ${formatearFechaCortaES(finSemana)} ${finSemana.getFullYear()}`;
       }
-
-      // 1. RENDERIZAR VISTA SEMANAL (LUNES A DOMINGO)
       const gridSemana = document.getElementById('grid-semana-agenda');
       if (gridSemana) {
         const nombresDias = ['Lunes', 'Martes', 'Miércoles', 'Jueves', 'Viernes', 'Sábado', 'Domingo'];
         const hoyISO = formatearFechaISO(new Date());
-
         const chipStyles = {
           Programada: 'bg-sky-500/15 hover:bg-sky-500/25 border-sky-500/50 text-sky-100',
           Completada: 'bg-emerald-500/15 hover:bg-emerald-500/25 border-emerald-500/50 text-emerald-100',
           Cancelada: 'bg-rose-500/15 hover:bg-rose-500/25 border-rose-500/40 text-rose-200 opacity-75'
         };
-
         let columnasHTML = '';
         for (let i = 0; i < 7; i++) {
           const diaDate = new Date(inicioSemanaAgenda);
           diaDate.setDate(diaDate.getDate() + i);
           const diaISO = formatearFechaISO(diaDate);
           const esHoy = diaISO === hoyISO;
-
           const citasDia = filtradas
             .filter(c => c.fecha === diaISO)
             .sort((a, b) => (a.hora || '99:99').localeCompare(b.hora || '99:99'));
-
           const tarjetasDia = citasDia.length
             ? citasDia.map(c => {
                 const pac = mapaPac.get(c.paciente_id);
@@ -1687,7 +1711,6 @@
                 `;
               }).join('')
             : `<div class="text-center text-slate-600 text-[11px] py-6 border border-dashed border-slate-800 rounded-lg">Libre</div>`;
-
           columnasHTML += `
             <div class="bg-slate-900/75 border ${esHoy ? 'border-sky-400 ring-1 ring-sky-400/40' : 'border-slate-700/90'} rounded-xl p-2.5 flex flex-col gap-2 min-h-[220px]">
               <div class="flex items-center justify-between border-b border-slate-800 pb-1.5">
@@ -1707,8 +1730,6 @@
         }
         gridSemana.innerHTML = columnasHTML;
       }
-
-      // 2. RENDERIZAR VISTA EN LISTA (RESPALDO)
       const contLista = document.getElementById('contenedor-citas-agenda');
       if (contLista) {
         if (!filtradas.length) {
@@ -1750,7 +1771,6 @@
         }
       }
     }
-
     function redondearGramos(val, paso = 5) {
       if (isNaN(val) || val <= 0) return 0;
       return Math.max(paso, Math.round(val / paso) * paso);
@@ -1808,7 +1828,7 @@
       const p = pacientes.find(item => item.id === pacienteActivoId);
       if (!p) return '';
       const modoPeso = document.getElementById('dieta-peso-modo').value;
-      const protFactor = parseFloat(document.getElementById('dieta-proteina-factor').value) || 1.3;
+      const protFactorBase = parseFloat(document.getElementById('dieta-proteina-factor').value) || 1.3;
       const numDias = parseInt(document.getElementById('dieta-dias-cantidad').value) || 15;
       const dm2 = document.getElementById('comorb-dm2').checked;
       const hta = document.getElementById('comorb-hta').checked;
@@ -1818,13 +1838,17 @@
       const renal = document.getElementById('comorb-renal').checked;
       const excluidosTexto = (document.getElementById('pdf-alimentos-excluidos')?.value || '').trim();
       const excluidosLower = excluidosTexto.toLowerCase();
+      const actCfg = obtenerConfigActividad(p.actividad_fisica_nivel);
+      const protFactorEfectivo = renal
+        ? protFactorBase
+        : Math.round((protFactorBase + actCfg.extraProt) * 100) / 100;
       const wRef = obtenerPesoReferenciaPaciente(p, modoPeso);
       const baseRefKg = 70;
-      const escalaGeneral = Math.max(0.7, Math.min(1.65, (wRef.kg * protFactor) / (baseRefKg * 1.3)));
-      let multCho = 1.0;
-      let multGrasa = 1.0;
-      const etiquetasCondiciones = [];
-      const reglasEspeciales = [];
+      const escalaGeneral = Math.max(0.7, Math.min(1.65, (wRef.kg * protFactorEfectivo) / (baseRefKg * 1.3)));
+      let multCho = actCfg.multChoBase;
+      let multGrasa = actCfg.multGrasaBase;
+      const etiquetasCondiciones = [`Act. física: ${formatearActividadPaciente(p)}`];
+      const reglasEspeciales = [actCfg.notaDieta];
       if (dm2) {
         multCho = Math.min(multCho, 0.75);
         etiquetasCondiciones.push('Control glucémico / DM2-RI');
@@ -1855,17 +1879,13 @@
         etiquetasCondiciones.push('Cautela renal');
         reglasEspeciales.push('Ajustar proteína y electrolitos según indicación médica y función renal.');
       }
-      if (etiquetasCondiciones.length === 0) {
-        etiquetasCondiciones.push('Sin comorbilidades · Base tirzepatida');
-        reglasEspeciales.push('Priorizar proteína y verduras en cada comida, comiendo despacio según saciedad temprana.');
-      }
-      const metaProtDia = Math.round(wRef.kg * protFactor);
+      const metaProtDia = Math.round(wRef.kg * protFactorEfectivo);
       const metaChoDia = Math.round(wRef.kg * 1.6 * multCho);
       const metaGrasaDia = Math.round(wRef.kg * 0.7 * multGrasa);
-      const resumenEnfoque = `${etiquetasCondiciones.join(' + ')} · Meta aprox.: ${metaProtDia} g prot / ${metaChoDia} g CHO / ${metaGrasaDia} g grasa/día`;
+      const resumenEnfoque = `${etiquetasCondiciones.join(' + ')} · Meta aprox.: ${metaProtDia} g prot (${protFactorEfectivo} g/kg) / ${metaChoDia} g CHO / ${metaGrasaDia} g grasa/día`;
       document.getElementById('pdf-enfoque-restriccion').value = resumenEnfoque;
       document.getElementById('dieta-calc-resumen-parametros').innerText =
-        `Paciente: ${p.nombre} · ${wRef.etiqueta} · Factor CHO: ${multCho.toFixed(2)}x · Factor Grasa: ${multGrasa.toFixed(2)}x`;
+        `Paciente: ${p.nombre} · ${wRef.etiqueta} · Actividad: ${formatearActividadPaciente(p)} · Factor CHO: ${multCho.toFixed(2)}x · Factor Grasa: ${multGrasa.toFixed(2)}x`;
       const excluyeLacteos = excluidosLower.includes('láct') || excluidosLower.includes('lact') || excluidosLower.includes('yogur') || excluidosLower.includes('leche') || excluidosLower.includes('queso');
       const excluyeHuevo = excluidosLower.includes('huevo') || excluidosLower.includes('clara');
       const excluyeFrutosSecos = excluidosLower.includes('frutos secos') || excluidosLower.includes('nuez') || excluidosLower.includes('nueces') || excluidosLower.includes('almendra') || excluidosLower.includes('maní') || excluidosLower.includes('mani') || excluidosLower.includes('chía') || excluidosLower.includes('chia');
@@ -1898,7 +1918,8 @@
       const diasSeleccionados = PLAN_15_DIAS_TEMPLATE.slice(0, numDias);
       const lineas = [];
       lineas.push(`PLAN INDIVIDUAL (${numDias} DÍAS) · ${p.nombre.toUpperCase()}`);
-      lineas.push(`Referencia: ${wRef.etiqueta} | Meta orientativa: ~${metaProtDia} g proteína · ~${metaChoDia} g CHO · ~${metaGrasaDia} g grasa/día`);
+      lineas.push(`Referencia: ${wRef.etiqueta} | Actividad física: ${formatearActividadPaciente(p)}`);
+      lineas.push(`Meta orientativa: ~${metaProtDia} g proteína · ~${metaChoDia} g CHO · ~${metaGrasaDia} g grasa/día`);
       lineas.push(`Enfoque: ${etiquetasCondiciones.join(' + ')}`);
       if (excluidosTexto) {
         lineas.push(`Exclusiones/alergias: ${excluidosTexto}`);
@@ -2420,7 +2441,8 @@
         ? pacientes.filter(p =>
             (p.nombre || '').toLowerCase().includes(query) ||
             (p.sexo || '').toLowerCase().includes(query) ||
-            (p.objetivo_clinico || '').toLowerCase().includes(query)
+            (p.objetivo_clinico || '').toLowerCase().includes(query) ||
+            (p.actividad_fisica_nivel || '').toLowerCase().includes(query)
           )
         : pacientes;
       const contador = document.getElementById('contador-pacientes');
@@ -2443,6 +2465,7 @@
             <span class="text-xs bg-slate-900 text-teal-400 px-2 py-0.5 rounded">${p.peso_inicial_kg} kg</span>
           </div>
           <p class="text-xs text-slate-400 mt-1">${p.edad || '-'} años · ${p.sexo || ''} · Meta: ${p.peso_meta_kg} kg</p>
+          <p class="text-[11px] text-teal-300/80 mt-0.5"><i class="fa-solid fa-person-running mr-1"></i>${formatearActividadPaciente(p)}</p>
         </div>
       `).join('');
     }
@@ -2468,6 +2491,7 @@
       document.getElementById('view-maps-btn').innerHTML = p.maps_url ? renderBotonMapsHTML(p.maps_url, false, 'Google Maps') : '';
       document.getElementById('view-detalles').innerText = `${p.edad || '-'} años | ${p.sexo || 'Sin especificar'} | Estatura: ${p.altura_cm} cm | Meta: ${p.peso_meta_kg} kg`;
       const hcBox = document.getElementById('view-hc-resumen');
+      const actTxt = formatearActividadPaciente(p);
       const ant = p.antecedentes_medicos || 'Sin antecedentes registrados';
       const aler = p.alergias_medicamentos || 'Sin alergias reportadas';
       const obj = p.objetivo_clinico || 'Seguimiento tirzepatida';
@@ -2483,7 +2507,7 @@
         ? `<div class="text-sky-300"><strong>Próximas citas:</strong> ${citasPacienteProg.map(c => `${c.fecha}${c.hora ? ' ' + formatearHoraCorta(c.hora) : ''} (${c.motivo || 'Reconsulta'})`).join(' · ')}</div>`
         : '';
       hcBox.innerHTML = `
-        <div><strong>HC:</strong> ${obj} · <strong>Perím. abd. inicial:</strong> ${perimIni}${icaIni.valor !== '-' ? ` (ICA ${icaIni.valor})` : ''} · <strong>Antecedentes:</strong> ${ant} · <strong>Alergias:</strong> ${aler}</div>
+        <div><strong>HC:</strong> ${obj} · <strong>Actividad física:</strong> <span class="text-teal-300">${actTxt}</span> · <strong>Perím. abd. inicial:</strong> ${perimIni}${icaIni.valor !== '-' ? ` (ICA ${icaIni.valor})` : ''} · <strong>Antecedentes:</strong> ${ant} · <strong>Alergias:</strong> ${aler}</div>
         ${ginecoHtml ? `<div class="text-rose-200">${ginecoHtml}</div>` : ''}
         ${labsHtml}
         ${citasHtml}
@@ -2610,6 +2634,8 @@
         peso_inicial_kg: parseFloat(document.getElementById('p-peso').value),
         peso_meta_kg: parseFloat(document.getElementById('p-meta').value),
         perimetro_abdominal_inicial_cm: parseFloat(document.getElementById('p-perimetro-inicial').value),
+        actividad_fisica_nivel: document.getElementById('p-actividad-nivel')?.value || 'moderada',
+        actividad_fisica_detalle: document.getElementById('p-actividad-detalle')?.value.trim() || null,
         fum: esFemenino && document.getElementById('p-fum').value ? document.getElementById('p-fum').value : null,
         formula_obstetrica: esFemenino && document.getElementById('p-formula-obstetrica').value.trim() ? document.getElementById('p-formula-obstetrica').value.trim() : null,
         usa_anticonceptivos: usaAco,
@@ -2779,6 +2805,7 @@
       document.getElementById('pdf-fecha').innerText = new Date().toLocaleDateString();
       document.getElementById('pdf-nombre').innerText = p.nombre;
       document.getElementById('pdf-edad').innerText = `${p.edad || '-'} años · ${p.sexo || ''} · Estatura: ${p.altura_cm} cm`;
+      document.getElementById('pdf-actividad-extra').innerText = `Actividad física: ${formatearActividadPaciente(p)}`;
       document.getElementById('pdf-hc-extra').innerText = `Alergias: ${p.alergias_medicamentos || 'Ninguna reportada'} · Objetivo: ${p.objetivo_clinico || 'Control metabólico'}`;
       const ginecoEl = document.getElementById('pdf-gineco-extra');
       if (p.sexo === 'Femenino') {
@@ -2821,6 +2848,7 @@
         labsBox.classList.add('hidden');
       }
       const recs = [
+        `Actividad física (${formatearActividadPaciente(p)}): adaptar volumen y carbohidratos/proteína a tu gasto diario y tolerancia.`,
         "Priorizar proteínas y verduras accesibles en La Paz, regulando carbohidratos para proteger la masa muscular.",
         "Mantener hidratación fraccionada en sorbos durante el día (orientativa 2.0 a 2.5 L según tolerancia y altura).",
         "Combinar entrenamiento de fuerza/resistencia con caminata o actividad diaria progresiva."
@@ -2871,10 +2899,14 @@
       const dietaCalculadaTexto = (document.getElementById('pdf-dieta-extra-texto')?.value || '').trim() || recalcularDietaPersonalizadaPaciente(false);
       document.getElementById('pdf-dieta-titulo').innerText = `PLAN NUTRICIONAL PERSONALIZADO (${numDias} DÍAS · LA PAZ)`;
       document.getElementById('pdf-dieta-calculada-contenido').innerText = dietaCalculadaTexto;
-      const ejercicioExtraTexto = (document.getElementById('pdf-ejercicio-extra')?.value || '').trim();
+      const ejercicioExtraManual = (document.getElementById('pdf-ejercicio-extra')?.value || '').trim();
+      const ejercicioExtraCompuesto = [
+        p.actividad_fisica_detalle ? `Rutina registrada en HC: ${p.actividad_fisica_detalle}` : '',
+        ejercicioExtraManual
+      ].filter(Boolean).join(' · ');
       const ejercicioExtraBox = document.getElementById('pdf-ejercicio-extra-box');
-      if (ejercicioExtraTexto) {
-        document.getElementById('pdf-ejercicio-extra-texto').innerText = ejercicioExtraTexto;
+      if (ejercicioExtraCompuesto) {
+        document.getElementById('pdf-ejercicio-extra-texto').innerText = ejercicioExtraCompuesto;
         ejercicioExtraBox.classList.remove('hidden');
       } else {
         ejercicioExtraBox.classList.add('hidden');
@@ -2889,11 +2921,13 @@
       editandoPacienteId = null;
       labsHCActuales = [];
       document.getElementById('form-paciente').reset();
+      document.getElementById('p-actividad-nivel').value = 'moderada';
+      document.getElementById('p-actividad-detalle').value = '';
       document.getElementById('p-dosis-inicial').value = '2.5';
       document.getElementById('p-creatinina-calc').value = '';
       document.getElementById('p-maps-url').value = '';
       document.getElementById('modal-paciente-titulo').innerText = 'Historia Clínica Inicial';
-      document.getElementById('modal-paciente-subtitulo').innerText = 'Completa la evaluación basal, calculadoras y laboratorios de ingreso.';
+      document.getElementById('modal-paciente-subtitulo').innerText = 'Completa la evaluación basal, actividad física, calculadoras y laboratorios de ingreso.';
       document.getElementById('btn-submit-paciente').innerText = 'Guardar Historia y Añadir Paciente';
       toggleApartadoFemenino();
       toggleDetalleAnticonceptivo();
@@ -2916,6 +2950,8 @@
       document.getElementById('p-peso').value = p.peso_inicial_kg ?? '';
       document.getElementById('p-meta').value = p.peso_meta_kg ?? '';
       document.getElementById('p-perimetro-inicial').value = p.perimetro_abdominal_inicial_cm ?? '';
+      document.getElementById('p-actividad-nivel').value = p.actividad_fisica_nivel || 'moderada';
+      document.getElementById('p-actividad-detalle').value = p.actividad_fisica_detalle || '';
       document.getElementById('p-fum').value = p.fum || '';
       document.getElementById('p-formula-obstetrica').value = p.formula_obstetrica || '';
       document.getElementById('p-usa-anticonceptivos').value = p.usa_anticonceptivos || 'No';
@@ -3002,7 +3038,7 @@
       const p = pacientes.find(item => item.id === pacienteActivoId);
       if (!p) return;
       document.getElementById('dieta-calc-subtitulo').innerText =
-        `Plan individual para ${p.nombre} · Sin reparto en pareja · Adaptado a La Paz y tolerancia a tirzepatida.`;
+        `Plan individual para ${p.nombre} · Actividad: ${formatearActividadPaciente(p)} · Adaptado a La Paz y tolerancia a tirzepatida.`;
       sincronizarControlesDietaConPaciente(p);
       recalcularDietaPersonalizadaPaciente(true);
       document.getElementById('modal-pdf-opciones').classList.remove('hidden');
