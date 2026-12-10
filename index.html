@@ -24,6 +24,8 @@
         color: #0f172a !important;
         margin: 0 !important;
         padding: 0 !important;
+        -webkit-print-color-adjust: exact !important;
+        print-color-adjust: exact !important;
       }
       body.print-menu-directo > :not(#printable-menu-directo) {
         display: none !important;
@@ -84,7 +86,8 @@
       }
     });
   </script>
-  <!-- PANTALLA DE INICIO DE SESIÓN (BLOQUEA LA APP HASTA AUTENTICAR) -->
+
+  <!-- PANTALLA DE INICIO DE SESIÓN -->
   <div id="auth-screen" class="min-h-screen flex items-center justify-center p-4 bg-slate-950">
     <div class="bg-slate-800 border border-slate-700 rounded-2xl p-6 sm:p-8 max-w-md w-full shadow-2xl space-y-5">
       <div class="flex items-center gap-3">
@@ -123,7 +126,8 @@
       </div>
     </div>
   </div>
-  <!-- CONTENEDOR PRINCIPAL DE LA APP (OCULTO HASTA INICIAR SESIÓN) -->
+
+  <!-- CONTENEDOR PRINCIPAL DE LA APP -->
   <div id="app-container" class="hidden">
     <!-- NAVBAR -->
     <nav class="bg-slate-800 border-b border-slate-700 px-4 py-3 sticky top-0 z-50 flex flex-wrap justify-between items-center shadow-lg gap-2">
@@ -156,6 +160,7 @@
         </button>
       </div>
     </nav>
+
     <!-- CONTENIDO PRINCIPAL -->
     <main class="max-w-6xl mx-auto p-4 md:p-6 grid grid-cols-1 md:grid-cols-3 gap-6">
       <!-- PANEL IZQUIERDO: BUSCADOR Y LISTA DE PACIENTES -->
@@ -175,9 +180,9 @@
           <div class="text-center text-slate-500 py-8 text-sm">Cargando pacientes...</div>
         </div>
       </section>
+
       <!-- PANEL DERECHO: DETALLE Y CONTROLES -->
       <section class="md:col-span-2 space-y-6">
-        
         <!-- BIENVENIDA / SELECCIONADO -->
         <div id="paciente-seleccionado-header" class="bg-slate-800 rounded-xl p-6 border border-slate-700 shadow-md flex flex-col md:flex-row justify-between items-start md:items-center gap-4">
           <div class="space-y-1">
@@ -206,9 +211,9 @@
             </button>
           </div>
         </div>
+
         <!-- HISTORIAL DE RECONSULTAS Y EVOLUCIÓN -->
         <div id="seccion-historial" class="hidden space-y-6">
-          
           <!-- RESUMEN DE METRICAS CLAVE -->
           <div class="grid grid-cols-2 sm:grid-cols-4 gap-4">
             <div class="bg-slate-800 p-4 rounded-xl border border-slate-700">
@@ -231,11 +236,13 @@
               <p id="stat-dosis" class="text-lg font-bold text-indigo-400">-- mg</p>
             </div>
           </div>
+
           <!-- GRÁFICO DE EVOLUCIÓN -->
           <div class="bg-slate-800 p-4 rounded-xl border border-slate-700">
             <h3 class="text-sm font-semibold text-slate-300 mb-3">Evolución del Peso (kg)</h3>
             <canvas id="weightChart" height="120"></canvas>
           </div>
+
           <!-- TABLA DE RECONSULTAS -->
           <div class="bg-slate-800 rounded-xl border border-slate-700 overflow-hidden">
             <div class="px-4 py-3 border-b border-slate-700 flex justify-between items-center">
@@ -257,9 +264,7 @@
                     <th class="p-3 text-right">Acciones</th>
                   </tr>
                 </thead>
-                <tbody id="tabla-consultas-body" class="divide-y divide-slate-700">
-                  <!-- Se llena con Javascript -->
-                </tbody>
+                <tbody id="tabla-consultas-body" class="divide-y divide-slate-700"></tbody>
               </table>
             </div>
           </div>
@@ -267,10 +272,10 @@
       </section>
     </main>
   </div>
+
   <!-- MODAL: AGENDA SEMANAL Y GENERAL DE CITAS -->
   <div id="modal-agenda" class="fixed inset-0 bg-slate-950/85 backdrop-blur-sm hidden flex justify-center items-center p-2 sm:p-4 z-50 overflow-y-auto">
     <div class="bg-slate-800 rounded-2xl p-4 sm:p-6 border border-slate-700 max-w-6xl w-full shadow-2xl my-4 max-h-[94vh] overflow-y-auto space-y-4">
-      <!-- CABECERA AGENDA -->
       <div class="flex flex-wrap justify-between items-center border-b border-slate-700 pb-3 gap-2">
         <div>
           <h3 class="text-lg font-bold text-sky-400 flex items-center gap-2">
@@ -287,7 +292,7 @@
           </button>
         </div>
       </div>
-      <!-- FORMULARIO NUEVA CITA (COLAPSABLE O VISIBLE) -->
+
       <form id="form-nueva-cita" onsubmit="crearCitaDesdeAgenda(event)" class="bg-slate-900/80 border border-sky-500/35 rounded-xl p-3.5 space-y-3 text-xs">
         <div class="flex items-center justify-between">
           <p class="font-bold uppercase tracking-wider text-sky-300"><i class="fa-solid fa-calendar-plus mr-1"></i> Agendar Nueva Cita</p>
@@ -323,9 +328,8 @@
           </button>
         </div>
       </form>
-      <!-- BARRA DE NAVEGACIÓN SEMANAL Y FILTROS -->
+
       <div class="bg-slate-900/65 border border-slate-700 rounded-xl p-3 flex flex-wrap items-center justify-between gap-3 text-xs">
-        <!-- CONTROLES DE SEMANA -->
         <div class="flex flex-wrap items-center gap-2">
           <div class="inline-flex rounded-lg border border-slate-700 overflow-hidden bg-slate-950">
             <button type="button" onclick="cambiarSemanaAgenda(-1)" class="px-2.5 py-1.5 hover:bg-slate-800 text-slate-300 border-r border-slate-800 transition" title="Semana anterior">
@@ -340,7 +344,6 @@
           </div>
           <span id="agenda-rango-semana" class="font-bold text-slate-100 text-xs sm:text-sm px-2">Semana actual</span>
         </div>
-        <!-- FILTROS RÁPIDOS + CAMBIO VISTA -->
         <div class="flex flex-wrap items-center gap-2">
           <select id="filtro-agenda-estado" onchange="renderAgendaGeneral()" class="bg-slate-950 border border-slate-700 rounded-lg px-2.5 py-1.5 text-xs text-slate-100 focus:outline-none focus:border-sky-500">
             <option value="todas">Todos los estados</option>
@@ -361,18 +364,14 @@
           </div>
         </div>
       </div>
-      <!-- CALENDARIO SEMANAL VISUAL (7 DÍAS CON HORARIOS) -->
+
       <div id="vista-calendario-semanal" class="overflow-x-auto pb-2">
-        <div id="grid-semana-agenda" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-7 gap-2.5 min-w-0">
-          <!-- Se llena dinámicamente con JS -->
-        </div>
+        <div id="grid-semana-agenda" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-7 gap-2.5 min-w-0"></div>
       </div>
-      <!-- VISTA ALTERNATIVA EN LISTA (POR SI QUIERES VER TODAS LAS FECHAS) -->
-      <div id="contenedor-citas-agenda" class="hidden grid grid-cols-1 md:grid-cols-2 gap-3 text-xs">
-        <!-- Se llena dinámicamente con JS -->
-      </div>
+      <div id="contenedor-citas-agenda" class="hidden grid grid-cols-1 md:grid-cols-2 gap-3 text-xs"></div>
     </div>
   </div>
+
   <!-- MODAL SECUNDARIO: RESUMEN RÁPIDO DE CITA + GOOGLE MAPS -->
   <div id="modal-detalle-cita" class="fixed inset-0 bg-slate-950/85 backdrop-blur-sm hidden flex justify-center items-center p-4 z-[60]">
     <div class="bg-slate-800 border border-sky-500/40 rounded-2xl p-5 sm:p-6 max-w-md w-full shadow-2xl space-y-4">
@@ -386,7 +385,6 @@
           <i class="fa-solid fa-xmark text-lg"></i>
         </button>
       </div>
-      <!-- HORARIO Y MOTIVO -->
       <div class="bg-slate-900/80 border border-slate-700 rounded-xl p-3.5 space-y-2 text-xs">
         <div class="flex items-center justify-between">
           <span class="text-slate-400"><i class="fa-regular fa-calendar mr-1.5 text-sky-400"></i>Fecha:</span>
@@ -405,7 +403,6 @@
           <p id="det-cita-notas" class="text-slate-300">--</p>
         </div>
       </div>
-      <!-- BLOQUE DE UBICACIÓN Y BOTÓN PARA ABRIR EN GOOGLE MAPS -->
       <div class="bg-emerald-950/30 border border-emerald-500/40 rounded-xl p-3.5 space-y-2.5">
         <div class="flex items-start gap-2.5">
           <div class="bg-emerald-500/20 text-emerald-300 p-2 rounded-lg mt-0.5">
@@ -418,7 +415,6 @@
         </div>
         <div id="det-cita-maps-accion"></div>
       </div>
-      <!-- ESTADO Y ACCIONES RÁPIDAS -->
       <div class="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-slate-700 text-xs">
         <div class="flex items-center gap-1.5">
           <label class="text-slate-400">Estado:</label>
@@ -439,6 +435,7 @@
       </div>
     </div>
   </div>
+
   <!-- MODAL: HISTORIA CLÍNICA (CREAR O EDITAR PACIENTE) -->
   <div id="modal-paciente" class="fixed inset-0 bg-slate-950/80 backdrop-blur-sm hidden flex justify-center items-center p-4 z-50 overflow-y-auto">
     <div class="bg-slate-800 rounded-xl p-6 border border-slate-700 max-w-3xl w-full shadow-2xl my-8 max-h-[90vh] overflow-y-auto">
@@ -452,7 +449,6 @@
         </button>
       </div>
       <form id="form-paciente" onsubmit="guardarPaciente(event)" class="space-y-4">
-        <!-- 1. Datos de Identificación -->
         <div class="bg-slate-900/60 p-3.5 rounded-lg border border-slate-700/80 space-y-3">
           <p class="text-xs font-bold uppercase tracking-wider text-teal-300">1. Datos Generales y Ubicación</p>
           <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
@@ -484,7 +480,7 @@
             <input type="text" id="p-maps-url" placeholder="https://maps.google.com/?q=... o https://goo.gl/maps/... o dirección en La Paz" class="w-full bg-slate-900 border border-slate-700 rounded-lg p-2 text-sm text-slate-100 focus:outline-none focus:border-teal-500">
           </div>
         </div>
-        <!-- 1B. APARTADO EXCLUSIVO MUJERES (GINECO-OBSTÉTRICO) -->
+
         <div id="bloque-femenino" class="bg-rose-950/25 p-3.5 rounded-lg border border-rose-500/40 space-y-3">
           <p class="text-xs font-bold uppercase tracking-wider text-rose-300">
             <i class="fa-solid fa-venus mr-1"></i> Datos Gineco-Obstétricos
@@ -520,7 +516,7 @@
             </div>
           </div>
         </div>
-        <!-- 2. Antropometría Basal, Actividad Física y Calculadoras -->
+
         <div class="bg-slate-900/60 p-3.5 rounded-lg border border-slate-700/80 space-y-3">
           <p class="text-xs font-bold uppercase tracking-wider text-teal-300">2. Antropometría Basal, Actividad Física y Calculadoras</p>
           <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
@@ -541,7 +537,6 @@
               <input type="number" step="0.1" id="p-perimetro-inicial" oninput="recalcularCalculadorasHC()" required min="40" max="250" placeholder="ej. 98.0" class="w-full bg-slate-900 border border-slate-700 rounded-lg p-2 text-sm text-slate-100 focus:outline-none focus:border-teal-500">
             </div>
           </div>
-          <!-- ACTIVIDAD FÍSICA HABITUAL Y RUTINA DE EJERCICIO -->
           <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-1">
             <div>
               <label class="block text-xs text-slate-400 mb-1">Nivel de Actividad Física Habitual *</label>
@@ -557,7 +552,6 @@
               <input type="text" id="p-actividad-detalle" placeholder="Ej. Fuerza 3x/sem + caminata 30 min; o sin ejercicio" class="w-full bg-slate-900 border border-slate-700 rounded-lg p-2 text-sm text-slate-100 focus:outline-none focus:border-teal-500">
             </div>
           </div>
-          <!-- PANEL CALCULADORAS EN HC -->
           <div class="bg-slate-950/70 border border-slate-700 rounded-lg p-3 space-y-2.5 text-xs">
             <div class="flex flex-wrap items-center justify-between gap-2">
               <span class="font-semibold text-teal-300"><i class="fa-solid fa-calculator mr-1"></i> Calculadoras: IMC, Talla/Perímetro (ICA) y CKD-EPI</span>
@@ -586,7 +580,7 @@
             </div>
           </div>
         </div>
-        <!-- 3. Antecedentes, Laboratorios de Ingreso y Plan Inicial -->
+
         <div class="bg-slate-900/60 p-3.5 rounded-lg border border-slate-700/80 space-y-3">
           <div class="flex flex-wrap items-center justify-between gap-2">
             <p class="text-xs font-bold uppercase tracking-wider text-teal-300">3. Antecedentes, Laboratorios y Plan Inicial</p>
@@ -629,7 +623,8 @@
       </form>
     </div>
   </div>
-  <!-- MODAL: CREAR O EDITAR RECONSULTA (CON SOAP, CALCULADORAS, LABORATORIOS Y PRÓXIMA RECONSULTA) -->
+
+  <!-- MODAL: CREAR O EDITAR RECONSULTA -->
   <div id="modal-consulta" class="fixed inset-0 bg-slate-950/80 backdrop-blur-sm hidden flex justify-center items-center p-4 z-50 overflow-y-auto">
     <div class="bg-slate-800 rounded-xl p-6 border border-slate-700 max-w-3xl w-full shadow-2xl my-8 max-h-[90vh] overflow-y-auto">
       <div class="flex justify-between items-center border-b border-slate-700 pb-3 mb-4">
@@ -656,7 +651,6 @@
             <input type="number" step="0.1" id="c-perimetro" oninput="recalcularCalculadorasConsulta()" required placeholder="ej. 94.5" class="w-full bg-slate-900 border border-slate-700 rounded-lg p-2 text-sm text-slate-100 focus:outline-none focus:border-teal-500">
           </div>
         </div>
-        <!-- PANEL CALCULADORAS Y BOTÓN LABORATORIOS EN RECONSULTA -->
         <div class="bg-slate-950/70 border border-slate-700 rounded-lg p-3 space-y-2.5 text-xs">
           <div class="flex flex-wrap items-center justify-between gap-2">
             <span class="font-semibold text-teal-300"><i class="fa-solid fa-calculator mr-1"></i> Calculadoras en Reconsulta</span>
@@ -690,7 +684,6 @@
             Sin laboratorios adjuntos a esta reconsulta.
           </div>
         </div>
-        <!-- MANEJO DE DOSIS Y MICRODOSIS PERSONALIZADAS -->
         <div class="bg-slate-900/70 p-3 rounded-lg border border-slate-700 space-y-2.5">
           <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
             <div>
@@ -727,7 +720,6 @@
             </div>
           </div>
         </div>
-        <!-- SÍNTOMAS SECUNDARIOS EN RECONSULTA -->
         <div>
           <label class="block text-xs text-slate-400 mb-1">Síntomas Secundarios Reportados en Reconsulta</label>
           <div class="grid grid-cols-2 sm:grid-cols-3 gap-2 text-xs bg-slate-900 p-2.5 rounded-lg border border-slate-700">
@@ -739,7 +731,6 @@
             <label class="flex items-center gap-1.5"><input type="checkbox" value="Estreñimiento" class="sintoma-cb"> Estreñimiento</label>
           </div>
         </div>
-        <!-- EVOLUCIÓN EN FORMATO SOAP -->
         <div class="bg-slate-900/60 p-3.5 rounded-lg border border-slate-700/80 space-y-2.5">
           <p class="text-xs font-bold uppercase tracking-wider text-teal-300">Evolución Clínica en Formato SOAP</p>
           <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
@@ -761,7 +752,6 @@
             </div>
           </div>
         </div>
-        <!-- AGENDAR PRÓXIMA RECONSULTA EN CALENDARIO -->
         <div class="bg-sky-950/25 p-3.5 rounded-lg border border-sky-500/40 space-y-2.5 text-xs">
           <div class="flex items-center justify-between">
             <p class="font-bold uppercase tracking-wider text-sky-300">
@@ -795,7 +785,8 @@
       </form>
     </div>
   </div>
-  <!-- MODAL: LABORATORIOS CON FECHA (HISTORIA CLÍNICA Y RECONSULTA) -->
+
+  <!-- MODAL: LABORATORIOS CON FECHA -->
   <div id="modal-laboratorios" class="fixed inset-0 bg-slate-950/80 backdrop-blur-sm hidden flex justify-center items-center p-4 z-50 overflow-y-auto">
     <div class="bg-slate-800 rounded-xl p-6 border border-slate-700 max-w-2xl w-full shadow-2xl my-8 max-h-[90vh] overflow-y-auto">
       <div class="flex justify-between items-center border-b border-slate-700 pb-3 mb-4">
@@ -848,7 +839,8 @@
       </div>
     </div>
   </div>
-  <!-- MODAL: PAUTA BASE DE 15 DÍAS (REFERENCIA GENERAL PARA 1 PERSONA) -->
+
+  <!-- MODAL: PAUTA BASE DE 15 DÍAS -->
   <div id="modal-menu-referencial" class="fixed inset-0 bg-slate-950/80 backdrop-blur-sm hidden flex justify-center items-center p-4 z-50 overflow-y-auto">
     <div class="bg-slate-800 rounded-xl p-6 border border-slate-700 max-w-2xl w-full shadow-2xl my-8 max-h-[90vh] overflow-y-auto">
       <div class="flex justify-between items-center border-b border-slate-700 pb-3 mb-4">
@@ -892,33 +884,42 @@
       </div>
     </div>
   </div>
+
   <!-- MODAL: DIETA PERSONALIZADA DE 15 DÍAS (1 PACIENTE) Y EXPORTACIÓN PDF -->
   <div id="modal-pdf-opciones" class="fixed inset-0 bg-slate-950/80 backdrop-blur-sm hidden flex justify-center items-center p-4 z-50 overflow-y-auto">
     <div class="bg-slate-800 rounded-xl p-6 border border-slate-700 max-w-4xl w-full shadow-2xl my-8 max-h-[90vh] overflow-y-auto">
       <div class="flex justify-between items-center border-b border-slate-700 pb-3 mb-4">
         <div>
-          <h3 class="text-lg font-bold text-teal-400">Dieta Personalizada de 15 Días y Exportación PDF</h3>
-          <p id="dieta-calc-subtitulo" class="text-xs text-slate-400">Cálculo individual para 1 persona · Adaptado a actividad física, La Paz, comorbilidades y tolerancia a tirzepatida.</p>
+          <h3 class="text-lg font-bold text-teal-400">Dieta Personalizada y Exportación PDF</h3>
+          <p id="dieta-calc-subtitulo" class="text-xs text-slate-400">Diseño claro para el paciente: sin tecnicismos ni gramos de macros, con guías de cocina y reemplazos.</p>
         </div>
         <button type="button" onclick="cerrarModales()" class="text-slate-400 hover:text-slate-200">
           <i class="fa-solid fa-xmark text-lg"></i>
         </button>
       </div>
+
       <div class="space-y-4 text-xs">
-        <!-- BLOQUE PRINCIPAL: CÁLCULO AUTOMÁTICO INDIVIDUAL DE 15 DÍAS -->
+        <!-- BLOQUE PRINCIPAL: CÁLCULO AUTOMÁTICO INDIVIDUAL -->
         <div class="bg-slate-900/75 p-4 rounded-xl border border-teal-500/40 space-y-3">
           <div class="flex flex-wrap items-center justify-between gap-2">
             <div>
               <p class="text-xs font-bold uppercase tracking-wider text-teal-300">
-                <i class="fa-solid fa-sliders mr-1"></i> Cálculo Individual de 15 Días (Solo Este Paciente)
+                <i class="fa-solid fa-sliders mr-1"></i> Cálculo Individual de Porciones (Uso Clínico)
               </p>
               <p id="dieta-calc-resumen-parametros" class="text-[11px] text-slate-400 mt-0.5"></p>
             </div>
             <button type="button" onclick="recalcularDietaPersonalizadaPaciente(true)" class="bg-teal-500 hover:bg-teal-400 text-slate-950 font-bold px-3 py-1.5 rounded-lg text-xs flex items-center gap-1.5 transition">
-              <i class="fa-solid fa-rotate"></i> Recalcular 15 Días
+              <i class="fa-solid fa-rotate"></i> Recalcular Plan
             </button>
           </div>
-          <!-- CONTROLES DE CÁLCULO Y COMORBILIDADES -->
+
+          <!-- RESUMEN TÉCNICO SOLO PARA EL MÉDICO (NO SALE EN EL PDF DEL PACIENTE) -->
+          <div id="medico-macros-resumen" class="bg-indigo-950/40 border border-indigo-500/40 rounded-lg p-2.5 text-[11px] text-indigo-200 flex flex-wrap items-center justify-between gap-2">
+            <span><i class="fa-solid fa-user-doctor mr-1.5 text-indigo-400"></i><strong>Vista Médico:</strong> <span id="medico-macros-valores">--</span></span>
+            <span class="text-[10px] bg-indigo-500/20 px-2 py-0.5 rounded text-indigo-300">Oculto en el PDF del paciente</span>
+          </div>
+
+          <!-- CONTROLES DE CÁLCULO -->
           <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5 bg-slate-950/70 p-3 rounded-lg border border-slate-800">
             <div>
               <label class="block text-[11px] text-slate-400 mb-1">Peso de referencia para cálculo</label>
@@ -929,7 +930,7 @@
               </select>
             </div>
             <div>
-              <label class="block text-[11px] text-slate-400 mb-1">Meta proteica diaria (g/kg ref.)</label>
+              <label class="block text-[11px] text-slate-400 mb-1">Meta proteica diaria (uso médico)</label>
               <select id="dieta-proteina-factor" onchange="recalcularDietaPersonalizadaPaciente(true)" class="w-full bg-slate-900 border border-slate-700 rounded-lg p-2 text-xs text-slate-100 focus:outline-none focus:border-teal-500">
                 <option value="1.2">1.2 g/kg (Suave / cautela renal o GI)</option>
                 <option value="1.3" selected>1.3 g/kg (Estándar tirzepatida)</option>
@@ -944,9 +945,10 @@
               </select>
             </div>
           </div>
-          <!-- CHECKBOXES DE COMORBILIDADES Y TOLERANCIA (COMBINABLES) -->
+
+          <!-- CHECKBOXES DE COMORBILIDADES -->
           <div class="bg-slate-950/70 p-3 rounded-lg border border-slate-800 space-y-2">
-            <p class="text-[11px] font-semibold text-slate-300">Condiciones / Comorbilidades (se aplican en conjunto si hay varias):</p>
+            <p class="text-[11px] font-semibold text-slate-300">Condiciones / Comorbilidades (ajustan porciones automáticamente):</p>
             <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2 text-[11px]">
               <label class="flex items-center gap-2 bg-slate-900/90 p-2 rounded border border-slate-800 cursor-pointer">
                 <input type="checkbox" id="comorb-dm2" onchange="recalcularDietaPersonalizadaPaciente(true)">
@@ -974,71 +976,78 @@
               </label>
             </div>
           </div>
-          <!-- ALERGIAS / EXCLUSIONES Y ENFOQUE -->
+
+          <!-- ALERGIAS / EXCLUSIONES Y ENFOQUE AMIGABLE -->
           <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
             <div>
               <label class="block text-xs text-amber-200 mb-1">Alergias / alimentos a excluir para este paciente</label>
               <input type="text" id="pdf-alimentos-excluidos" oninput="recalcularDietaPersonalizadaPaciente(true)" placeholder="Ej. Mariscos, maní, lactosa, palta..." class="w-full bg-slate-950 border border-slate-700 rounded-lg p-2 text-xs text-slate-100 focus:outline-none focus:border-teal-500">
             </div>
             <div>
-              <label class="block text-xs text-teal-200 mb-1">Resumen del perfil calculado</label>
+              <label class="block text-xs text-teal-200 mb-1">Enfoque del plan (texto amigable para el paciente)</label>
               <input type="text" id="pdf-enfoque-restriccion" class="w-full bg-slate-950 border border-slate-700 rounded-lg p-2 text-xs text-slate-100 focus:outline-none focus:border-teal-500">
             </div>
           </div>
-          <!-- DIETA CALCULADA DE 15 DÍAS (EDITABLE ANTES DE IMPRIMIR/DESCARGAR) -->
+
+          <!-- VISTA PREVIA DE TARJETAS LIMPIAS DEL PLAN (SIN MACROS) -->
           <div class="space-y-1.5">
-            <div class="flex justify-between items-center">
-              <label class="block text-xs text-teal-200 font-semibold">Plan de 15 Días Calculado para el Paciente (revisable/editable en consulta)</label>
-              <span class="text-[11px] text-slate-400">Listo para revisar en celular/laptop o guardar como PDF</span>
+            <div class="flex flex-wrap justify-between items-center gap-2">
+              <label class="block text-xs text-teal-200 font-semibold">Vista previa del menú limpio (tal como lo verá el paciente en el PDF)</label>
+              <button type="button" onclick="toggleEditorManualDieta()" class="text-[11px] text-amber-300 hover:text-amber-200 underline">
+                <i class="fa-solid fa-pen mr-1"></i>Editar texto manualmente si deseas
+              </button>
             </div>
-            <textarea id="pdf-dieta-extra-texto" rows="10" class="w-full bg-slate-950 border border-teal-500/50 rounded-lg p-2.5 text-xs font-mono text-slate-100 leading-relaxed focus:outline-none focus:border-teal-400"></textarea>
+            <div id="dieta-preview-cards" class="max-h-64 overflow-y-auto space-y-2 bg-slate-950/80 border border-slate-800 rounded-lg p-3"></div>
+            <textarea id="pdf-dieta-extra-texto" rows="8" class="hidden w-full bg-slate-950 border border-teal-500/50 rounded-lg p-2.5 text-xs text-slate-100 leading-relaxed focus:outline-none focus:border-teal-400" placeholder="Opcional: escribe aquí notas extra o reemplazos de comidas que quieras añadir al final del menú..."></textarea>
           </div>
         </div>
+
         <!-- SECCIONES DEL PDF / GUÍA CLÍNICA -->
         <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2.5">
           <label class="flex items-start gap-2 bg-slate-900/70 p-2.5 rounded-lg border border-slate-700 cursor-pointer">
             <input type="checkbox" id="pdf-inc-resumen" checked class="mt-0.5">
             <div>
               <p class="font-semibold text-slate-100">Resumen clínico</p>
-              <p class="text-[11px] text-slate-400">Datos, dosis, peso, abdomen, labs y plan.</p>
+              <p class="text-[11px] text-slate-400">Datos, dosis, peso, abdomen y recomendaciones.</p>
             </div>
           </label>
           <label class="flex items-start gap-2 bg-slate-900/70 p-2.5 rounded-lg border border-slate-700 cursor-pointer">
             <input type="checkbox" id="pdf-inc-dieta" checked class="mt-0.5">
             <div>
-              <p class="font-semibold text-teal-300">Dieta calculada (15 días · La Paz)</p>
-              <p class="text-[11px] text-slate-400">Porciones individuales + proteína y verduras.</p>
+              <p class="font-semibold text-teal-300">Menú diario limpio (15 días)</p>
+              <p class="text-[11px] text-slate-400">Tarjetas claras por día, sin números técnicos.</p>
+            </div>
+          </label>
+          <label class="flex items-start gap-2 bg-slate-900/70 p-2.5 rounded-lg border border-slate-700 cursor-pointer">
+            <input type="checkbox" id="pdf-inc-cocina" checked class="mt-0.5">
+            <div>
+              <p class="font-semibold text-amber-300">Cocina fácil e intercambios</p>
+              <p class="text-[11px] text-slate-400">Sartén, olla, horno, air fryer, vapor + reemplazos.</p>
             </div>
           </label>
           <label class="flex items-start gap-2 bg-slate-900/70 p-2.5 rounded-lg border border-slate-700 cursor-pointer">
             <input type="checkbox" id="pdf-inc-alimentos" checked class="mt-0.5">
             <div>
-              <p class="font-semibold text-emerald-300">Permitidos / regular / evitar</p>
-              <p class="text-[11px] text-slate-400">Mercado de La Paz + azúcar, sal y alergias.</p>
+              <p class="font-semibold text-emerald-300">Semáforo de alimentos (La Paz)</p>
+              <p class="text-[11px] text-slate-400">Permitidos, moderados y a evitar.</p>
             </div>
           </label>
           <label class="flex items-start gap-2 bg-slate-900/70 p-2.5 rounded-lg border border-slate-700 cursor-pointer">
             <input type="checkbox" id="pdf-inc-ejercicios" checked class="mt-0.5">
             <div>
               <p class="font-semibold text-indigo-300">Ejercicio y masa muscular</p>
-              <p class="text-[11px] text-slate-400">Fuerza, progresión y precauciones en altura.</p>
+              <p class="text-[11px] text-slate-400">Fuerza, progresión y cuidado en altura.</p>
             </div>
           </label>
           <label class="flex items-start gap-2 bg-slate-900/70 p-2.5 rounded-lg border border-slate-700 cursor-pointer">
             <input type="checkbox" id="pdf-inc-sintomas" checked class="mt-0.5">
             <div>
-              <p class="font-semibold text-amber-300">Síntomas y señales de alarma</p>
-              <p class="text-[11px] text-slate-400">Náuseas, vómitos, dolor abd., estreñimiento.</p>
-            </div>
-          </label>
-          <label class="flex items-start gap-2 bg-slate-900/70 p-2.5 rounded-lg border border-slate-700 cursor-pointer">
-            <input type="checkbox" id="pdf-inc-fuentes" checked class="mt-0.5">
-            <div>
-              <p class="font-semibold text-slate-200">Fuentes de referencia clínica</p>
-              <p class="text-[11px] text-slate-400">Guías clínicas de consulta.</p>
+              <p class="font-semibold text-rose-300">Síntomas y señales de alarma</p>
+              <p class="text-[11px] text-slate-400">Guía práctica de tolerancia y alertas.</p>
             </div>
           </label>
         </div>
+
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
           <div>
             <label class="block text-xs text-slate-400 mb-1">Notas extra de Ejercicio / Fuerza para el paciente</label>
@@ -1050,6 +1059,7 @@
           </div>
         </div>
       </div>
+
       <div class="flex justify-end gap-2 pt-4 mt-4 border-t border-slate-700">
         <button type="button" onclick="cerrarModales()" class="px-4 py-2 text-xs font-semibold text-slate-400 hover:text-slate-200">Cancelar</button>
         <button type="button" onclick="generarReportePDF()" class="bg-teal-500 hover:bg-teal-400 text-slate-950 px-5 py-2 rounded-lg text-xs font-bold flex items-center gap-2">
@@ -1058,9 +1068,10 @@
       </div>
     </div>
   </div>
+
   <!-- IMPRESIÓN DIRECTA DE PAUTA BASE -->
   <div id="printable-menu-directo" class="hidden bg-white text-slate-900 p-6 max-w-4xl mx-auto">
-    <div class="flex justify-between items-center border-b border-slate-300 pb-3 mb-4">
+    <div class="flex justify-between items-center border-b-2 border-emerald-600 pb-3 mb-4">
       <div>
         <h1 id="print-menu-titulo" class="text-xl font-bold text-emerald-800">PAUTA BASE DE 15 DÍAS</h1>
         <p id="print-menu-subtitulo" class="text-xs text-slate-600">La Paz, Bolivia · Referencia Individual</p>
@@ -1070,13 +1081,14 @@
         <p id="print-menu-fecha" class="font-bold text-sm">--/--/----</p>
       </div>
     </div>
-    <div id="print-menu-cuerpo" class="text-xs text-slate-800 whitespace-pre-line leading-relaxed bg-slate-50 p-4 rounded-lg border border-slate-200"></div>
+    <div id="print-menu-cuerpo" class="text-xs text-slate-800 whitespace-pre-line leading-relaxed bg-slate-50 p-4 rounded-xl border border-slate-200"></div>
   </div>
-  <!-- INFORME IMPRESO/PDF + PÁGINAS ADJUNTAS -->
+
+  <!-- INFORME IMPRESO/PDF + GUÍA NUTRICIONAL AMIGABLE PARA EL PACIENTE -->
   <div id="printable-report" class="hidden bg-white text-slate-900 p-6 max-w-4xl mx-auto">
     <!-- HOJA 1: RESUMEN CLÍNICO -->
     <div id="pdf-bloque-resumen">
-      <div class="flex justify-between items-center border-b border-slate-300 pb-3 mb-5">
+      <div class="flex justify-between items-center border-b-2 border-teal-600 pb-3 mb-5">
         <div>
           <h1 class="text-xl font-bold text-teal-800">INFORME DE AVANCE CLÍNICO Y PLAN NUTRICIONAL</h1>
           <p class="text-xs text-slate-600">Seguimiento de Tratamiento con Tirzepatida · La Paz, Bolivia</p>
@@ -1086,9 +1098,10 @@
           <p id="pdf-fecha" class="font-bold text-sm">--/--/----</p>
         </div>
       </div>
-      <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 mb-5 bg-slate-50 p-4 rounded-lg border border-slate-200 pdf-avoid-break">
+
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 mb-5 bg-slate-50 p-4 rounded-xl border border-slate-200 pdf-avoid-break">
         <div>
-          <p class="text-xs text-slate-500">Paciente</p>
+          <p class="text-[11px] uppercase tracking-wider text-slate-500 font-semibold">Datos del Paciente</p>
           <p id="pdf-nombre" class="font-bold text-lg text-slate-800">---</p>
           <p id="pdf-edad" class="text-xs text-slate-600">---</p>
           <p id="pdf-actividad-extra" class="text-xs text-slate-600 mt-1">---</p>
@@ -1097,28 +1110,31 @@
           <p id="pdf-maps-extra" class="text-xs text-slate-600 mt-1"></p>
         </div>
         <div>
-          <p class="text-xs text-slate-500">Resumen del Tratamiento y Cálculos</p>
-          <p id="pdf-dosis-actual" class="text-sm font-semibold text-teal-700">Dosis actual: --</p>
+          <p class="text-[11px] uppercase tracking-wider text-slate-500 font-semibold">Evolución y Esquema</p>
+          <p id="pdf-dosis-actual" class="text-sm font-semibold text-teal-700 mt-0.5">Dosis actual: --</p>
           <p id="pdf-perdida-total" class="text-sm font-semibold text-emerald-700">Pérdida acumulada: --</p>
           <p id="pdf-perimetro-actual" class="text-xs font-semibold text-slate-700 mt-1">Perímetro abdominal actual: --</p>
           <p id="pdf-calc-resumen" class="text-xs text-slate-600 mt-1"></p>
         </div>
       </div>
-      <div id="pdf-labs-box" class="hidden mb-5 p-3 bg-slate-50 rounded-lg border border-slate-200 pdf-avoid-break">
+
+      <div id="pdf-labs-box" class="hidden mb-5 p-3.5 bg-slate-50 rounded-xl border border-slate-200 pdf-avoid-break">
         <h3 class="font-bold text-xs text-slate-800 uppercase tracking-wide mb-1.5">Laboratorios Registrados</h3>
         <ul id="pdf-labs-lista" class="list-disc pl-5 text-xs space-y-1 text-slate-700"></ul>
       </div>
+
       <div class="mb-5 pdf-avoid-break">
-        <h3 class="font-bold text-sm text-slate-800 uppercase tracking-wide mb-2">Recomendaciones del Médico</h3>
+        <h3 class="font-bold text-sm text-teal-900 uppercase tracking-wide mb-2">Recomendaciones Médicas</h3>
         <ul id="pdf-recomendaciones" class="list-disc pl-5 text-xs space-y-1.5 text-slate-700"></ul>
-        <div id="pdf-extra-box" class="hidden mt-3 p-3 bg-teal-50 border border-teal-200 rounded text-xs text-slate-800">
+        <div id="pdf-extra-box" class="hidden mt-3 p-3 bg-teal-50 border border-teal-200 rounded-xl text-xs text-slate-800">
           <p class="font-bold text-teal-900 mb-1">Indicaciones adicionales:</p>
           <p id="pdf-extra-texto"></p>
         </div>
       </div>
+
       <div class="border-t border-slate-300 pt-6 mt-8 flex justify-between items-end pdf-avoid-break">
         <div class="text-xs text-slate-400">
-          Documento generado para orientación y seguimiento individual del paciente.
+          Guía personalizada de seguimiento clínico y nutricional.
         </div>
         <div class="text-center">
           <div class="w-48 border-b border-slate-400 mb-1"></div>
@@ -1126,117 +1142,190 @@
         </div>
       </div>
     </div>
-    <!-- HOJA ADJUNTA A: DIETA PERSONALIZADA CALCULADA (15 DÍAS · LA PAZ) -->
+
+    <!-- HOJA ADJUNTA A: MENÚ PERSONALIZADO LIMPIO Y VISUAL PARA EL PACIENTE -->
     <div id="pdf-bloque-dieta" class="pdf-page-break">
-      <div class="border-b border-slate-300 pb-2 mb-4">
-        <h2 id="pdf-dieta-titulo" class="text-lg font-bold text-teal-800">PLAN NUTRICIONAL PERSONALIZADO (15 DÍAS · LA PAZ)</h2>
-        <p class="text-xs text-slate-600">Calculado individualmente para el paciente · Prioridad en proteína y verduras de La Paz, con control de carbohidratos y tolerancia a tirzepatida.</p>
+      <div class="flex flex-wrap justify-between items-end border-b-2 border-teal-600 pb-2.5 mb-3">
+        <div>
+          <span class="text-[10px] font-bold uppercase tracking-wider text-teal-700 bg-teal-50 border border-teal-200 px-2 py-0.5 rounded-full">Guía de Alimentación Diaria</span>
+          <h2 id="pdf-dieta-titulo" class="text-lg font-bold text-slate-900 mt-1">TU PLAN DE ALIMENTACIÓN PERSONALIZADO (15 DÍAS)</h2>
+          <p id="pdf-dieta-subtitulo-paciente" class="text-xs text-slate-600">Porciones ajustadas a tu cuerpo, con ingredientes frescos y fáciles de encontrar en La Paz.</p>
+        </div>
+        <div class="text-right text-[11px] text-slate-500">
+          <p id="pdf-dieta-paciente-nombre" class="font-bold text-slate-800">Paciente</p>
+          <p>Prioriza siempre: 1° Proteína · 2° Verduras · 3° Carbohidrato</p>
+        </div>
       </div>
-      <div id="pdf-enfoque-banner" class="hidden mb-2.5 p-2.5 rounded border border-teal-300 bg-teal-50 text-xs text-teal-950 pdf-avoid-break">
-        <strong>Perfil clínico / ajustes aplicados:</strong> <span id="pdf-enfoque-texto"></span>
+
+      <!-- TARJETA RESUMEN AMIGABLE (SIN PORCENTAJES NI GRAMOS DE MACROS) -->
+      <div id="pdf-enfoque-banner" class="hidden mb-2.5 p-3 rounded-xl border border-teal-200 bg-teal-50/70 text-xs text-teal-950 pdf-avoid-break">
+        <p class="font-bold text-teal-900 mb-0.5"><i class="fa-solid fa-heart-pulse mr-1"></i> Adaptado especialmente para ti:</p>
+        <p id="pdf-enfoque-texto" class="text-slate-700"></p>
       </div>
-      <div id="pdf-excluidos-banner" class="hidden mb-3 p-2.5 rounded border border-amber-300 bg-amber-50 text-xs text-amber-950 pdf-avoid-break">
-        <strong>Alergias / alimentos excluidos:</strong> <span id="pdf-excluidos-texto"></span>
+
+      <div id="pdf-excluidos-banner" class="hidden mb-3 p-2.5 rounded-xl border border-amber-300 bg-amber-50 text-xs text-amber-950 pdf-avoid-break">
+        <strong><i class="fa-solid fa-ban mr-1"></i> Alimentos excluidos por alergia o indicación:</strong> <span id="pdf-excluidos-texto"></span>
       </div>
-      <div id="pdf-dieta-calculada-contenido" class="p-3.5 rounded border border-teal-300 bg-teal-50/40 text-xs font-mono text-slate-800 whitespace-pre-line leading-relaxed"></div>
+
+      <!-- CONTENEDOR DE TARJETAS LIMPIAS DÍA POR DÍA -->
+      <div id="pdf-dieta-cards-container" class="space-y-2.5"></div>
+
+      <!-- NOTAS MANUALES ADICIONALES SI EL MÉDICO EDITÓ TEXTO -->
+      <div id="pdf-dieta-notas-manuales-box" class="hidden mt-3 p-3 rounded-xl border border-slate-200 bg-slate-50 text-xs text-slate-800 whitespace-pre-line leading-relaxed pdf-avoid-break"></div>
     </div>
-    <!-- HOJA ADJUNTA B: ALIMENTOS PERMITIDOS, A REGULAR Y NO PERMITIDOS -->
+
+    <!-- HOJA ADJUNTA B: CÓMO COCINAR EN CASA + TABLA DE INTERCAMBIOS Y VARIACIONES -->
+    <div id="pdf-bloque-cocina" class="pdf-page-break">
+      <div class="border-b-2 border-amber-500 pb-2 mb-4">
+        <span class="text-[10px] font-bold uppercase tracking-wider text-amber-800 bg-amber-50 border border-amber-200 px-2 py-0.5 rounded-full">Flexibilidad y Preparación</span>
+        <h2 class="text-lg font-bold text-slate-900 mt-1">CÓMO COCINAR EN CASA Y REEMPLAZOS DE ALIMENTOS</h2>
+        <p class="text-xs text-slate-600">No necesitas equipos especiales ni seguir un menú rígido: usa lo que tengas en casa y varía tus comidas sin perder resultados.</p>
+      </div>
+
+      <!-- INSTRUCCIONES DE COCCIÓN EN COCINA NORMAL -->
+      <div class="mb-4 pdf-avoid-break">
+        <h3 class="text-xs font-bold uppercase tracking-wider text-amber-900 mb-2 flex items-center gap-1.5">
+          <i class="fa-solid fa-fire-burner text-amber-600"></i> 1. Formas sencillas de preparar tus comidas (cocina de casa)
+        </h3>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 text-xs">
+          <div class="p-3 rounded-xl border border-slate-200 bg-slate-50">
+            <p class="font-bold text-slate-900 mb-1">🍳 En sartén o plancha (antiadherente o común)</p>
+            <p class="text-slate-700 leading-relaxed">Calienta bien la sartén antes de poner la carne o huevos. Usa solo 1 cucharadita de aceite (o pincela la base) y añade un chorrito de agua, caldo casero o jugo de limón/naranja para que quede jugoso sin freír.</p>
+          </div>
+          <div class="p-3 rounded-xl border border-slate-200 bg-slate-50">
+            <p class="font-bold text-slate-900 mb-1">🍲 En olla común (guisos, sopas y hervidos)</p>
+            <p class="text-slate-700 leading-relaxed">Ideal para cremas de verduras, estofados suaves, quinua, arroz o papas. Cocina con hierbas naturales (perejil, huacataya, orégano, laurel, jengibre) para dar sabor sin exceso de sal ni cubitos.</p>
+          </div>
+          <div class="p-3 rounded-xl border border-slate-200 bg-slate-50">
+            <p class="font-bold text-slate-900 mb-1">🔥 En horno o Air Fryer (freidora de aire)</p>
+            <p class="text-slate-700 leading-relaxed">Sazona el pollo, pescado, cerdo o verduras con especias y unas gotas de aceite. En <strong>Air Fryer</strong>: 180 °C por 12–18 min (volteando a la mitad). En <strong>horno</strong>: 190 °C por 25–35 min. Queda dorado y ligero.</p>
+          </div>
+          <div class="p-3 rounded-xl border border-slate-200 bg-slate-50">
+            <p class="font-bold text-slate-900 mb-1">♨️ Al vapor (o colador metálico sobre olla)</p>
+            <p class="text-slate-700 leading-relaxed">Si no tienes vaporera, pon 2 dedos de agua en una olla, coloca un colador metálico encima con verduras (vainitas, brócoli, zanahoria, zapallo) y tapa 6–8 minutos. Conserva textura y digestión suave.</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- TABLA DE INTERCAMBIOS / REEMPLAZOS FLEXIBLES -->
+      <div class="pdf-avoid-break">
+        <h3 class="text-xs font-bold uppercase tracking-wider text-teal-900 mb-2 flex items-center gap-1.5">
+          <i class="fa-solid fa-arrows-rotate text-teal-600"></i> 2. ¿No tienes un ingrediente? Cámbialo por un equivalente
+        </h3>
+        <p class="text-[11px] text-slate-600 mb-2">Puedes intercambiar alimentos dentro del mismo grupo manteniendo una porción similar (aproximadamente el mismo peso o tamaño de tu palma/puño):</p>
+        <table class="w-full text-left text-xs border-collapse border border-slate-300 rounded-lg overflow-hidden">
+          <thead>
+            <tr class="bg-teal-700 text-white">
+              <th class="p-2 border border-teal-600 w-1/4">Grupo</th>
+              <th class="p-2 border border-teal-600 w-1/4">Si el menú dice...</th>
+              <th class="p-2 border border-teal-600">Puedes reemplazarlo por cualquiera de estos:</th>
+            </tr>
+          </thead>
+          <tbody class="divide-y divide-slate-200 text-slate-800">
+            <tr class="bg-white">
+              <td class="p-2 font-bold text-teal-900 border border-slate-200">Proteínas principales<br><span class="font-normal text-[10px] text-slate-500">(Almuerzo / Cena)</span></td>
+              <td class="p-2 border border-slate-200">Pechuga o filete de pollo</td>
+              <td class="p-2 border border-slate-200"><strong>Carne de res magra</strong> (pulpa, lomito, molida sin grasa), <strong>lomo de cerdo magro</strong> (sin piel ni grasa visible), <strong>pescado</strong> (trucha, pejerrey, merluza o atún al agua) o <strong>2 huevos + 2 claras</strong>.</td>
+            </tr>
+            <tr class="bg-slate-50">
+              <td class="p-2 font-bold text-teal-900 border border-slate-200">Proteínas desayuno</td>
+              <td class="p-2 border border-slate-200">Huevos o yogur griego/proteico</td>
+              <td class="p-2 border border-slate-200"><strong>Queso fresco bajo en sal/grasa</strong>, requesón/ricotta, pollo desmenuzado o atún al agua. (Si tienes intolerancia a lácteos, usa huevo o pollo).</td>
+            </tr>
+            <tr class="bg-white">
+              <td class="p-2 font-bold text-amber-900 border border-slate-200">Carbohidratos<br><span class="font-normal text-[10px] text-slate-500">(Energía medida)</span></td>
+              <td class="p-2 border border-slate-200">Arroz o papa cocida</td>
+              <td class="p-2 border border-slate-200"><strong>Quinua cocida</strong>, <strong>camote</strong>, <strong>mote</strong>, <strong>choclo desgranado</strong>, yuca cocida, fideo integral o 1–2 rebanadas de pan integral (manteniendo la misma cantidad).</td>
+            </tr>
+            <tr class="bg-slate-50">
+              <td class="p-2 font-bold text-emerald-900 border border-slate-200">Verduras (La Paz)</td>
+              <td class="p-2 border border-slate-200">Zucchini, vainitas o brócoli</td>
+              <td class="p-2 border border-slate-200"><strong>Acelga, espinaca, zapallo, zanahoria, repollo, coliflor, pepino, tomate, lechuga o apio</strong>. Combina al menos 2 colores en tu plato.</td>
+            </tr>
+            <tr class="bg-white">
+              <td class="p-2 font-bold text-indigo-900 border border-slate-200">Grasas saludables</td>
+              <td class="p-2 border border-slate-200">Palta o nueces</td>
+              <td class="p-2 border border-slate-200"><strong>1 cucharadita de aceite de oliva o vegetal</strong>, 1 cucharadita de semillas de chía o linaza molida, o 4–5 almendras/nueces.</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- HOJA ADJUNTA C: SEMÁFORO DE ALIMENTOS (LA PAZ) -->
     <div id="pdf-bloque-alimentos" class="pdf-page-break">
-      <div class="border-b border-slate-300 pb-2 mb-4">
-        <h2 class="text-lg font-bold text-emerald-800">GUÍA ADJUNTA: CLASIFICACIÓN DE ALIMENTOS (LA PAZ)</h2>
-        <p class="text-xs text-slate-600">Opciones accesibles en La Paz, control de azúcar y sal, y prevención de alergias/molestias.</p>
+      <div class="border-b-2 border-emerald-600 pb-2 mb-4">
+        <h2 class="text-lg font-bold text-emerald-800">GUÍA RÁPIDA DE ALIMENTOS EN LA PAZ</h2>
+        <p class="text-xs text-slate-600">Referencia práctica para tus compras semanales y comidas fuera de casa.</p>
       </div>
       <div class="space-y-3 text-xs">
-        <div class="p-3 rounded border border-emerald-300 bg-emerald-50/60 pdf-avoid-break">
-          <p class="font-bold text-emerald-900 mb-1">1. Alimentos Permitidos (Base diaria: Proteína y Verduras)</p>
-          <p class="text-slate-700">Proteínas: pollo sin piel, pescado, cortes magros de res/cerdo magro, huevos, claras, yogur natural alto en proteína o queso fresco magro (salvo alergia o intolerancia). Verduras comunes en La Paz: acelga, espinaca, zapallo, zanahoria, vainitas, repollo, brócoli o coliflor cuando haya, pepino, cebolla y tomate. Grasas saludables en porción medida: aceite de oliva o cocina moderada, palta, nueces, chía o linaza.</p>
+        <div class="p-3.5 rounded-xl border border-emerald-300 bg-emerald-50/60 pdf-avoid-break">
+          <p class="font-bold text-emerald-900 mb-1">✅ 1. Base de tu alimentación (Prioridad diaria)</p>
+          <p class="text-slate-700 leading-relaxed"><strong>Proteínas:</strong> pollo sin piel, pescado (trucha, pejerrey, atún al agua), carne magra de res, lomo de cerdo magro, huevos, claras, yogur natural o queso fresco magro.<br><strong>Verduras:</strong> acelga, espinaca, zapallo, zanahoria, vainitas, repollo, brócoli, coliflor, zucchini, pepino, cebolla y tomate.<br><strong>Grasas medidas:</strong> palta, aceite de oliva o cocina en poca cantidad, nueces, chía o linaza.</p>
         </div>
-        <div class="p-3 rounded border border-amber-300 bg-amber-50/60 pdf-avoid-break">
-          <p class="font-bold text-amber-900 mb-1">2. Alimentos a Regular / Moderar (Carbohidratos, Sal y Tolerancia)</p>
-          <p class="text-slate-700">Carbohidratos (quinua, arroz, papa, camote, mote, avena, harina de maíz): ajustar cantidad según objetivo metabólico y tolerancia; priorizar primero proteína y verduras ante saciedad temprana. En hipertensión: medir estrictamente la sal. Si hay estreñimiento, sumar fibra tolerable y agua.</p>
+        <div class="p-3.5 rounded-xl border border-amber-300 bg-amber-50/60 pdf-avoid-break">
+          <p class="font-bold text-amber-900 mb-1">⚠️ 2. Alimentos a moderar (Cuidar la porción)</p>
+          <p class="text-slate-700 leading-relaxed">Quinua, arroz, papa, chuño/tunta, camote, mote, choclo, avena y pan integral: son saludables, pero debes respetar la cantidad indicada en tu plan y comerlos <strong>después</strong> de la proteína y las verduras. Si tienes hipertensión, cocina con poca sal y usa especias naturales.</p>
         </div>
-        <div class="p-3 rounded border border-rose-300 bg-rose-50/60 pdf-avoid-break">
-          <p class="font-bold text-rose-900 mb-1">3. Alimentos No Permitidos o a Evitar</p>
-          <p class="text-slate-700">Azúcares simples, refrescos/gaseosas azucaradas, jugos azucarados, dulces y bollería (especialmente en diabetes/resistencia a la insulina). Exceso de sal, embutidos, caldos en cubo, snacks salados y ultraprocesados (especialmente en hipertensión). Frituras pesadas, exceso de alcohol y cualquier alimento al que el paciente sea alérgico o intolerante.</p>
+        <div class="p-3.5 rounded-xl border border-rose-300 bg-rose-50/60 pdf-avoid-break">
+          <p class="font-bold text-rose-900 mb-1">🚫 3. Alimentos a evitar durante el tratamiento</p>
+          <p class="text-slate-700 leading-relaxed">Gaseosas, jugos embotellados o naturales con azúcar, refrescos dulces, pastelería, golosinas, frituras profundas (salchipapas, pollo broaster, empanadas fritas), embutidos, caldos en cubo, snacks salados, exceso de alcohol y cualquier alimento al que tengas alergia o intolerancia.</p>
         </div>
       </div>
     </div>
-    <!-- HOJA ADJUNTA C: EJERCICIOS Y CUIDADO DE MASA MUSCULAR -->
+
+    <!-- HOJA ADJUNTA D: EJERCICIOS Y CUIDADO DE MASA MUSCULAR -->
     <div id="pdf-bloque-ejercicios" class="pdf-page-break">
-      <div class="border-b border-slate-300 pb-2 mb-4">
-        <h2 class="text-lg font-bold text-indigo-800">GUÍA ADJUNTA: EJERCICIO Y PRESERVACIÓN MUSCULAR</h2>
-        <p class="text-xs text-slate-600">Clave para reducir grasa corporal manteniendo fuerza y masa muscular durante el tratamiento.</p>
+      <div class="border-b-2 border-indigo-600 pb-2 mb-4">
+        <h2 class="text-lg font-bold text-indigo-800">GUÍA DE EJERCICIO Y CUIDADO MUSCULAR</h2>
+        <p class="text-xs text-slate-600">Moverte y entrenar fuerza protege tus músculos mientras pierdes grasa corporal.</p>
       </div>
       <div class="space-y-3 text-xs text-slate-700">
-        <div class="p-3 rounded border border-indigo-200 bg-indigo-50/50 pdf-avoid-break">
-          <p class="font-bold text-indigo-950 mb-1">Recomendaciones principales de entrenamiento</p>
+        <div class="p-3.5 rounded-xl border border-indigo-200 bg-indigo-50/50 pdf-avoid-break">
+          <p class="font-bold text-indigo-950 mb-1">Recomendaciones principales</p>
           <ul class="list-disc pl-5 space-y-1">
-            <li><strong>Entrenamiento de fuerza / resistencia (2 a 4 días/semana):</strong> ejercicios con pesas, bandas o peso corporal (sentadillas, empujes, jalones, trabajo de core) para proteger la masa muscular.</li>
-            <li><strong>Movimiento diario (caminata / cardio moderado):</strong> caminar a paso cómodo o actividad aeróbica progresiva para apoyar el control metabólico y cardiovascular.</li>
-            <li><strong>Progresión gradual:</strong> subir repeticiones, control del movimiento o carga poco a poco, respetando técnica y recuperación.</li>
+            <li><strong>Ejercicios de fuerza (2 a 4 días/semana):</strong> pesas, ligas o ejercicios con el propio peso (sentadillas, empujes, jalones, planchas) para mantener tu masa muscular firme.</li>
+            <li><strong>Caminata o cardio moderado:</strong> caminar a paso constante 25–40 minutos mejora tu energía, digestión y salud cardiovascular.</li>
+            <li><strong>Progresión gradual:</strong> aumenta tiempo o esfuerzo poco a poco, respetando tus días de descanso.</li>
           </ul>
         </div>
-        <div class="p-3 rounded border border-slate-200 bg-slate-50 pdf-avoid-break">
-          <p class="font-bold text-slate-900 mb-1">Qué tener en cuenta para entrenar mejor y evitar molestias</p>
+        <div class="p-3.5 rounded-xl border border-slate-200 bg-slate-50 pdf-avoid-break">
+          <p class="font-bold text-slate-900 mb-1">Precauciones importantes en La Paz</p>
           <ul class="list-disc pl-5 space-y-1">
-            <li><strong>Proteína e hidratación:</strong> mantener aporte proteico diario y beber agua en sorbos antes, durante y después del ejercicio (considerando la altura y sequedad ambiental en La Paz).</li>
-            <li><strong>Evitar entrenar con déficit extremo o mareos:</strong> si hubo poca ingesta por saciedad marcada o náuseas, tomar un refrigerio ligero previo y adaptar intensidad; en pacientes con diabetes o antihipertensivos, vigilar síntomas de hipoglucemia o hipotensión ortostática.</li>
-            <li><strong>Calentamiento y descanso:</strong> calentar 5–10 minutos, priorizar técnica y dejar días de descanso muscular entre sesiones intensas.</li>
+            <li><strong>Hidratación en altura:</strong> toma agua en sorbos pequeños antes, durante y después de entrenar.</li>
+            <li><strong>No entrenes en ayuno prolongado si sientes debilidad:</strong> si comiste poco por falta de apetito, toma algo ligero antes de hacer ejercicio.</li>
           </ul>
         </div>
-        <div id="pdf-ejercicio-extra-box" class="hidden p-3 rounded border border-indigo-300 bg-indigo-50 text-xs text-slate-800 pdf-avoid-break">
-          <p class="font-bold text-indigo-950 mb-1">Ajustes de ejercicio para este paciente:</p>
+        <div id="pdf-ejercicio-extra-box" class="hidden p-3.5 rounded-xl border border-indigo-300 bg-indigo-50 text-xs text-slate-800 pdf-avoid-break">
+          <p class="font-bold text-indigo-950 mb-1">Indicaciones personalizadas de actividad física:</p>
           <p id="pdf-ejercicio-extra-texto"></p>
         </div>
       </div>
     </div>
-    <!-- HOJA ADJUNTA D: QUÉ TENER EN CUENTA CON SÍNTOMAS ADVERSOS -->
+
+    <!-- HOJA ADJUNTA E: SÍNTOMAS Y SEÑALES DE ALARMA -->
     <div id="pdf-bloque-sintomas" class="pdf-page-break">
-      <div class="border-b border-slate-300 pb-2 mb-4">
-        <h2 class="text-lg font-bold text-amber-800">GUÍA ADJUNTA: SÍNTOMAS ADVERSOS Y SEÑALES DE ALARMA</h2>
-        <p class="text-xs text-slate-600">Qué observar y cómo actuar ante efectos gastrointestinales o reacciones adversas.</p>
+      <div class="border-b-2 border-rose-600 pb-2 mb-4">
+        <h2 class="text-lg font-bold text-rose-800">TOLERANCIA Y SEÑALES DE ALARMA</h2>
+        <p class="text-xs text-slate-600">Cómo manejar molestias digestivas leves y cuándo comunicarte con tu médico.</p>
       </div>
       <div class="space-y-2.5 text-xs text-slate-700">
-        <div class="p-2.5 rounded border border-slate-200 bg-slate-50 pdf-avoid-break">
-          <p class="font-bold text-slate-900">Náuseas y saciedad temprana</p>
-          <p>Come despacio, reduce el tamaño de las porciones y evita acostarte justo después de comer. Prefiere preparaciones suaves y bajas en grasa o azúcar/sal según tu plan.</p>
+        <div class="p-3 rounded-xl border border-slate-200 bg-slate-50 pdf-avoid-break">
+          <p class="font-bold text-slate-900">Saciedad rápida o náuseas leves</p>
+          <p>Come despacio, mastica bien y detente apenas sientas llenura, aunque quede comida en el plato. Evita comidas grasosas o muy condimentadas.</p>
         </div>
-        <div class="p-2.5 rounded border border-slate-200 bg-slate-50 pdf-avoid-break">
-          <p class="font-bold text-slate-900">Vómitos</p>
-          <p>Suspende sólidos temporalmente si hay vómitos repetidos y rehidrata con sorbos pequeños de agua o suero oral. Comunícate con tu médico si no logras retener líquidos o si persisten.</p>
+        <div class="p-3 rounded-xl border border-slate-200 bg-slate-50 pdf-avoid-break">
+          <p class="font-bold text-slate-900">Estreñimiento</p>
+          <p>Toma agua fraccionada durante todo el día, incluye verduras cocidas/frescas en almuerzo y cena, y mantén caminatas diarias.</p>
         </div>
-        <div class="p-2.5 rounded border border-slate-200 bg-slate-50 pdf-avoid-break">
-          <p class="font-bold text-slate-900">Dolor abdominal y reflujo</p>
-          <p>Evita comidas irritantes, grasas o de gran volumen. Un dolor abdominal intenso, continuo o que se irradia hacia la espalda, acompañado o no de vómitos persistentes, requiere valoración médica pronta/urgente.</p>
-        </div>
-        <div class="p-2.5 rounded border border-slate-200 bg-slate-50 pdf-avoid-break">
-          <p class="font-bold text-slate-900">Estreñimiento y reacciones alérgicas</p>
-          <p>Para el estreñimiento: aumenta progresivamente agua, verduras/fibra tolerable y movimiento. Ante signos de alergia (ronchas, picazón intensa, hinchazón de labios/cara o dificultad respiratoria), suspender alimento sospechoso y buscar atención médica de inmediato.</p>
-        </div>
-      </div>
-    </div>
-    <!-- HOJA ADJUNTA E: FUENTES DE REFERENCIA CLÍNICA -->
-    <div id="pdf-bloque-fuentes" class="pdf-page-break">
-      <div class="border-b border-slate-300 pb-2 mb-4">
-        <h2 class="text-lg font-bold text-slate-800">REFERENCIAS Y FUENTES DE CONSULTA CLÍNICA</h2>
-        <p class="text-xs text-slate-600">Marcos de referencia habituales para diseño nutricional, control metabólico/cardiovascular y fuerza.</p>
-      </div>
-      <div class="space-y-2.5 text-xs text-slate-700 pdf-avoid-break">
-        <div class="p-3 rounded border border-slate-200 bg-slate-50">
-          <p class="font-bold text-slate-900">1. Guías clínicas de obesidad, diabetes y terapia basada en incretinas (ADA / EASO / guías endocrino-metabólicas)</p>
-          <p>Control glucémico, restricción de azúcares simples, ajuste de porciones de carbohidratos, titulación gradual y seguimiento de tolerancia gastrointestinal.</p>
-        </div>
-        <div class="p-3 rounded border border-slate-200 bg-slate-50">
-          <p class="font-bold text-slate-900">2. Guías de hipertensión arterial y nutrición clínica (AHA / ACC / ESC / ESPEN)</p>
-          <p>Reducción de sodio/sal añadida y ultraprocesados, patrón rico en vegetales y fuentes proteicas adecuadas para proteger masa magra durante la pérdida de peso.</p>
-        </div>
-        <div class="p-3 rounded border border-slate-200 bg-slate-50">
-          <p class="font-bold text-slate-900">3. Guías de actividad física, fuerza y alergia alimentaria (OMS / ACSM / guías de alergología clínica)</p>
-          <p>Entrenamiento de fuerza regular + actividad aeróbica progresiva para preservar músculo, junto con evitación estricta de alérgenos confirmados y lectura de etiquetas.</p>
+        <div class="p-3 rounded-xl border border-rose-200 bg-rose-50/70 pdf-avoid-break">
+          <p class="font-bold text-rose-900">⚠️ Cuándo consultar de inmediato</p>
+          <p>Si presentas dolor abdominal fuerte y continuo (especialmente en la boca del estómago o irradiado a la espalda), vómitos persistentes que no te permiten tomar líquidos, mareos intensos o signos de alergia (ronchas, hinchazón o falta de aire).</p>
         </div>
       </div>
     </div>
   </div>
+
   <!-- SCRIPT LÓGICO DE LA APP -->
   <script>
     let pacientes = [];
@@ -1250,10 +1339,12 @@
     let labsConsultaActuales = [];
     let contextoLabsActivo = 'hc';
     let inicioSemanaAgenda = obtenerLunesDeSemana(new Date());
-    let modoVistaAgenda = 'semanal'; // 'semanal' | 'lista'
+    let modoVistaAgenda = 'semanal';
     let citaDetalleActivaId = null;
+    let ultimoPlanCalculadoItems = [];
     const STORAGE_KEY_MENU_REF = 'control_tirzepatida_pauta_base_15d_v1';
     const DOSIS_ESTANDAR = ['2.5', '5.0', '7.5', '10.0', '12.5', '15.0'];
+
     const ACTIVIDAD_NIVELES_CONFIG = {
       sedentaria: {
         label: 'Sedentaria',
@@ -1261,7 +1352,7 @@
         multChoBase: 0.85,
         multGrasaBase: 0.95,
         extraProt: 0,
-        notaDieta: 'Gasto diario bajo: mantener carbohidratos y porciones ajustadas para evitar superávit.'
+        notaPaciente: 'Porciones moderadas de energía adaptadas a una rutina diaria tranquila.'
       },
       ligera: {
         label: 'Ligera',
@@ -1269,34 +1360,37 @@
         multChoBase: 0.95,
         multGrasaBase: 1.00,
         extraProt: 0,
-        notaDieta: 'Actividad ligera: base equilibrada con incremento progresivo de movimiento diario.'
+        notaPaciente: 'Balance equilibrado para acompañar caminatas suaves y actividad ligera.'
       },
       moderada: {
         label: 'Moderada',
-        descCorta: 'Moderada (3–4 días/sem o movimiento activo)',
+        descCorta: 'Moderada (3–4 días/sem ejercicio o movimiento activo)',
         multChoBase: 1.05,
         multGrasaBase: 1.00,
         extraProt: 0.05,
-        notaDieta: 'Actividad moderada: ligero respaldo energético y proteico para sostener ritmo y masa magra.'
+        notaPaciente: 'Aporte adecuado de proteínas y energía para respaldar tu actividad física y proteger tu musculatura.'
       },
       alta: {
         label: 'Alta',
-        descCorta: 'Alta (5+ días/sem o alta demanda física)',
+        descCorta: 'Alta (5+ días/sem entrenamiento o alta demanda física)',
         multChoBase: 1.18,
         multGrasaBase: 1.05,
         extraProt: 0.15,
-        notaDieta: 'Alta demanda física: mayor soporte proteico y de carbohidratos medidos para rendimiento y recuperación.'
+        notaPaciente: 'Refuerzo proteico y energético medido para sostener tu entrenamiento y buena recuperación.'
       }
     };
+
     function obtenerConfigActividad(nivel) {
       const key = (nivel || 'moderada').toLowerCase();
       return ACTIVIDAD_NIVELES_CONFIG[key] || ACTIVIDAD_NIVELES_CONFIG.moderada;
     }
+
     function formatearActividadPaciente(p) {
       const cfg = obtenerConfigActividad(p?.actividad_fisica_nivel);
       const detalle = (p?.actividad_fisica_detalle || '').trim();
       return detalle ? `${cfg.label} (${detalle})` : cfg.descCorta;
     }
+
     const PAUTA_BASE_15_DIAS = {
       titulo: 'PAUTA BASE DE 15 DÍAS (1 PERSONA · LA PAZ)',
       subtitulo: 'Esquema base individual · Proteína + verduras locales + carbohidratos regulados',
@@ -1310,100 +1404,102 @@
 - Día 7: Desayuno (papa, huevos/claras, tomate, palta) · Almuerzo (cerdo mostaza suave, papa, zanahoria, repollo) · Cena (bowl pollo, arroz, brócoli/vainitas, zanahoria, palta)
 - Días 8–15: Rotación individual de proteínas magras (pollo, pescado, res/cerdo magro, huevo/claras, yogur proteico), carbohidratos medidos (quinua, arroz, papa, camote, mote, avena) y verduras de La Paz (acelga, espinaca, zapallo, zanahoria, vainitas, repollo, brócoli).`
     };
-    // --- MOTOR DE DIETA INDIVIDUAL DE 15 DÍAS (1 PERSONA) ---
+
+    // --- MOTOR DE DIETA INDIVIDUAL DE 15 DÍAS (CON REEMPLAZOS Y PREPARACIÓN AMIGABLE) ---
     const PLAN_15_DIAS_TEMPLATE = [
       {
         dia: 1,
-        desayuno: { titulo: 'Omelette mediterráneo con palta', protG: 26, choG: 14, grasaG: 11, protDesc: '2 huevos + 1 clara', choDesc: 'tomate 70 g', grasaDesc: 'palta 45 g', extra: 'zucchini 70 g, limón y perejil' },
-        almuerzo: { titulo: 'Pollo cítrico con jengibre, arroz y verduras', protG: 36, choG: 36, grasaG: 6, protDesc: 'pollo magro cocido 150 g', choDesc: 'arroz cocido 120 g', grasaDesc: 'aceite/jugo cítrico medido', extra: 'vainitas 110 g, zanahoria 70 g, jengibre' },
-        cena: { titulo: 'Crema de zanahoria y jengibre con pollo', protG: 28, choG: 24, grasaG: 5, protDesc: 'pollo desmenuzado 115 g + yogur natural 35 g', choDesc: 'papa cocida 90 g', grasaDesc: 'yogur/aceite ligero', extra: 'zanahoria 160 g, jengibre, perejil' }
+        desayuno: { titulo: 'Omelette mediterráneo con palta', protG: 26, choG: 14, grasaG: 11, protDesc: '2 huevos + 1 clara', choDesc: 'tomate 70 g', grasaDesc: 'palta 45 g', extra: 'zucchini rallado 70 g, limón y perejil (en sartén antiadherente)' },
+        almuerzo: { titulo: 'Pollo cítrico con jengibre, arroz y verduras', protG: 36, choG: 36, grasaG: 6, protDesc: 'pollo magro cocido 150 g (o res/cerdo magro)', choDesc: 'arroz cocido 120 g (o quinua)', grasaDesc: '1 cdita aceite + jugo de naranja/limón', extra: 'vainitas 110 g y zanahoria 70 g al vapor o salteadas' },
+        cena: { titulo: 'Crema de zanahoria y jengibre con pollo', protG: 28, choG: 24, grasaG: 5, protDesc: 'pollo desmenuzado 115 g + yogur natural 35 g', choDesc: 'papa cocida 90 g', grasaDesc: 'toque ligero de aceite', extra: 'zanahoria cocida 160 g licuada con jengibre y perejil' }
       },
       {
         dia: 2,
-        desayuno: { titulo: 'Avena cremosa con manzana, yogur y nueces', protG: 27, choG: 42, grasaG: 8, protDesc: 'yogur natural alto en proteína 185 g', choDesc: 'avena seca 45 g + manzana 110 g', grasaDesc: 'nueces 9 g', extra: 'canela' },
-        almuerzo: { titulo: 'Carne magra salteada estilo chifa', protG: 36, choG: 36, grasaG: 7, protDesc: 'res magra cocida 140 g', choDesc: 'arroz cocido 120 g', grasaDesc: 'aceite/soja baja en sodio', extra: 'pimiento 70 g, zanahoria 70 g, zucchini 70 g, jengibre' },
-        cena: { titulo: 'Tortilla de papa y zucchini', protG: 27, choG: 26, grasaG: 7, protDesc: '2 huevos + 1 clara', choDesc: 'papa cocida 115 g', grasaDesc: 'aceite cocción medido', extra: 'zucchini 115 g, tomate 90 g' }
+        desayuno: { titulo: 'Avena cremosa con manzana, yogur y nueces', protG: 27, choG: 42, grasaG: 8, protDesc: 'yogur natural alto en proteína 185 g', choDesc: 'avena 45 g + manzana picada 110 g', grasaDesc: 'nueces picadas 9 g', extra: 'canela en polvo (cocida en olla o remojada)' },
+        almuerzo: { titulo: 'Carne magra salteada estilo chifa', protG: 36, choG: 36, grasaG: 7, protDesc: 'carne de res magra en tiras 140 g (o pollo)', choDesc: 'arroz cocido 120 g', grasaDesc: '1 cdita aceite + salsa soya baja en sodio', extra: 'pimiento 70 g, zanahoria 70 g, zucchini 70 g y jengibre' },
+        cena: { titulo: 'Tortilla de papa y zucchini al sartén', protG: 27, choG: 26, grasaG: 7, protDesc: '2 huevos + 1 clara', choDesc: 'papa cocida en láminas 115 g', grasaDesc: '1 cdita aceite para dorar', extra: 'zucchini en rodajas 115 g + ensalada de tomate 90 g' }
       },
       {
         dia: 3,
-        desayuno: { titulo: 'Panqueques de avena y banana', protG: 26, choG: 40, grasaG: 6, protDesc: '1 huevo + 2 claras + yogur natural 110 g', choDesc: 'avena seca 45 g + banana 70 g', grasaDesc: 'aceite sartén medido', extra: 'canela' },
-        almuerzo: { titulo: 'Cerdo a la naranja con camote y repollo', protG: 36, choG: 38, grasaG: 7, protDesc: 'lomo de cerdo magro cocido 150 g', choDesc: 'camote cocido 140 g', grasaDesc: 'jugo de naranja + aceite medido', extra: 'repollo 115 g, jengibre, pimienta' },
-        cena: { titulo: 'Ensalada tibia de pollo y verduras', protG: 28, choG: 24, grasaG: 8, protDesc: 'pollo cocido 125 g', choDesc: 'papa cocida 90 g', grasaDesc: 'palta 45 g', extra: 'vainitas 110 g, zanahoria 70 g, limón' }
+        desayuno: { titulo: 'Panqueques suaves de avena y banana', protG: 26, choG: 40, grasaG: 6, protDesc: '1 huevo + 2 claras + yogur natural 110 g', choDesc: 'avena 45 g + banana madura 70 g', grasaDesc: 'pincelada de aceite en sartén', extra: 'canela (licuar todo y dorar vuelta y vuelta)' },
+        almuerzo: { titulo: 'Lomo de cerdo a la naranja con camote', protG: 36, choG: 38, grasaG: 7, protDesc: 'lomo de cerdo magro 150 g (o pechuga de pollo)', choDesc: 'camote cocido/horneado 140 g', grasaDesc: 'jugo de naranja natural + 1 cdita aceite', extra: 'repollo salteado 115 g con pizca de jengibre' },
+        cena: { titulo: 'Ensalada tibia de pollo y verduras', protG: 28, choG: 24, grasaG: 8, protDesc: 'pollo cocido o a la plancha 125 g', choDesc: 'papa cocida en cubos 90 g', grasaDesc: 'palta 45 g', extra: 'vainitas 110 g, zanahoria 70 g y aderezo de limón' }
       },
       {
         dia: 4,
-        desayuno: { titulo: 'Huevos estilo turco con yogur y papa', protG: 27, choG: 32, grasaG: 8, protDesc: '2 huevos + yogur alto en proteína 165 g', choDesc: 'papa cocida 115 g', grasaDesc: 'aceite/hierbas medido', extra: 'tomate 90 g, perejil, pimienta' },
-        almuerzo: { titulo: 'Pastel de carne y verduras', protG: 36, choG: 38, grasaG: 7, protDesc: 'carne molida magra cocida 150 g', choDesc: 'papa cocida 145 g', grasaDesc: 'salsa tomate natural + aceite', extra: 'zanahoria 70 g, vainitas 90 g, tomate 90 g' },
-        cena: { titulo: 'Guiso suave de pollo y mote', protG: 28, choG: 28, grasaG: 5, protDesc: 'pollo cocido 115 g', choDesc: 'mote cocido 115 g', grasaDesc: 'aceite ligero', extra: 'zanahoria 70 g, zapallo 90 g, espinaca 45 g' }
+        desayuno: { titulo: 'Huevos estilo turco con yogur y papa', protG: 27, choG: 32, grasaG: 8, protDesc: '2 huevos pochados/plancha + yogur proteico 165 g', choDesc: 'papa cocida 115 g', grasaDesc: '1 cdita aceite con perejil', extra: 'tomate en rodajas 90 g' },
+        almuerzo: { titulo: 'Pastel casero de carne magra y papa', protG: 36, choG: 38, grasaG: 7, protDesc: 'carne molida magra 150 g (o pollo molido)', choDesc: 'puré de papa 145 g (con agua de cocción)', grasaDesc: 'salsa de tomate natural + 1 cdita aceite', extra: 'zanahoria 70 g y vainitas 90 g (al horno o sartén tapado)' },
+        cena: { titulo: 'Guiso suave de pollo y mote', protG: 28, choG: 28, grasaG: 5, protDesc: 'pollo en trozos 115 g', choDesc: 'mote cocido 115 g', grasaDesc: 'toque ligero de aceite', extra: 'zanahoria 70 g, zapallo 90 g y espinaca 45 g en olla' }
       },
       {
         dia: 5,
-        desayuno: { titulo: 'Tazón de yogur, papaya y chía', protG: 27, choG: 36, grasaG: 8, protDesc: 'yogur alto en proteína 215 g', choDesc: 'papaya 135 g + avena seca 22 g', grasaDesc: 'chía 9 g', extra: 'hidratar 10 min' },
-        almuerzo: { titulo: 'Pollo al horno con hierbas y papas', protG: 36, choG: 38, grasaG: 6, protDesc: 'pollo magro cocido 150 g', choDesc: 'papa cocida 150 g', grasaDesc: 'aceite/hierbas medido', extra: 'zanahoria 90 g, brócoli cocido 90 g' },
-        cena: { titulo: 'Barquitas de zucchini rellenas de pollo', protG: 28, choG: 24, grasaG: 6, protDesc: 'pollo cocido 125 g', choDesc: 'arroz cocido 70 g', grasaDesc: 'aceite/tomate ligero', extra: 'zucchini 200 g, tomate 90 g' }
+        desayuno: { titulo: 'Tazón de yogur, papaya y chía', protG: 27, choG: 36, grasaG: 8, protDesc: 'yogur alto en proteína 215 g', choDesc: 'papaya picada 135 g + avena 22 g', grasaDesc: 'semillas de chía 9 g', extra: 'dejar hidratar 10 minutos antes de comer' },
+        almuerzo: { titulo: 'Pollo al horno o Air Fryer con papas', protG: 36, choG: 38, grasaG: 6, protDesc: 'pollo magro sazonado 150 g (o pescado)', choDesc: 'papa en gajos 150 g (horno/air fryer)', grasaDesc: '1 cdita aceite con hierbas', extra: 'zanahoria 90 g y brócoli al vapor 90 g' },
+        cena: { titulo: 'Barquitas de zucchini rellenas de pollo', protG: 28, choG: 24, grasaG: 6, protDesc: 'pollo desmenuzado o molido 125 g', choDesc: 'arroz cocido 70 g', grasaDesc: 'salsa de tomate natural ligera', extra: 'zucchini ahuecado 200 g (al horno, air fryer u olla tapada)' }
       },
       {
         dia: 6,
-        desayuno: { titulo: 'Tortitas de maíz con huevos y palto', protG: 26, choG: 36, grasaG: 10, protDesc: '2 huevos + 1 clara', choDesc: 'harina de maíz 45 g', grasaDesc: 'palta 45 g', extra: 'tomate 70 g' },
-        almuerzo: { titulo: 'Albóndigas caseras en salsa de tomate', protG: 36, choG: 36, grasaG: 7, protDesc: 'carne magra cocida 150 g', choDesc: 'arroz cocido 110 g + avena 10 g', grasaDesc: 'salsa tomate natural', extra: 'zanahoria 90 g, perejil' },
-        cena: { titulo: 'Salteado de verduras y huevo', protG: 28, choG: 24, grasaG: 6, protDesc: '2 huevos + 2 claras', choDesc: 'arroz cocido 70 g', grasaDesc: 'aceite/soja suave', extra: 'repollo 115 g, zanahoria 70 g, zucchini 90 g' }
+        desayuno: { titulo: 'Tortitas de maíz con huevos y palta', protG: 26, choG: 36, grasaG: 10, protDesc: '2 huevos + 1 clara', choDesc: 'harina de maíz 45 g (mezclada con agua)', grasaDesc: 'palta 45 g', extra: 'tomate fresco 70 g (dorar tortitas en sartén)' },
+        almuerzo: { titulo: 'Albóndigas caseras en salsa de tomate', protG: 36, choG: 36, grasaG: 7, protDesc: 'carne magra 150 g (o pechuga de pollo)', choDesc: 'arroz cocido 110 g + avena 10 g (para ligar)', grasaDesc: 'salsa de tomate natural casera', extra: 'zanahoria rallada 90 g y perejil (cocidas en olla)' },
+        cena: { titulo: 'Salteado rápido de verduras y huevo', protG: 28, choG: 24, grasaG: 6, protDesc: '2 huevos + 2 claras revueltas', choDesc: 'arroz cocido 70 g', grasaDesc: '1 cdita aceite + gotas de soya suave', extra: 'repollo 115 g, zanahoria 70 g y zucchini 90 g' }
       },
       {
         dia: 7,
-        desayuno: { titulo: 'Papa dorada con huevos y palto', protG: 26, choG: 36, grasaG: 9, protDesc: '2 huevos + 1 clara', choDesc: 'papa cocida 165 g', grasaDesc: 'palta 35 g', extra: 'tomate 70 g' },
-        almuerzo: { titulo: 'Lomo de cerdo magro con mostaza suave', protG: 36, choG: 36, grasaG: 7, protDesc: 'lomo de cerdo cocido 150 g', choDesc: 'papa cocida 135 g', grasaDesc: 'mostaza suave 6 g + aceite', extra: 'zanahoria 90 g, repollo 90 g, limón' },
-        cena: { titulo: 'Bowl tibio de pollo, arroz y verduras', protG: 28, choG: 26, grasaG: 7, protDesc: 'pollo cocido 115 g', choDesc: 'arroz cocido 90 g', grasaDesc: 'palta 35 g', extra: 'brócoli o vainitas 110 g, zanahoria 70 g' }
+        desayuno: { titulo: 'Papa dorada con huevos y palta', protG: 26, choG: 36, grasaG: 9, protDesc: '2 huevos + 1 clara', choDesc: 'papa cocida dorada 165 g', grasaDesc: 'palta 35 g', extra: 'tomate en cubos 70 g' },
+        almuerzo: { titulo: 'Lomo de cerdo o pollo con mostaza suave', protG: 36, choG: 36, grasaG: 7, protDesc: 'lomo de cerdo magro 150 g (o pollo/res)', choDesc: 'papa cocida 135 g', grasaDesc: '1 cdita mostaza suave + 1 cdita aceite', extra: 'zanahoria 90 g, repollo 90 g y toque de limón' },
+        cena: { titulo: 'Bowl tibio de pollo, arroz y verduras', protG: 28, choG: 26, grasaG: 7, protDesc: 'pollo a la plancha en cubos 115 g', choDesc: 'arroz cocido 90 g', grasaDesc: 'palta 35 g', extra: 'brócoli o vainitas 110 g + zanahoria 70 g' }
       },
       {
         dia: 8,
-        desayuno: { titulo: 'Revuelto de huevos y espinaca con fruta', protG: 27, choG: 34, grasaG: 8, protDesc: '2 huevos + 1 clara', choDesc: 'papaya o pera 130 g', grasaDesc: 'aceite/semillas medido', extra: 'espinaca y tomate' },
-        almuerzo: { titulo: 'Pescado o pollo a la plancha con quinua', protG: 36, choG: 36, grasaG: 6, protDesc: 'pescado o pollo magro 150 g', choDesc: 'quinua cocida 120 g', grasaDesc: 'aceite/limón medido', extra: 'vainitas 100 g, zanahoria 80 g' },
-        cena: { titulo: 'Crema de zapallo con pollo desmenuzado', protG: 28, choG: 24, grasaG: 5, protDesc: 'pollo cocido 120 g', choDesc: 'zapallo/papa cocida 110 g', grasaDesc: 'aceite ligero', extra: 'verdura verde cocida' }
+        desayuno: { titulo: 'Revuelto de huevos y espinaca con fruta', protG: 27, choG: 34, grasaG: 8, protDesc: '2 huevos + 1 clara', choDesc: 'papaya o pera 130 g', grasaDesc: '1 cdita aceite o semillas', extra: 'espinaca fresca y tomate picado' },
+        almuerzo: { titulo: 'Pescado o pollo a la plancha con quinua', protG: 36, choG: 36, grasaG: 6, protDesc: 'filete de pescado (trucha/merluza) o pollo 150 g', choDesc: 'quinua cocida 120 g', grasaDesc: '1 cdita aceite + jugo de limón', extra: 'vainitas 100 g y zanahoria 80 g al vapor' },
+        cena: { titulo: 'Crema de zapallo con pollo desmenuzado', protG: 28, choG: 24, grasaG: 5, protDesc: 'pollo desmenuzado 120 g', choDesc: 'zapallo y papa cocida 110 g', grasaDesc: 'toque ligero de aceite', extra: 'acelga o espinaca cocida' }
       },
       {
         dia: 9,
-        desayuno: { titulo: 'Yogur proteico con fruta y frutos secos', protG: 27, choG: 36, grasaG: 8, protDesc: 'yogur alto en proteína 200 g', choDesc: 'manzana o pera 120 g', grasaDesc: 'nueces o chía 9 g', extra: 'canela' },
-        almuerzo: { titulo: 'Carne magra con camote y brócoli', protG: 36, choG: 38, grasaG: 7, protDesc: 'carne magra cocida 150 g', choDesc: 'camote cocido 140 g', grasaDesc: 'aceite medido', extra: 'brócoli o repollo 110 g' },
-        cena: { titulo: 'Omelette de huevo y claras con verduras', protG: 28, choG: 20, grasaG: 7, protDesc: '2 huevos + 2 claras', choDesc: 'porción ligera de vegetal/fruta', grasaDesc: 'palta o aceite medido', extra: 'champiñones/tomate/espinaca' }
+        desayuno: { titulo: 'Yogur proteico con fruta y frutos secos', protG: 27, choG: 36, grasaG: 8, protDesc: 'yogur alto en proteína 200 g', choDesc: 'manzana o pera 120 g', grasaDesc: 'nueces o chía 9 g', extra: 'canela al gusto' },
+        almuerzo: { titulo: 'Carne magra con camote y brócoli', protG: 36, choG: 38, grasaG: 7, protDesc: 'bife de res magra 150 g (o pollo/cerdo)', choDesc: 'camote cocido 140 g', grasaDesc: '1 cdita aceite', extra: 'brócoli o repollo al vapor 110 g' },
+        cena: { titulo: 'Omelette de huevo y claras con verduras', protG: 28, choG: 20, grasaG: 7, protDesc: '2 huevos + 2 claras', choDesc: 'porción ligera de tomate/verduras', grasaDesc: 'palta 35 g o 1 cdita aceite', extra: 'espinaca, tomate y cebolla salteada' }
       },
       {
         dia: 10,
-        desayuno: { titulo: 'Huevos a la plancha con base integral y palta', protG: 27, choG: 34, grasaG: 9, protDesc: '2 huevos + 1 clara', choDesc: 'pan/tostada integral o maíz 40 g', grasaDesc: 'palta 40 g', extra: 'tomate y hierbas' },
-        almuerzo: { titulo: 'Pollo al limón con papa y verduras', protG: 36, choG: 36, grasaG: 6, protDesc: 'pollo magro cocido 150 g', choDesc: 'papa cocida 135 g', grasaDesc: 'limón + aceite medido', extra: 'vainitas 100 g, zanahoria 80 g' },
-        cena: { titulo: 'Caldo desgrasado con pollo y quinua', protG: 28, choG: 26, grasaG: 5, protDesc: 'pollo cocido 120 g', choDesc: 'quinua o fideos cocidos 90 g', grasaDesc: 'aceite ligero', extra: 'zapallo, zanahoria y acelga' }
+        desayuno: { titulo: 'Huevos a la plancha con tostada integral y palta', protG: 27, choG: 34, grasaG: 9, protDesc: '2 huevos + 1 clara', choDesc: 'pan integral o tortita de maíz 40 g', grasaDesc: 'palta 40 g', extra: 'tomate fresco y hierbas' },
+        almuerzo: { titulo: 'Pollo al limón con papa y verduras', protG: 36, choG: 36, grasaG: 6, protDesc: 'pollo magro 150 g (sartén, horno o air fryer)', choDesc: 'papa cocida 135 g', grasaDesc: 'limón + 1 cdita aceite', extra: 'vainitas 100 g y zanahoria 80 g' },
+        cena: { titulo: 'Caldo desgrasado con pollo y quinua', protG: 28, choG: 26, grasaG: 5, protDesc: 'pollo en trozos sin piel 120 g', choDesc: 'quinua cocida 90 g', grasaDesc: 'sin grasa añadida', extra: 'zapallo, zanahoria y acelga picada' }
       },
       {
         dia: 11,
-        desayuno: { titulo: 'Avena cocida con canela y proteína', protG: 27, choG: 40, grasaG: 7, protDesc: 'yogur proteico 150 g + 1 huevo/clara', choDesc: 'avena seca 45 g + manzana 90 g', grasaDesc: 'frutos secos 8 g', extra: 'canela' },
-        almuerzo: { titulo: 'Carne molida magra con arroz y zucchini', protG: 36, choG: 36, grasaG: 7, protDesc: 'carne molida magra cocida 150 g', choDesc: 'arroz cocido 120 g', grasaDesc: 'aceite medido', extra: 'zucchini y pimiento 110 g' },
-        cena: { titulo: 'Salteado de pollo y verduras con camote', protG: 28, choG: 26, grasaG: 6, protDesc: 'pollo cocido 120 g', choDesc: 'camote cocido 100 g', grasaDesc: 'aceite medido', extra: 'repollo y zanahoria 110 g' }
+        desayuno: { titulo: 'Avena cocida con canela y proteína', protG: 27, choG: 40, grasaG: 7, protDesc: 'yogur proteico 150 g + 1 huevo o clara', choDesc: 'avena 45 g + manzana 90 g', grasaDesc: 'nueces picadas 8 g', extra: 'canela en rama o polvo' },
+        almuerzo: { titulo: 'Carne molida magra con arroz y zucchini', protG: 36, choG: 36, grasaG: 7, protDesc: 'carne molida magra 150 g (o pollo)', choDesc: 'arroz cocido 120 g', grasaDesc: '1 cdita aceite', extra: 'zucchini y pimiento salteados 110 g' },
+        cena: { titulo: 'Salteado de pollo y verduras con camote', protG: 28, choG: 26, grasaG: 6, protDesc: 'pollo en tiras 120 g', choDesc: 'camote cocido 100 g', grasaDesc: '1 cdita aceite', extra: 'repollo y zanahoria 110 g' }
       },
       {
         dia: 12,
-        desayuno: { titulo: 'Huevos revueltos con tomate y fruta', protG: 26, choG: 32, grasaG: 8, protDesc: '2 huevos + 1 clara', choDesc: 'papaya o melón 130 g', grasaDesc: 'aceite/palta medido', extra: 'tomate y cebolla' },
-        almuerzo: { titulo: 'Pescado o pollo al horno con camote', protG: 36, choG: 38, grasaG: 6, protDesc: 'pescado o pollo magro 150 g', choDesc: 'camote o papa cocida 140 g', grasaDesc: 'aceite/hierbas medido', extra: 'verduras al vapor 110 g' },
-        cena: { titulo: 'Tortilla de espinaca y zanahoria con pollo', protG: 28, choG: 20, grasaG: 7, protDesc: 'pollo cocido 100 g + 1 huevo', choDesc: 'porción ligera de vegetal', grasaDesc: 'aceite medido', extra: 'espinaca y zanahoria 110 g' }
+        desayuno: { titulo: 'Huevos revueltos con tomate y fruta', protG: 26, choG: 32, grasaG: 8, protDesc: '2 huevos + 1 clara', choDesc: 'papaya o melón 130 g', grasaDesc: 'palta 35 g o 1 cdita aceite', extra: 'tomate y cebolla picada' },
+        almuerzo: { titulo: 'Pescado o pollo al horno con camote', protG: 36, choG: 38, grasaG: 6, protDesc: 'filete de pescado o pollo 150 g', choDesc: 'camote o papa 140 g', grasaDesc: '1 cdita aceite con hierbas', extra: 'verduras al vapor 110 g' },
+        cena: { titulo: 'Tortilla de espinaca y zanahoria con pollo', protG: 28, choG: 20, grasaG: 7, protDesc: 'pollo desmenuzado 100 g + 1 huevo', choDesc: 'verduras cocidas', grasaDesc: '1 cdita aceite', extra: 'espinaca y zanahoria rallada 110 g' }
       },
       {
         dia: 13,
-        desayuno: { titulo: 'Yogur alto en proteína con avena y chía', protG: 27, choG: 38, grasaG: 8, protDesc: 'yogur alto en proteína 200 g', choDesc: 'avena seca 30 g + fruta 90 g', grasaDesc: 'chía o nueces 9 g', extra: 'canela' },
-        almuerzo: { titulo: 'Estofado ligero de carne magra y papa', protG: 36, choG: 36, grasaG: 7, protDesc: 'carne magra cocida 150 g', choDesc: 'papa cocida 135 g', grasaDesc: 'aceite medido', extra: 'zanahoria y vainitas 110 g' },
-        cena: { titulo: 'Bowl tibio de pollo, mote y palta', protG: 28, choG: 26, grasaG: 8, protDesc: 'pollo cocido 120 g', choDesc: 'mote cocido 95 g', grasaDesc: 'palta 40 g', extra: 'pepino, tomate y hierbas' }
+        desayuno: { titulo: 'Yogur alto en proteína con avena y chía', protG: 27, choG: 38, grasaG: 8, protDesc: 'yogur alto en proteína 200 g', choDesc: 'avena 30 g + fruta picada 90 g', grasaDesc: 'chía o nueces 9 g', extra: 'canela' },
+        almuerzo: { titulo: 'Estofado ligero de carne magra y papa', protG: 36, choG: 36, grasaG: 7, protDesc: 'carne magra en cubos 150 g (o pollo)', choDesc: 'papa cocida 135 g', grasaDesc: '1 cdita aceite + tomate natural', extra: 'zanahoria y vainitas 110 g' },
+        cena: { titulo: 'Bowl tibio de pollo, mote y palta', protG: 28, choG: 26, grasaG: 8, protDesc: 'pollo cocido 120 g', choDesc: 'mote cocido 95 g', grasaDesc: 'palta 40 g', extra: 'pepino, tomate y perejil' }
       },
       {
         dia: 14,
-        desayuno: { titulo: 'Panqueques suaves de avena, huevo y clara', protG: 26, choG: 38, grasaG: 6, protDesc: '1 huevo + 2 claras + yogur 100 g', choDesc: 'avena seca 45 g + fruta 70 g', grasaDesc: 'aceite sartén medido', extra: 'canela' },
-        almuerzo: { titulo: 'Pollo cítrico o a la plancha con arroz', protG: 36, choG: 36, grasaG: 6, protDesc: 'pollo magro cocido 150 g', choDesc: 'arroz cocido 120 g', grasaDesc: 'cítrico/aceite medido', extra: 'verduras salteadas 110 g' },
-        cena: { titulo: 'Crema de verduras con proteína magra', protG: 28, choG: 22, grasaG: 6, protDesc: 'pollo o huevo cocido 120 g', choDesc: 'zapallo/papa cocida 90 g', grasaDesc: 'aceite ligero', extra: 'zucchini o brócoli 110 g' }
+        desayuno: { titulo: 'Panqueques suaves de avena, huevo y clara', protG: 26, choG: 38, grasaG: 6, protDesc: '1 huevo + 2 claras + yogur 100 g', choDesc: 'avena 45 g + fruta 70 g', grasaDesc: 'pincelada de aceite en sartén', extra: 'canela' },
+        almuerzo: { titulo: 'Pollo a la plancha con arroz y ensalada', protG: 36, choG: 36, grasaG: 6, protDesc: 'pollo magro 150 g (o res/cerdo magro)', choDesc: 'arroz cocido 120 g', grasaDesc: 'limón + 1 cdita aceite', extra: 'verduras salteadas o frescas 110 g' },
+        cena: { titulo: 'Crema de verduras con proteína magra', protG: 28, choG: 22, grasaG: 6, protDesc: 'pollo o huevo cocido 120 g', choDesc: 'zapallo/papa cocida 90 g', grasaDesc: 'toque ligero de aceite', extra: 'zucchini o brócoli 110 g' }
       },
       {
         dia: 15,
-        desayuno: { titulo: 'Huevos revueltos con acelga, tomate y fruta', protG: 27, choG: 34, grasaG: 8, protDesc: '2 huevos + 1 clara', choDesc: 'fruta moderada 110 g', grasaDesc: 'palta o aceite medido', extra: 'acelga y tomate' },
-        almuerzo: { titulo: 'Corte magro o pollo al horno con quinua', protG: 36, choG: 36, grasaG: 7, protDesc: 'res/cerdo magro o pollo 150 g', choDesc: 'quinua o papa cocida 125 g', grasaDesc: 'aceite medido', extra: 'ensalada fresca/verduras 110 g' },
-        cena: { titulo: 'Cena ligera de fácil digestión (proteína + verdura)', protG: 28, choG: 20, grasaG: 6, protDesc: 'pollo o claras/huevo 120 g', choDesc: 'porción moderada de vegetal/carbohidrato', grasaDesc: 'aceite ligero', extra: 'verduras cocidas de La Paz' }
+        desayuno: { titulo: 'Huevos revueltos con acelga, tomate y fruta', protG: 27, choG: 34, grasaG: 8, protDesc: '2 huevos + 1 clara', choDesc: 'fruta moderada 110 g', grasaDesc: 'palta 35 g o 1 cdita aceite', extra: 'acelga picada y tomate' },
+        almuerzo: { titulo: 'Corte magro o pollo al horno con quinua', protG: 36, choG: 36, grasaG: 7, protDesc: 'res/cerdo magro o pollo 150 g', choDesc: 'quinua o papa cocida 125 g', grasaDesc: '1 cdita aceite', extra: 'ensalada fresca o verduras al vapor 110 g' },
+        cena: { titulo: 'Cena ligera de fácil digestión', protG: 28, choG: 20, grasaG: 6, protDesc: 'pollo o claras/huevo 120 g', choDesc: 'porción pequeña de papa o vegetales', grasaDesc: 'toque ligero de aceite', extra: 'verduras cocidas suaves de La Paz' }
       }
     ];
-    // --- GOOGLE MAPS HELPER (WEB + APP NATIVA DE MAPS) ---
+
+    // --- GOOGLE MAPS HELPER ---
     function normalizarMapsUrl(rawUrl) {
       if (!rawUrl) return '';
       const clean = String(rawUrl).trim();
@@ -1418,12 +1514,13 @@
       const cls = compact
         ? 'inline-flex items-center gap-1 text-[11px] font-semibold text-emerald-300 hover:text-emerald-200 bg-emerald-500/15 hover:bg-emerald-500/25 border border-emerald-500/40 px-2 py-0.5 rounded-md transition'
         : 'inline-flex items-center justify-center gap-2 text-xs font-bold text-slate-950 bg-emerald-400 hover:bg-emerald-300 px-3.5 py-2 rounded-lg transition shadow';
-      return `<a href="${url}" target="_blank" rel="noopener noreferrer" class="${cls}" title="Abrir ubicación en la aplicación de Google Maps"><i class="fa-solid fa-location-dot"></i> ${label}</a>`;
+      return `<a href="${url}" target="_blank" rel="noopener noreferrer" class="${cls}" title="Abrir ubicación en Google Maps"><i class="fa-solid fa-location-dot"></i> ${label}</a>`;
     }
-    // --- HELPERS DE FECHAS PARA CALENDARIO SEMANAL ---
+
+    // --- HELPERS DE FECHAS ---
     function obtenerLunesDeSemana(fechaBase) {
       const d = new Date(fechaBase.getFullYear(), fechaBase.getMonth(), fechaBase.getDate());
-      const dia = d.getDay(); // 0 = Dom, 1 = Lun ... 6 = Sab
+      const dia = d.getDay();
       const diff = dia === 0 ? -6 : 1 - dia;
       d.setDate(d.getDate() + diff);
       return d;
@@ -1442,7 +1539,8 @@
       if (!horaStr) return 'Sin hora';
       return String(horaStr).slice(0, 5);
     }
-    // --- AGENDA SEMANAL / CITAS EN SUPABASE ---
+
+    // --- AGENDA SEMANAL ---
     async function cargarCitas() {
       const { data, error } = await db
         .from('citas')
@@ -1485,9 +1583,7 @@
       }
     }
     function toggleFormularioNuevaCita() {
-      const form = document.getElementById('form-nueva-cita');
-      if (!form) return;
-      form.classList.toggle('hidden');
+      document.getElementById('form-nueva-cita')?.classList.toggle('hidden');
     }
     function cambiarSemanaAgenda(deltaSemanas) {
       const nueva = new Date(inicioSemanaAgenda);
@@ -1771,6 +1867,8 @@
         }
       }
     }
+
+    // --- CÁLCULO INDIVIDUAL DE DIETA Y RENDER LIMPIO PARA EL PACIENTE ---
     function redondearGramos(val, paso = 5) {
       if (isNaN(val) || val <= 0) return 0;
       return Math.max(paso, Math.round(val / paso) * paso);
@@ -1824,9 +1922,69 @@
       document.getElementById('comorb-estrenimiento').checked = flags.estrenimiento;
       document.getElementById('comorb-renal').checked = flags.renal;
     }
-    function recalcularDietaPersonalizadaPaciente(actualizarTextarea = true) {
+
+    function toggleEditorManualDieta() {
+      const ta = document.getElementById('pdf-dieta-extra-texto');
+      if (ta) ta.classList.toggle('hidden');
+    }
+
+    function renderTarjetasDietaHTML(diasItems, paraImpresion = false) {
+      if (!diasItems || !diasItems.length) return '';
+      if (paraImpresion) {
+        return diasItems.map(d => `
+          <div class="border border-slate-300 rounded-xl overflow-hidden pdf-avoid-break bg-white shadow-sm">
+            <div class="bg-teal-700 text-white px-3.5 py-1.5 flex justify-between items-center">
+              <span class="font-bold text-xs tracking-wide">DÍA ${d.dia}</span>
+              <span class="text-[10px] text-teal-100">Plan Individual · La Paz</span>
+            </div>
+            <div class="p-3 grid grid-cols-1 sm:grid-cols-3 gap-2.5 text-xs">
+              <div class="bg-amber-50/60 border border-amber-200/80 rounded-lg p-2.5">
+                <p class="font-bold text-amber-900 text-[11px] uppercase mb-0.5">☀️ Desayuno</p>
+                <p class="font-bold text-slate-900 mb-1">${d.desayuno.titulo}</p>
+                <p class="text-slate-700 leading-snug">${d.desayuno.descripcionLimpia}</p>
+              </div>
+              <div class="bg-teal-50/60 border border-teal-200/80 rounded-lg p-2.5">
+                <p class="font-bold text-teal-900 text-[11px] uppercase mb-0.5">🍽️ Almuerzo</p>
+                <p class="font-bold text-slate-900 mb-1">${d.almuerzo.titulo}</p>
+                <p class="text-slate-700 leading-snug">${d.almuerzo.descripcionLimpia}</p>
+              </div>
+              <div class="bg-indigo-50/50 border border-indigo-200/80 rounded-lg p-2.5">
+                <p class="font-bold text-indigo-950 text-[11px] uppercase mb-0.5">🌙 Cena</p>
+                <p class="font-bold text-slate-900 mb-1">${d.cena.titulo}</p>
+                <p class="text-slate-700 leading-snug">${d.cena.descripcionLimpia}</p>
+              </div>
+            </div>
+          </div>
+        `).join('');
+      }
+      // Vista previa limpia dentro del modal oscuro del médico
+      return diasItems.map(d => `
+        <div class="bg-slate-900 border border-slate-700 rounded-lg p-2.5 space-y-1.5 text-xs">
+          <div class="flex justify-between items-center border-b border-slate-800 pb-1">
+            <span class="font-bold text-teal-300">DÍA ${d.dia}</span>
+            <span class="text-[10px] text-slate-400">Sin porcentajes ni gramos de macros</span>
+          </div>
+          <div class="grid grid-cols-1 md:grid-cols-3 gap-2 text-[11px]">
+            <div class="bg-slate-950/70 p-2 rounded border border-slate-800">
+              <p class="text-amber-300 font-semibold">☀️ Desayuno: ${d.desayuno.titulo}</p>
+              <p class="text-slate-300 mt-0.5">${d.desayuno.descripcionLimpia}</p>
+            </div>
+            <div class="bg-slate-950/70 p-2 rounded border border-slate-800">
+              <p class="text-teal-300 font-semibold">🍽️ Almuerzo: ${d.almuerzo.titulo}</p>
+              <p class="text-slate-300 mt-0.5">${d.almuerzo.descripcionLimpia}</p>
+            </div>
+            <div class="bg-slate-950/70 p-2 rounded border border-slate-800">
+              <p class="text-indigo-300 font-semibold">🌙 Cena: ${d.cena.titulo}</p>
+              <p class="text-slate-300 mt-0.5">${d.cena.descripcionLimpia}</p>
+            </div>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    function recalcularDietaPersonalizadaPaciente(actualizarVista = true) {
       const p = pacientes.find(item => item.id === pacienteActivoId);
-      if (!p) return '';
+      if (!p) return [];
       const modoPeso = document.getElementById('dieta-peso-modo').value;
       const protFactorBase = parseFloat(document.getElementById('dieta-proteina-factor').value) || 1.3;
       const numDias = parseInt(document.getElementById('dieta-dias-cantidad').value) || 15;
@@ -1838,6 +1996,7 @@
       const renal = document.getElementById('comorb-renal').checked;
       const excluidosTexto = (document.getElementById('pdf-alimentos-excluidos')?.value || '').trim();
       const excluidosLower = excluidosTexto.toLowerCase();
+
       const actCfg = obtenerConfigActividad(p.actividad_fisica_nivel);
       const protFactorEfectivo = renal
         ? protFactorBase
@@ -1845,51 +2004,55 @@
       const wRef = obtenerPesoReferenciaPaciente(p, modoPeso);
       const baseRefKg = 70;
       const escalaGeneral = Math.max(0.7, Math.min(1.65, (wRef.kg * protFactorEfectivo) / (baseRefKg * 1.3)));
+
       let multCho = actCfg.multChoBase;
       let multGrasa = actCfg.multGrasaBase;
-      const etiquetasCondiciones = [`Act. física: ${formatearActividadPaciente(p)}`];
-      const reglasEspeciales = [actCfg.notaDieta];
+      const notasAmigables = [actCfg.notaPaciente];
+
       if (dm2) {
         multCho = Math.min(multCho, 0.75);
-        etiquetasCondiciones.push('Control glucémico / DM2-RI');
-        reglasEspeciales.push('Sin azúcares añadidos, jugos azucarados ni dulces; porciones medidas de carbohidratos y fruta.');
+        notasAmigables.push('Control de glucosa: sin azúcar añadida, jugos dulces ni golosinas; porciones medidas de carbohidratos y fruta.');
       }
       if (hta) {
         multGrasa = Math.min(multGrasa, 0.90);
-        etiquetasCondiciones.push('Hipertensión / Bajo sodio');
-        reglasEspeciales.push('Sin sal en mesa, sin embutidos ni caldos concentrados; saborizar con hierbas, limón, ajo o cebolla.');
+        notasAmigables.push('Cuidado de presión arterial: cocinar con muy poca sal, sin cubitos ni embutidos; sazonar con hierbas y limón.');
       }
       if (dislip) {
         multCho = Math.min(multCho, 0.85);
         multGrasa = Math.min(multGrasa, 0.80);
-        etiquetasCondiciones.push('Dislipidemia');
-        reglasEspeciales.push('Reducir grasas saturadas y frituras; priorizar grasas insaturadas en porción medida.');
+        notasAmigables.push('Cuidado de colesterol y triglicéridos: cortes magros sin piel ni grasa visible, evitando frituras.');
       }
       if (reflujo) {
         multCho = Math.min(multCho, 0.88);
         multGrasa = Math.min(multGrasa, 0.75);
-        etiquetasCondiciones.push('Reflujo / Tolerancia GI');
-        reglasEspeciales.push('Comer despacio, porciones moderadas, evitar cenas copiosas o acostarse recién comido.');
+        notasAmigables.push('Digestión suave: comer despacio, detenerse ante saciedad temprana y evitar cenas pesadas o acostarse recién comido.');
       }
       if (estrenimiento) {
-        etiquetasCondiciones.push('Soporte estreñimiento');
-        reglasEspeciales.push('Aumentar agua en sorbos, verduras/fibra tolerable y caminata diaria.');
+        notasAmigables.push('Tránsito intestinal: tomar agua en sorbos durante el día, sumar verduras en almuerzo/cena y caminar a diario.');
       }
       if (renal) {
-        etiquetasCondiciones.push('Cautela renal');
-        reglasEspeciales.push('Ajustar proteína y electrolitos según indicación médica y función renal.');
+        notasAmigables.push('Porciones proteicas moderadas y ajustadas a tu seguimiento médico.');
       }
+
+      // Cálculo técnico SOLO para la vista del médico en el modal
       const metaProtDia = Math.round(wRef.kg * protFactorEfectivo);
       const metaChoDia = Math.round(wRef.kg * 1.6 * multCho);
       const metaGrasaDia = Math.round(wRef.kg * 0.7 * multGrasa);
-      const resumenEnfoque = `${etiquetasCondiciones.join(' + ')} · Meta aprox.: ${metaProtDia} g prot (${protFactorEfectivo} g/kg) / ${metaChoDia} g CHO / ${metaGrasaDia} g grasa/día`;
-      document.getElementById('pdf-enfoque-restriccion').value = resumenEnfoque;
+      const medicoMacrosEl = document.getElementById('medico-macros-valores');
+      if (medicoMacrosEl) {
+        medicoMacrosEl.innerText = `~${metaProtDia} g prot (${protFactorEfectivo} g/kg) · ~${metaChoDia} g CHO · ~${metaGrasaDia} g grasa/día`;
+      }
+
+      // Texto limpio y amigable para el encabezado del PDF del paciente (sin gramos/porcentajes de macros)
+      document.getElementById('pdf-enfoque-restriccion').value = notasAmigables.join(' ');
       document.getElementById('dieta-calc-resumen-parametros').innerText =
-        `Paciente: ${p.nombre} · ${wRef.etiqueta} · Actividad: ${formatearActividadPaciente(p)} · Factor CHO: ${multCho.toFixed(2)}x · Factor Grasa: ${multGrasa.toFixed(2)}x`;
+        `Paciente: ${p.nombre} · ${wRef.etiqueta} · Actividad: ${formatearActividadPaciente(p)}`;
+
       const excluyeLacteos = excluidosLower.includes('láct') || excluidosLower.includes('lact') || excluidosLower.includes('yogur') || excluidosLower.includes('leche') || excluidosLower.includes('queso');
       const excluyeHuevo = excluidosLower.includes('huevo') || excluidosLower.includes('clara');
       const excluyeFrutosSecos = excluidosLower.includes('frutos secos') || excluidosLower.includes('nuez') || excluidosLower.includes('nueces') || excluidosLower.includes('almendra') || excluidosLower.includes('maní') || excluidosLower.includes('mani') || excluidosLower.includes('chía') || excluidosLower.includes('chia');
       const excluyePalta = excluidosLower.includes('palta') || excluidosLower.includes('aguacate');
+
       const filtrarAlergia = (txt) => {
         let out = txt || '';
         if (excluyeLacteos) {
@@ -1905,49 +2068,51 @@
                    .replace(/2 huevos \+ 2 claras/gi, 'pollo desmenuzado (sin huevo)');
         }
         if (excluyeFrutosSecos) {
-          out = out.replace(/nueces \d+ g/gi, 'palta 30 g (sin frutos secos)')
-                   .replace(/chía \d+ g/gi, 'aceite de oliva 1 cdita (sin semillas)')
+          out = out.replace(/nueces picadas \d+ g/gi, 'palta 30 g (sin frutos secos)')
+                   .replace(/nueces \d+ g/gi, 'palta 30 g (sin frutos secos)')
+                   .replace(/semillas de chía \d+ g/gi, '1 cdita de aceite de oliva (sin semillas)')
+                   .replace(/chía \d+ g/gi, '1 cdita de aceite de oliva (sin semillas)')
                    .replace(/nueces o chía \d+ g/gi, 'palta 30 g (sin frutos secos)')
                    .replace(/frutos secos \d+ g/gi, 'palta 30 g (sin frutos secos)');
         }
         if (excluyePalta) {
-          out = out.replace(/palta \d+ g/gi, 'aceite de oliva 1 cdita o 10 g nueces (sin palta)');
+          out = out.replace(/palta \d+ g/gi, '1 cdita de aceite de oliva o 10 g de nueces (sin palta)');
         }
         return out;
       };
+
       const diasSeleccionados = PLAN_15_DIAS_TEMPLATE.slice(0, numDias);
-      const lineas = [];
-      lineas.push(`PLAN INDIVIDUAL (${numDias} DÍAS) · ${p.nombre.toUpperCase()}`);
-      lineas.push(`Referencia: ${wRef.etiqueta} | Actividad física: ${formatearActividadPaciente(p)}`);
-      lineas.push(`Meta orientativa: ~${metaProtDia} g proteína · ~${metaChoDia} g CHO · ~${metaGrasaDia} g grasa/día`);
-      lineas.push(`Enfoque: ${etiquetasCondiciones.join(' + ')}`);
-      if (excluidosTexto) {
-        lineas.push(`Exclusiones/alergias: ${excluidosTexto}`);
-      }
-      lineas.push(`Reglas: ${reglasEspeciales.join(' ')}`);
-      lineas.push(`------------------------------------------------------------`);
-      diasSeleccionados.forEach(item => {
-        const formatComida = (c, factorChoLocal, factorGrasaLocal) => {
-          const pG = redondearGramos(c.protG * escalaGeneral, 5);
-          const cG = redondearGramos(c.choG * escalaGeneral * multCho * factorChoLocal, 5);
-          const gG = redondearGramos(c.grasaG * escalaGeneral * multGrasa * factorGrasaLocal, 2);
+      const diasCalculadosLimpios = diasSeleccionados.map(item => {
+        const formatComidaLimpia = (c, factorChoLocal, factorGrasaLocal) => {
           const protEsc = filtrarAlergia(c.protDesc.replace(/(\d+)\s*g/g, (_, n) => `${redondearGramos(parseFloat(n) * escalaGeneral, 5)} g`));
           const choEsc = filtrarAlergia(c.choDesc.replace(/(\d+)\s*g/g, (_, n) => `${redondearGramos(parseFloat(n) * escalaGeneral * multCho * factorChoLocal, 5)} g`));
           const grasaEsc = filtrarAlergia(c.grasaDesc.replace(/(\d+)\s*g/g, (_, n) => `${redondearGramos(parseFloat(n) * escalaGeneral * multGrasa * factorGrasaLocal, 2)} g`));
           const extraEsc = filtrarAlergia(c.extra || '');
-          return `${c.titulo} [~${pG}g prot / ${cG}g CHO / ${gG}g grasa] -> ${protEsc} + ${choEsc} + ${grasaEsc}${extraEsc ? ` (${extraEsc})` : ''}`;
+          return {
+            titulo: c.titulo,
+            descripcionLimpia: `${protEsc}, ${choEsc}, ${grasaEsc}${extraEsc ? ` · ${extraEsc}` : ''}.`
+          };
         };
-        lineas.push(`DÍA ${item.dia}`);
-        lineas.push(`  • Desayuno: ${formatComida(item.desayuno, 1.0, 1.0)}`);
-        lineas.push(`  • Almuerzo: ${formatComida(item.almuerzo, 1.0, 1.0)}`);
-        lineas.push(`  • Cena:     ${formatComida(item.cena, reflujo ? 0.75 : 0.85, reflujo ? 0.7 : 0.85)}`);
+
+        return {
+          dia: item.dia,
+          desayuno: formatComidaLimpia(item.desayuno, 1.0, 1.0),
+          almuerzo: formatComidaLimpia(item.almuerzo, 1.0, 1.0),
+          cena: formatComidaLimpia(item.cena, reflujo ? 0.75 : 0.85, reflujo ? 0.7 : 0.85)
+        };
       });
-      const textoFinal = lineas.join('\n');
-      if (actualizarTextarea) {
-        document.getElementById('pdf-dieta-extra-texto').value = textoFinal;
+
+      ultimoPlanCalculadoItems = diasCalculadosLimpios;
+
+      if (actualizarVista) {
+        const previewContainer = document.getElementById('dieta-preview-cards');
+        if (previewContainer) {
+          previewContainer.innerHTML = renderTarjetasDietaHTML(diasCalculadosLimpios, false);
+        }
       }
-      return textoFinal;
+      return diasCalculadosLimpios;
     }
+
     // --- AUTENTICACIÓN (SUPABASE AUTH) ---
     let authListenerRegistered = false;
     function toggleVerPassword() {
@@ -1971,19 +2136,15 @@
       if (emailSpan) {
         emailSpan.innerText = user?.email ? `Dr. · ${user.email}` : 'Sesión activa';
       }
-      if (typeof cargarPacientes === 'function') {
-        cargarPacientes();
-      }
-      if (typeof cargarCitas === 'function') {
-        cargarCitas();
-      }
+      if (typeof cargarPacientes === 'function') cargarPacientes();
+      if (typeof cargarCitas === 'function') cargarCitas();
     }
     function mostrarEstadoNoAutenticado() {
       if (typeof cerrarModales === 'function') cerrarModales();
       if (typeof limpiarSeleccionPaciente === 'function') limpiarSeleccionPaciente();
-      if (typeof pacientes !== 'undefined') pacientes = [];
-      if (typeof consultas !== 'undefined') consultas = [];
-      if (typeof citas !== 'undefined') citas = [];
+      pacientes = [];
+      consultas = [];
+      citas = [];
       actualizarBadgeCitas();
       document.getElementById('app-container')?.classList.add('hidden');
       document.getElementById('auth-screen')?.classList.remove('hidden');
@@ -2015,9 +2176,7 @@
       }
     }
     async function iniciarSesion(e) {
-      if (e && typeof e.preventDefault === 'function') {
-        e.preventDefault();
-      }
+      if (e && typeof e.preventDefault === 'function') e.preventDefault();
       const email = document.getElementById('login-email')?.value.trim() || '';
       const password = document.getElementById('login-password')?.value || '';
       const errorBox = document.getElementById('auth-error');
@@ -2025,13 +2184,6 @@
       if (errorBox) {
         errorBox.classList.add('hidden');
         errorBox.innerText = '';
-      }
-      if (typeof db === 'undefined' || !db || !db.auth) {
-        if (errorBox) {
-          errorBox.innerText = 'No se cargó el servicio de autenticación. Recarga la página con Ctrl + F5.';
-          errorBox.classList.remove('hidden');
-        }
-        return false;
       }
       if (btnLogin) {
         btnLogin.disabled = true;
@@ -2071,6 +2223,7 @@
       }
       mostrarEstadoNoAutenticado();
     }
+
     document.addEventListener('DOMContentLoaded', () => {
       const cFecha = document.getElementById('c-fecha');
       const labFecha = document.getElementById('lab-fecha');
@@ -2078,14 +2231,15 @@
       if (cFecha) cFecha.valueAsDate = new Date();
       if (labFecha) labFecha.valueAsDate = new Date();
       if (citaFecha) citaFecha.valueAsDate = new Date();
-      if (typeof cargarMenuReferencialLocal === 'function') cargarMenuReferencialLocal();
-      if (typeof toggleApartadoFemenino === 'function') toggleApartadoFemenino();
-      if (typeof toggleDetalleAnticonceptivo === 'function') toggleDetalleAnticonceptivo();
-      if (typeof toggleDosisPersonalizada === 'function') toggleDosisPersonalizada();
-      if (typeof recalcularCalculadorasHC === 'function') recalcularCalculadorasHC();
+      cargarMenuReferencialLocal();
+      toggleApartadoFemenino();
+      toggleDetalleAnticonceptivo();
+      toggleDosisPersonalizada();
+      recalcularCalculadorasHC();
       verificarSesionInicial();
     });
-    // --- PAUTA BASE DE 15 DÍAS (REFERENCIA GENERAL) ---
+
+    // --- PAUTA BASE ---
     function obtenerMenuReferencialData() {
       try {
         const raw = localStorage.getItem(STORAGE_KEY_MENU_REF);
@@ -2156,6 +2310,7 @@
         }, 250);
       }, 100);
     }
+
     // --- CALCULADORAS CLÍNICAS ---
     function calcularIMCInfo(pesoKg, alturaCm) {
       if (!pesoKg || !alturaCm || alturaCm <= 0) return { valor: '-', cat: '' };
@@ -2245,6 +2400,7 @@
       const pref = calcularPesoReferencia(altura, peso, sexo);
       document.getElementById('calc-c-peso-ref').innerText = pref ? `Ideal ~${pref.ideal} kg · Aj ~${pref.ajustado} kg` : '--';
     }
+
     // --- LABORATORIOS CON FECHA ---
     function getLabsActivosArray() {
       return contextoLabsActivo === 'consulta' ? labsConsultaActuales : labsHCActuales;
@@ -2358,24 +2514,19 @@
         }
       }
     }
+
     // --- UI HELPERS ---
     function toggleApartadoFemenino() {
       const sexo = document.getElementById('p-sexo').value;
       const bloqueFem = document.getElementById('bloque-femenino');
-      if (sexo === 'Femenino') {
-        bloqueFem.classList.remove('hidden');
-      } else {
-        bloqueFem.classList.add('hidden');
-      }
+      if (sexo === 'Femenino') bloqueFem.classList.remove('hidden');
+      else bloqueFem.classList.add('hidden');
     }
     function toggleDetalleAnticonceptivo() {
       const usa = document.getElementById('p-usa-anticonceptivos').value;
       const bloqueTipo = document.getElementById('bloque-tipo-anticonceptivo');
-      if (usa === 'Sí') {
-        bloqueTipo.classList.remove('hidden');
-      } else {
-        bloqueTipo.classList.add('hidden');
-      }
+      if (usa === 'Sí') bloqueTipo.classList.remove('hidden');
+      else bloqueTipo.classList.add('hidden');
     }
     function calcularIMC(pesoKg, alturaCm) {
       if (!pesoKg || !alturaCm || alturaCm <= 0) return '-';
@@ -2407,11 +2558,8 @@
     function toggleDosisPersonalizada() {
       const modo = document.getElementById('c-dosis-modo').value;
       const bloque = document.getElementById('bloque-dosis-personalizada');
-      if (modo === 'personalizada') {
-        bloque.classList.remove('hidden');
-      } else {
-        bloque.classList.add('hidden');
-      }
+      if (modo === 'personalizada') bloque.classList.remove('hidden');
+      else bloque.classList.add('hidden');
     }
     function limpiarBusquedaPacientes() {
       const input = document.getElementById('buscador-pacientes');
@@ -2434,9 +2582,7 @@
       const cont = document.getElementById('lista-pacientes');
       const query = (document.getElementById('buscador-pacientes')?.value || '').trim().toLowerCase();
       const btnLimpiar = document.getElementById('btn-limpiar-busqueda');
-      if (btnLimpiar) {
-        btnLimpiar.classList.toggle('hidden', query.length === 0);
-      }
+      if (btnLimpiar) btnLimpiar.classList.toggle('hidden', query.length === 0);
       const filtrados = query
         ? pacientes.filter(p =>
             (p.nombre || '').toLowerCase().includes(query) ||
@@ -2446,9 +2592,7 @@
           )
         : pacientes;
       const contador = document.getElementById('contador-pacientes');
-      if (contador) {
-        contador.innerText = query ? `${filtrados.length}/${pacientes.length}` : `${pacientes.length}`;
-      }
+      if (contador) contador.innerText = query ? `${filtrados.length}/${pacientes.length}` : `${pacientes.length}`;
       if (pacientes.length === 0) {
         cont.innerHTML = `<div class="text-center text-slate-500 py-8 text-sm">No hay pacientes aún. Completa la historia clínica arriba para añadir el primero.</div>`;
         return;
@@ -2521,9 +2665,7 @@
       const p = pacienteObj || pacientes.find(item => item.id === pacienteActivoId);
       if (!p) return;
       const { data, error } = await db.from('consultas').select('*').eq('paciente_id', p.id).order('fecha', { ascending: true });
-      if (error) {
-        console.error('Error al cargar reconsultas:', error);
-      }
+      if (error) console.error('Error al cargar reconsultas:', error);
       consultas = data || [];
       actualizarMetricasYGrafico(p);
     }
@@ -2547,7 +2689,6 @@
       const imcInicial = calcularIMC(p.peso_inicial_kg, p.altura_cm);
       document.getElementById('stat-peso-inicial').innerText = `${p.peso_inicial_kg} kg`;
       document.getElementById('stat-imc-inicial').innerText = `IMC inicial: ${imcInicial}`;
-      
       const ultimaConsulta = consultas[consultas.length - 1];
       const pesoActual = ultimaConsulta ? ultimaConsulta.peso_kg : p.peso_inicial_kg;
       const perimetroActualNum = ultimaConsulta && ultimaConsulta.perimetro_abdominal_cm != null
@@ -2658,10 +2799,7 @@
         await cargarPacientes();
         await seleccionarPaciente(idEdit);
       } else {
-        const nuevo = {
-          id: 'p_' + Date.now(),
-          ...payload
-        };
+        const nuevo = { id: 'p_' + Date.now(), ...payload };
         const { error } = await db.from('pacientes').insert([nuevo]);
         if (error) {
           alert('Error al guardar en Supabase: ' + error.message);
@@ -2676,8 +2814,7 @@
       if (!pacienteActivoId) return;
       const p = pacientes.find(item => item.id === pacienteActivoId);
       const nombrePaciente = p ? p.nombre : 'este paciente';
-      const confirmado = confirm(`¿Seguro que deseas eliminar a "${nombrePaciente}" y todo su historial de reconsultas? Esta acción no se puede deshacer.`);
-      if (!confirmado) return;
+      if (!confirm(`¿Seguro que deseas eliminar a "${nombrePaciente}" y todo su historial de reconsultas? Esta acción no se puede deshacer.`)) return;
       const { error } = await db.from('pacientes').delete().eq('id', pacienteActivoId);
       if (error) {
         alert('Error al borrar paciente en Supabase: ' + error.message);
@@ -2732,10 +2869,7 @@
           return;
         }
       } else {
-        const nueva = {
-          id: 'c_' + Date.now(),
-          ...payload
-        };
+        const nueva = { id: 'c_' + Date.now(), ...payload };
         const { error } = await db.from('consultas').insert([nueva]);
         if (error) {
           alert('Error al guardar reconsulta en Supabase: ' + error.message);
@@ -2756,8 +2890,7 @@
     }
     async function eliminarConsulta(idConsulta) {
       if (!idConsulta) return;
-      const confirmado = confirm('¿Seguro que deseas borrar esta reconsulta?');
-      if (!confirmado) return;
+      if (!confirm('¿Seguro que deseas borrar esta reconsulta?')) return;
       const { error } = await db.from('consultas').delete().eq('id', idConsulta);
       if (error) {
         alert('Error al borrar reconsulta en Supabase: ' + error.message);
@@ -2765,32 +2898,37 @@
       }
       await refrescarConsultasPaciente();
     }
+
+    // --- GENERACIÓN DEL PDF LIMPIO Y ORDENADO PARA EL PACIENTE ---
     function generarReportePDF() {
       const p = pacientes.find(item => item.id === pacienteActivoId);
       if (!p) return;
       const incResumen = document.getElementById('pdf-inc-resumen').checked;
       const incDieta = document.getElementById('pdf-inc-dieta').checked;
+      const incCocina = document.getElementById('pdf-inc-cocina').checked;
       const incAlimentos = document.getElementById('pdf-inc-alimentos').checked;
       const incEjercicios = document.getElementById('pdf-inc-ejercicios').checked;
       const incSintomas = document.getElementById('pdf-inc-sintomas').checked;
-      const incFuentes = document.getElementById('pdf-inc-fuentes').checked;
-      if (!incResumen && !incDieta && !incAlimentos && !incEjercicios && !incSintomas && !incFuentes) {
+
+      if (!incResumen && !incDieta && !incCocina && !incAlimentos && !incEjercicios && !incSintomas) {
         alert('Selecciona al menos una sección o guía adjunta para generar el PDF.');
         return;
       }
+
       const ultimaConsulta = consultas[consultas.length - 1];
       document.getElementById('pdf-bloque-resumen').style.display = incResumen ? 'block' : 'none';
       document.getElementById('pdf-bloque-dieta').style.display = incDieta ? 'block' : 'none';
+      document.getElementById('pdf-bloque-cocina').style.display = incCocina ? 'block' : 'none';
       document.getElementById('pdf-bloque-alimentos').style.display = incAlimentos ? 'block' : 'none';
       document.getElementById('pdf-bloque-ejercicios').style.display = incEjercicios ? 'block' : 'none';
       document.getElementById('pdf-bloque-sintomas').style.display = incSintomas ? 'block' : 'none';
-      document.getElementById('pdf-bloque-fuentes').style.display = incFuentes ? 'block' : 'none';
+
       const bloquesAdjuntos = [
         document.getElementById('pdf-bloque-dieta'),
+        document.getElementById('pdf-bloque-cocina'),
         document.getElementById('pdf-bloque-alimentos'),
         document.getElementById('pdf-bloque-ejercicios'),
-        document.getElementById('pdf-bloque-sintomas'),
-        document.getElementById('pdf-bloque-fuentes')
+        document.getElementById('pdf-bloque-sintomas')
       ];
       let hayContenidoPrevio = incResumen;
       bloquesAdjuntos.forEach(bloque => {
@@ -2802,11 +2940,13 @@
         }
         if (visible) hayContenidoPrevio = true;
       });
+
       document.getElementById('pdf-fecha').innerText = new Date().toLocaleDateString();
       document.getElementById('pdf-nombre').innerText = p.nombre;
       document.getElementById('pdf-edad').innerText = `${p.edad || '-'} años · ${p.sexo || ''} · Estatura: ${p.altura_cm} cm`;
       document.getElementById('pdf-actividad-extra').innerText = `Actividad física: ${formatearActividadPaciente(p)}`;
       document.getElementById('pdf-hc-extra').innerText = `Alergias: ${p.alergias_medicamentos || 'Ninguna reportada'} · Objetivo: ${p.objetivo_clinico || 'Control metabólico'}`;
+      
       const ginecoEl = document.getElementById('pdf-gineco-extra');
       if (p.sexo === 'Femenino') {
         const acoDet = p.usa_anticonceptivos === 'Sí' && p.tipo_anticonceptivo
@@ -2816,8 +2956,9 @@
       } else {
         ginecoEl.innerText = '';
       }
+
       const mapsEl = document.getElementById('pdf-maps-extra');
-      mapsEl.innerText = p.maps_url ? `Ubicación / Google Maps: ${normalizarMapsUrl(p.maps_url)}` : '';
+      mapsEl.innerText = p.maps_url ? `Ubicación: ${p.maps_url}` : '';
       
       const pesoActual = ultimaConsulta ? ultimaConsulta.peso_kg : p.peso_inicial_kg;
       const dosisActual = ultimaConsulta ? formatearDosis(ultimaConsulta) : `${p.dosis_inicial_mg || 2.5} mg`;
@@ -2829,13 +2970,14 @@
       document.getElementById('pdf-dosis-actual').innerText = `Dosis / esquema actual: ${dosisActual}`;
       document.getElementById('pdf-perdida-total').innerText = `Pérdida acumulada: -${diffKg} kg`;
       document.getElementById('pdf-perimetro-actual').innerText = `Perímetro abdominal actual: ${perimTexto}`;
+
       const imcAct = calcularIMCInfo(pesoActual, p.altura_cm);
       const icaAct = calcularICAInfo(perimActual, p.altura_cm);
-      const calcResumenEl = document.getElementById('pdf-calc-resumen');
       const partesCalc = [];
       if (imcAct.valor !== '-') partesCalc.push(`IMC actual: ${imcAct.valor} (${imcAct.cat})`);
-      if (icaAct.valor !== '-') partesCalc.push(`ICA: ${icaAct.valor}`);
-      calcResumenEl.innerText = partesCalc.join(' · ');
+      if (icaAct.valor !== '-') partesCalc.push(`Relación cintura/talla: ${icaAct.valor}`);
+      document.getElementById('pdf-calc-resumen').innerText = partesCalc.join(' · ');
+
       const labsCombinados = [
         ...(Array.isArray(p.laboratorios_ingreso) ? p.laboratorios_ingreso.map(l => `[Ingreso] ${l.fecha} — ${l.nombre}: ${l.valor}${l.nota ? ` (${l.nota})` : ''}`) : []),
         ...(Array.isArray(ultimaConsulta?.laboratorios) ? ultimaConsulta.laboratorios.map(l => `[Reconsulta] ${l.fecha} — ${l.nombre}: ${l.valor}${l.nota ? ` (${l.nota})` : ''}`) : [])
@@ -2847,30 +2989,32 @@
       } else {
         labsBox.classList.add('hidden');
       }
+
       const recs = [
-        `Actividad física (${formatearActividadPaciente(p)}): adaptar volumen y carbohidratos/proteína a tu gasto diario y tolerancia.`,
-        "Priorizar proteínas y verduras accesibles en La Paz, regulando carbohidratos para proteger la masa muscular.",
-        "Mantener hidratación fraccionada en sorbos durante el día (orientativa 2.0 a 2.5 L según tolerancia y altura).",
-        "Combinar entrenamiento de fuerza/resistencia con caminata o actividad diaria progresiva."
+        `Actividad física (${formatearActividadPaciente(p)}): mantén tu rutina progresiva respetando días de descanso y buena hidratación.`,
+        "Al momento de comer, empieza siempre por la proteína y las verduras, dejando el carbohidrato (arroz, papa, quinua o camote) para el final.",
+        "Mantén hidratación fraccionada en sorbos pequeños durante todo el día (aprox. 2.0 a 2.5 litros en La Paz).",
+        "Consulta la hoja de Cocina en Casa y Reemplazos si deseas variar las carnes, verduras o métodos de preparación."
       ];
       if (p.sexo === 'Femenino' && p.usa_anticonceptivos && p.usa_anticonceptivos.toLowerCase().includes('pastilla')) {
         recs.push("Considerar anticoncepción adicional o respaldo no oral ante cambios en la absorción gastrointestinal o episodios de vómitos/diarrea.");
       }
       if (ultimaConsulta && ultimaConsulta.sintomas) {
         if (ultimaConsulta.sintomas.includes('Estreñimiento')) {
-          recs.push("Incrementar fibra dietética tolerable, agua y movimiento; valorar suplementación con citrato de magnesio si corresponde.");
+          recs.push("Incrementar agua en sorbos, verduras cocidas/frescas y caminata diaria para mejorar el tránsito intestinal.");
         }
         if (ultimaConsulta.sintomas.includes('Náuseas')) {
-          recs.push("Dividir las comidas en porciones más pequeñas y evitar grasas saturadas o condimentos irritantes.");
+          recs.push("Dividir las comidas en porciones más pequeñas, comer despacio y evitar preparaciones grasosas o muy condimentadas.");
         }
         if (ultimaConsulta.sintomas.includes('Vómitos')) {
-          recs.push("Priorizar hidratación fraccionada con sorbos pequeños y electrolitos; contactar si hay intolerancia persistente.");
+          recs.push("Priorizar hidratación fraccionada con sorbos pequeños y suero oral; contactar al médico si persisten.");
         }
         if (ultimaConsulta.sintomas.includes('Dolor abdominal')) {
-          recs.push("Vigilar evolución del dolor abdominal; acudir a evaluación médica urgente si aparece dolor intenso o persistente.");
+          recs.push("Vigilar evolución del dolor abdominal; acudir a valoración médica urgente si es intenso o continuo.");
         }
       }
       document.getElementById('pdf-recomendaciones').innerHTML = recs.map(r => `<li>${r}</li>`).join('');
+
       const extraTexto = (document.getElementById('pdf-indicaciones-extra')?.value || '').trim();
       const extraBox = document.getElementById('pdf-extra-box');
       if (extraTexto) {
@@ -2879,6 +3023,8 @@
       } else {
         extraBox.classList.add('hidden');
       }
+
+      // Render limpio y amigable del plan nutricional (sin macros ni porcentajes)
       const enfoqueTexto = (document.getElementById('pdf-enfoque-restriccion')?.value || '').trim();
       const enfoqueBanner = document.getElementById('pdf-enfoque-banner');
       if (enfoqueTexto) {
@@ -2887,6 +3033,7 @@
       } else {
         enfoqueBanner.classList.add('hidden');
       }
+
       const excluidosTexto = (document.getElementById('pdf-alimentos-excluidos')?.value || '').trim();
       const excluidosBanner = document.getElementById('pdf-excluidos-banner');
       if (excluidosTexto) {
@@ -2895,13 +3042,25 @@
       } else {
         excluidosBanner.classList.add('hidden');
       }
+
       const numDias = parseInt(document.getElementById('dieta-dias-cantidad')?.value) || 15;
-      const dietaCalculadaTexto = (document.getElementById('pdf-dieta-extra-texto')?.value || '').trim() || recalcularDietaPersonalizadaPaciente(false);
-      document.getElementById('pdf-dieta-titulo').innerText = `PLAN NUTRICIONAL PERSONALIZADO (${numDias} DÍAS · LA PAZ)`;
-      document.getElementById('pdf-dieta-calculada-contenido').innerText = dietaCalculadaTexto;
+      const itemsDieta = ultimoPlanCalculadoItems.length ? ultimoPlanCalculadoItems : recalcularDietaPersonalizadaPaciente(false);
+      document.getElementById('pdf-dieta-titulo').innerText = `TU PLAN DE ALIMENTACIÓN PERSONALIZADO (${numDias} DÍAS)`;
+      document.getElementById('pdf-dieta-paciente-nombre').innerText = `Paciente: ${p.nombre}`;
+      document.getElementById('pdf-dieta-cards-container').innerHTML = renderTarjetasDietaHTML(itemsDieta, true);
+
+      const notasManualesDieta = (document.getElementById('pdf-dieta-extra-texto')?.value || '').trim();
+      const notasManualesBox = document.getElementById('pdf-dieta-notas-manuales-box');
+      if (notasManualesDieta) {
+        notasManualesBox.innerText = notasManualesDieta;
+        notasManualesBox.classList.remove('hidden');
+      } else {
+        notasManualesBox.classList.add('hidden');
+      }
+
       const ejercicioExtraManual = (document.getElementById('pdf-ejercicio-extra')?.value || '').trim();
       const ejercicioExtraCompuesto = [
-        p.actividad_fisica_detalle ? `Rutina registrada en HC: ${p.actividad_fisica_detalle}` : '',
+        p.actividad_fisica_detalle ? `Rutina registrada: ${p.actividad_fisica_detalle}` : '',
         ejercicioExtraManual
       ].filter(Boolean).join(' · ');
       const ejercicioExtraBox = document.getElementById('pdf-ejercicio-extra-box');
@@ -2911,12 +3070,14 @@
       } else {
         ejercicioExtraBox.classList.add('hidden');
       }
+
       document.body.classList.remove('print-menu-directo');
       cerrarModales();
       setTimeout(() => {
         window.print();
-      }, 100);
+      }, 120);
     }
+
     function abrirModalNuevoPaciente() {
       editandoPacienteId = null;
       labsHCActuales = [];
@@ -3038,7 +3199,9 @@
       const p = pacientes.find(item => item.id === pacienteActivoId);
       if (!p) return;
       document.getElementById('dieta-calc-subtitulo').innerText =
-        `Plan individual para ${p.nombre} · Actividad: ${formatearActividadPaciente(p)} · Adaptado a La Paz y tolerancia a tirzepatida.`;
+        `Plan individual para ${p.nombre} · Actividad: ${formatearActividadPaciente(p)} · Sin tecnicismos en el PDF del paciente.`;
+      document.getElementById('pdf-dieta-extra-texto').value = '';
+      document.getElementById('pdf-dieta-extra-texto').classList.add('hidden');
       sincronizarControlesDietaConPaciente(p);
       recalcularDietaPersonalizadaPaciente(true);
       document.getElementById('modal-pdf-opciones').classList.remove('hidden');
