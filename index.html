@@ -142,7 +142,7 @@
       
       <div class="flex items-center gap-2 flex-wrap">
         <button type="button" onclick="abrirModalAgenda()" class="bg-sky-500/15 hover:bg-sky-500/25 text-sky-300 border border-sky-500/40 font-semibold px-3 py-1.5 rounded-lg text-xs sm:text-sm flex items-center gap-2 transition">
-          <i class="fa-solid fa-calendar-days"></i> <span>Agenda / Citas</span>
+          <i class="fa-solid fa-calendar-week"></i> <span>Agenda Semanal</span>
           <span id="nav-badge-citas" class="bg-sky-500/25 text-sky-200 px-1.5 py-0.2 rounded-full text-[11px]">0</span>
         </button>
         <button type="button" onclick="abrirModalMenuReferencial()" class="bg-emerald-500/15 hover:bg-emerald-500/25 text-emerald-300 border border-emerald-500/40 font-semibold px-3 py-1.5 rounded-lg text-xs sm:text-sm flex items-center gap-2 transition">
@@ -268,22 +268,33 @@
     </main>
   </div>
 
-  <!-- MODAL: AGENDA GENERAL DE CITAS -->
-  <div id="modal-agenda" class="fixed inset-0 bg-slate-950/80 backdrop-blur-sm hidden flex justify-center items-center p-4 z-50 overflow-y-auto">
-    <div class="bg-slate-800 rounded-xl p-6 border border-slate-700 max-w-4xl w-full shadow-2xl my-8 max-h-[90vh] overflow-y-auto space-y-4">
-      <div class="flex justify-between items-center border-b border-slate-700 pb-3">
+  <!-- MODAL: AGENDA SEMANAL Y GENERAL DE CITAS -->
+  <div id="modal-agenda" class="fixed inset-0 bg-slate-950/85 backdrop-blur-sm hidden flex justify-center items-center p-2 sm:p-4 z-50 overflow-y-auto">
+    <div class="bg-slate-800 rounded-2xl p-4 sm:p-6 border border-slate-700 max-w-6xl w-full shadow-2xl my-4 max-h-[94vh] overflow-y-auto space-y-4">
+      <!-- CABECERA AGENDA -->
+      <div class="flex flex-wrap justify-between items-center border-b border-slate-700 pb-3 gap-2">
         <div>
-          <h3 class="text-lg font-bold text-sky-400"><i class="fa-solid fa-calendar-days mr-2"></i>Agenda General de Citas y Reconsultas</h3>
-          <p class="text-xs text-slate-400">Revisa todas las citas de tus pacientes, filtra por fecha/estado/paciente y agenda nuevas citas.</p>
+          <h3 class="text-lg font-bold text-sky-400 flex items-center gap-2">
+            <i class="fa-solid fa-calendar-week"></i> Agenda Semanal de Citas y Visitas
+          </h3>
+          <p class="text-xs text-slate-400">Visualiza horarios de lunes a domingo. Haz clic en cualquier cita para abrir su resumen y navegar con Google Maps.</p>
         </div>
-        <button type="button" onclick="cerrarModales()" class="text-slate-400 hover:text-slate-200">
-          <i class="fa-solid fa-xmark text-lg"></i>
-        </button>
+        <div class="flex items-center gap-2">
+          <button type="button" onclick="toggleFormularioNuevaCita()" class="bg-sky-500 hover:bg-sky-400 text-slate-950 font-bold px-3 py-1.5 rounded-lg text-xs flex items-center gap-1.5 transition">
+            <i class="fa-solid fa-plus"></i> Nueva Cita
+          </button>
+          <button type="button" onclick="cerrarModales()" class="text-slate-400 hover:text-slate-200 p-1.5">
+            <i class="fa-solid fa-xmark text-lg"></i>
+          </button>
+        </div>
       </div>
 
-      <!-- FORMULARIO NUEVA CITA -->
-      <form id="form-nueva-cita" onsubmit="crearCitaDesdeAgenda(event)" class="bg-slate-900/75 border border-sky-500/30 rounded-xl p-3.5 space-y-3 text-xs">
-        <p class="font-bold uppercase tracking-wider text-sky-300">Agendar Nueva Cita</p>
+      <!-- FORMULARIO NUEVA CITA (COLAPSABLE O VISIBLE) -->
+      <form id="form-nueva-cita" onsubmit="crearCitaDesdeAgenda(event)" class="bg-slate-900/80 border border-sky-500/35 rounded-xl p-3.5 space-y-3 text-xs">
+        <div class="flex items-center justify-between">
+          <p class="font-bold uppercase tracking-wider text-sky-300"><i class="fa-solid fa-calendar-plus mr-1"></i> Agendar Nueva Cita</p>
+          <button type="button" onclick="toggleFormularioNuevaCita()" class="text-slate-400 hover:text-slate-200 text-[11px]">Ocultar formulario</button>
+        </div>
         <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2.5">
           <div>
             <label class="block text-slate-400 mb-1">Paciente *</label>
@@ -296,54 +307,145 @@
             <input type="date" id="cita-fecha" required class="w-full bg-slate-950 border border-slate-700 rounded-lg p-2 text-xs text-slate-100 focus:outline-none focus:border-sky-500">
           </div>
           <div>
-            <label class="block text-slate-400 mb-1">Hora</label>
-            <input type="time" id="cita-hora" class="w-full bg-slate-950 border border-slate-700 rounded-lg p-2 text-xs text-slate-100 focus:outline-none focus:border-sky-500">
+            <label class="block text-slate-400 mb-1">Hora *</label>
+            <input type="time" id="cita-hora" required value="09:00" class="w-full bg-slate-950 border border-slate-700 rounded-lg p-2 text-xs text-slate-100 focus:outline-none focus:border-sky-500">
           </div>
           <div>
             <label class="block text-slate-400 mb-1">Motivo</label>
-            <input type="text" id="cita-motivo" value="Reconsulta de control" placeholder="Ej. Reconsulta, control labs..." class="w-full bg-slate-950 border border-slate-700 rounded-lg p-2 text-xs text-slate-100 focus:outline-none focus:border-sky-500">
+            <input type="text" id="cita-motivo" value="Reconsulta de control" placeholder="Ej. Reconsulta, visita domiciliaria..." class="w-full bg-slate-950 border border-slate-700 rounded-lg p-2 text-xs text-slate-100 focus:outline-none focus:border-sky-500">
           </div>
         </div>
         <div class="flex flex-col sm:flex-row gap-2.5 items-stretch sm:items-end">
           <div class="flex-1">
-            <label class="block text-slate-400 mb-1">Nota adicional (opcional)</label>
-            <input type="text" id="cita-notas" placeholder="Ej. Traer perfil lipídico o glucemia en ayunas..." class="w-full bg-slate-950 border border-slate-700 rounded-lg p-2 text-xs text-slate-100 focus:outline-none focus:border-sky-500">
+            <label class="block text-slate-400 mb-1">Nota o referencia de llegada (opcional)</label>
+            <input type="text" id="cita-notas" placeholder="Ej. Edificio azul piso 3, traer laboratorios..." class="w-full bg-slate-950 border border-slate-700 rounded-lg p-2 text-xs text-slate-100 focus:outline-none focus:border-sky-500">
           </div>
           <button type="submit" class="bg-sky-500 hover:bg-sky-400 text-slate-950 font-bold px-4 py-2 rounded-lg text-xs whitespace-nowrap transition flex items-center justify-center gap-1.5">
-            <i class="fa-solid fa-plus"></i> Guardar Cita
+            <i class="fa-solid fa-check"></i> Guardar Cita
           </button>
         </div>
       </form>
 
-      <!-- FILTROS DE LA AGENDA -->
-      <div class="bg-slate-900/50 border border-slate-700 rounded-xl p-3 flex flex-wrap items-center gap-2.5 text-xs">
-        <div class="flex items-center gap-1.5">
-          <label class="text-slate-400">Fecha:</label>
-          <input type="date" id="filtro-agenda-fecha" onchange="renderAgendaGeneral()" class="bg-slate-950 border border-slate-700 rounded-lg px-2.5 py-1.5 text-xs text-slate-100 focus:outline-none focus:border-sky-500">
+      <!-- BARRA DE NAVEGACIÓN SEMANAL Y FILTROS -->
+      <div class="bg-slate-900/65 border border-slate-700 rounded-xl p-3 flex flex-wrap items-center justify-between gap-3 text-xs">
+        <!-- CONTROLES DE SEMANA -->
+        <div class="flex flex-wrap items-center gap-2">
+          <div class="inline-flex rounded-lg border border-slate-700 overflow-hidden bg-slate-950">
+            <button type="button" onclick="cambiarSemanaAgenda(-1)" class="px-2.5 py-1.5 hover:bg-slate-800 text-slate-300 border-r border-slate-800 transition" title="Semana anterior">
+              <i class="fa-solid fa-chevron-left"></i>
+            </button>
+            <button type="button" onclick="irSemanaActualAgenda()" class="px-3 py-1.5 hover:bg-slate-800 text-sky-300 font-semibold transition">
+              Hoy / Esta semana
+            </button>
+            <button type="button" onclick="cambiarSemanaAgenda(1)" class="px-2.5 py-1.5 hover:bg-slate-800 text-slate-300 border-l border-slate-800 transition" title="Semana siguiente">
+              <i class="fa-solid fa-chevron-right"></i>
+            </button>
+          </div>
+          <span id="agenda-rango-semana" class="font-bold text-slate-100 text-xs sm:text-sm px-2">Semana actual</span>
         </div>
+
+        <!-- FILTROS RÁPIDOS + CAMBIO VISTA -->
+        <div class="flex flex-wrap items-center gap-2">
+          <select id="filtro-agenda-estado" onchange="renderAgendaGeneral()" class="bg-slate-950 border border-slate-700 rounded-lg px-2.5 py-1.5 text-xs text-slate-100 focus:outline-none focus:border-sky-500">
+            <option value="todas">Todos los estados</option>
+            <option value="Programada">Programada</option>
+            <option value="Completada">Completada</option>
+            <option value="Cancelada">Cancelada</option>
+          </select>
+          <select id="filtro-agenda-paciente" onchange="renderAgendaGeneral()" class="bg-slate-950 border border-slate-700 rounded-lg px-2.5 py-1.5 text-xs text-slate-100 focus:outline-none focus:border-sky-500">
+            <option value="todos">Todos los pacientes</option>
+          </select>
+          <div class="inline-flex rounded-lg border border-slate-700 overflow-hidden bg-slate-950">
+            <button type="button" id="btn-vista-semanal" onclick="cambiarModoVistaAgenda('semanal')" class="px-2.5 py-1.5 bg-sky-500 text-slate-950 font-bold text-xs transition">
+              <i class="fa-solid fa-table-columns mr-1"></i>Semana
+            </button>
+            <button type="button" id="btn-vista-lista" onclick="cambiarModoVistaAgenda('lista')" class="px-2.5 py-1.5 text-slate-300 hover:bg-slate-800 text-xs transition">
+              <i class="fa-solid fa-list mr-1"></i>Lista
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- CALENDARIO SEMANAL VISUAL (7 DÍAS CON HORARIOS) -->
+      <div id="vista-calendario-semanal" class="overflow-x-auto pb-2">
+        <div id="grid-semana-agenda" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-7 gap-2.5 min-w-0">
+          <!-- Se llena dinámicamente con JS -->
+        </div>
+      </div>
+
+      <!-- VISTA ALTERNATIVA EN LISTA (POR SI QUIERES VER TODAS LAS FECHAS) -->
+      <div id="contenedor-citas-agenda" class="hidden grid grid-cols-1 md:grid-cols-2 gap-3 text-xs">
+        <!-- Se llena dinámicamente con JS -->
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL SECUNDARIO: RESUMEN RÁPIDO DE CITA + GOOGLE MAPS -->
+  <div id="modal-detalle-cita" class="fixed inset-0 bg-slate-950/85 backdrop-blur-sm hidden flex justify-center items-center p-4 z-[60]">
+    <div class="bg-slate-800 border border-sky-500/40 rounded-2xl p-5 sm:p-6 max-w-md w-full shadow-2xl space-y-4">
+      <div class="flex justify-between items-start gap-3 border-b border-slate-700 pb-3">
+        <div>
+          <span id="det-cita-badge" class="inline-block text-[11px] font-semibold px-2.5 py-0.5 rounded-full border mb-1.5">Programada</span>
+          <h4 id="det-cita-paciente" class="text-lg font-bold text-teal-300 leading-tight">Nombre Paciente</h4>
+          <p id="det-cita-subinfo" class="text-xs text-slate-400 mt-0.5">Edad · Sexo · Teléfono</p>
+        </div>
+        <button type="button" onclick="cerrarModalDetalleCita()" class="text-slate-400 hover:text-slate-200 p-1">
+          <i class="fa-solid fa-xmark text-lg"></i>
+        </button>
+      </div>
+
+      <!-- HORARIO Y MOTIVO -->
+      <div class="bg-slate-900/80 border border-slate-700 rounded-xl p-3.5 space-y-2 text-xs">
+        <div class="flex items-center justify-between">
+          <span class="text-slate-400"><i class="fa-regular fa-calendar mr-1.5 text-sky-400"></i>Fecha:</span>
+          <span id="det-cita-fecha" class="font-bold text-slate-100 font-mono">--</span>
+        </div>
+        <div class="flex items-center justify-between">
+          <span class="text-slate-400"><i class="fa-regular fa-clock mr-1.5 text-sky-400"></i>Horario:</span>
+          <span id="det-cita-hora" class="font-bold text-sky-300 font-mono text-sm">--</span>
+        </div>
+        <div class="pt-1.5 border-t border-slate-800">
+          <p class="text-slate-400 mb-0.5">Motivo de consulta / visita:</p>
+          <p id="det-cita-motivo" class="text-slate-100 font-semibold">--</p>
+        </div>
+        <div id="det-cita-notas-box" class="hidden pt-1.5 border-t border-slate-800">
+          <p class="text-slate-400 mb-0.5">Notas / referencia:</p>
+          <p id="det-cita-notas" class="text-slate-300">--</p>
+        </div>
+      </div>
+
+      <!-- BLOQUE DE UBICACIÓN Y BOTÓN PARA ABRIR EN GOOGLE MAPS -->
+      <div class="bg-emerald-950/30 border border-emerald-500/40 rounded-xl p-3.5 space-y-2.5">
+        <div class="flex items-start gap-2.5">
+          <div class="bg-emerald-500/20 text-emerald-300 p-2 rounded-lg mt-0.5">
+            <i class="fa-solid fa-location-dot"></i>
+          </div>
+          <div class="min-w-0 flex-1">
+            <p class="text-xs font-bold text-emerald-300">Dirección / Ubicación del Paciente</p>
+            <p id="det-cita-direccion-texto" class="text-xs text-slate-200 break-words mt-0.5">Sin ubicación registrada</p>
+          </div>
+        </div>
+        <div id="det-cita-maps-accion"></div>
+      </div>
+
+      <!-- ESTADO Y ACCIONES RÁPIDAS -->
+      <div class="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-slate-700 text-xs">
         <div class="flex items-center gap-1.5">
           <label class="text-slate-400">Estado:</label>
-          <select id="filtro-agenda-estado" onchange="renderAgendaGeneral()" class="bg-slate-950 border border-slate-700 rounded-lg px-2.5 py-1.5 text-xs text-slate-100 focus:outline-none focus:border-sky-500">
-            <option value="todas">Todas</option>
+          <select id="det-cita-estado-select" onchange="cambiarEstadoDesdeDetalleCita(this.value)" class="bg-slate-950 border border-slate-700 rounded-lg px-2.5 py-1.5 text-xs text-slate-100 focus:outline-none focus:border-sky-500">
             <option value="Programada">Programada</option>
             <option value="Completada">Completada</option>
             <option value="Cancelada">Cancelada</option>
           </select>
         </div>
-        <div class="flex items-center gap-1.5">
-          <label class="text-slate-400">Paciente:</label>
-          <select id="filtro-agenda-paciente" onchange="renderAgendaGeneral()" class="bg-slate-950 border border-slate-700 rounded-lg px-2.5 py-1.5 text-xs text-slate-100 focus:outline-none focus:border-sky-500">
-            <option value="todos">Todos los pacientes</option>
-          </select>
+        <div class="flex items-center gap-2">
+          <button type="button" id="det-cita-btn-ir-hc" class="bg-teal-500/20 hover:bg-teal-500/30 text-teal-300 border border-teal-500/40 font-semibold px-3 py-1.5 rounded-lg transition">
+            <i class="fa-solid fa-folder-open mr-1"></i> Ver Ficha
+          </button>
+          <button type="button" id="det-cita-btn-eliminar" class="bg-rose-950/80 hover:bg-rose-900 text-rose-200 border border-rose-700/60 px-2.5 py-1.5 rounded-lg transition" title="Eliminar cita">
+            <i class="fa-solid fa-trash"></i>
+          </button>
         </div>
-        <button type="button" onclick="limpiarFiltrosAgenda()" class="bg-slate-800 hover:bg-slate-700 text-slate-300 border border-slate-600 px-3 py-1.5 rounded-lg text-xs transition ml-auto">
-          Limpiar filtros
-        </button>
-      </div>
-
-      <!-- LISTADO DE CITAS -->
-      <div id="contenedor-citas-agenda" class="grid grid-cols-1 md:grid-cols-2 gap-3 text-xs">
-        <div class="text-center text-slate-500 py-6 col-span-full">Cargando citas...</div>
       </div>
     </div>
   </div>
@@ -660,7 +762,7 @@
             <p class="font-bold uppercase tracking-wider text-sky-300">
               <i class="fa-solid fa-calendar-check mr-1"></i> Agendar Próxima Reconsulta (Opcional)
             </p>
-            <span class="text-[11px] text-slate-400">Si eliges fecha, se añadirá a la Agenda General</span>
+            <span class="text-[11px] text-slate-400">Si eliges fecha, se añadirá a la Agenda Semanal</span>
           </div>
           <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
             <div>
@@ -1141,6 +1243,10 @@
     let labsHCActuales = [];
     let labsConsultaActuales = [];
     let contextoLabsActivo = 'hc';
+    let inicioSemanaAgenda = obtenerLunesDeSemana(new Date());
+    let modoVistaAgenda = 'semanal'; // 'semanal' | 'lista'
+    let citaDetalleActivaId = null;
+
     const STORAGE_KEY_MENU_REF = 'control_tirzepatida_pauta_base_15d_v1';
     const DOSIS_ESTANDAR = ['2.5', '5.0', '7.5', '10.0', '12.5', '15.0'];
     const PAUTA_BASE_15_DIAS = {
@@ -1250,7 +1356,7 @@
       }
     ];
 
-    // --- GOOGLE MAPS HELPER ---
+    // --- GOOGLE MAPS HELPER (WEB + APP NATIVA DE MAPS) ---
     function normalizarMapsUrl(rawUrl) {
       if (!rawUrl) return '';
       const clean = String(rawUrl).trim();
@@ -1258,16 +1364,40 @@
       if (/^https?:\/\//i.test(clean)) return clean;
       return `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(clean)}`;
     }
-    function renderBotonMapsHTML(mapsUrl, compact = false) {
+    function renderBotonMapsHTML(mapsUrl, compact = false, textoCustom = null) {
       const url = normalizarMapsUrl(mapsUrl);
       if (!url) return '';
+      const label = textoCustom || 'Google Maps';
       const cls = compact
         ? 'inline-flex items-center gap-1 text-[11px] font-semibold text-emerald-300 hover:text-emerald-200 bg-emerald-500/15 hover:bg-emerald-500/25 border border-emerald-500/40 px-2 py-0.5 rounded-md transition'
-        : 'inline-flex items-center gap-1.5 text-xs font-semibold text-emerald-300 hover:text-emerald-200 bg-emerald-500/15 hover:bg-emerald-500/25 border border-emerald-500/40 px-2.5 py-1 rounded-lg transition';
-      return `<a href="${url}" target="_blank" rel="noopener noreferrer" class="${cls}" title="Abrir ubicación en Google Maps"><i class="fa-solid fa-location-dot"></i> Google Maps</a>`;
+        : 'inline-flex items-center justify-center gap-2 text-xs font-bold text-slate-950 bg-emerald-400 hover:bg-emerald-300 px-3.5 py-2 rounded-lg transition shadow';
+      return `<a href="${url}" target="_blank" rel="noopener noreferrer" class="${cls}" title="Abrir ubicación en la aplicación de Google Maps"><i class="fa-solid fa-location-dot"></i> ${label}</a>`;
     }
 
-    // --- AGENDA / CITAS EN SUPABASE ---
+    // --- HELPERS DE FECHAS PARA CALENDARIO SEMANAL ---
+    function obtenerLunesDeSemana(fechaBase) {
+      const d = new Date(fechaBase.getFullYear(), fechaBase.getMonth(), fechaBase.getDate());
+      const dia = d.getDay(); // 0 = Dom, 1 = Lun ... 6 = Sab
+      const diff = dia === 0 ? -6 : 1 - dia;
+      d.setDate(d.getDate() + diff);
+      return d;
+    }
+    function formatearFechaISO(dateObj) {
+      const y = dateObj.getFullYear();
+      const m = String(dateObj.getMonth() + 1).padStart(2, '0');
+      const d = String(dateObj.getDate()).padStart(2, '0');
+      return `${y}-${m}-${d}`;
+    }
+    function formatearFechaCortaES(dateObj) {
+      const meses = ['ene', 'feb', 'mar', 'abr', 'may', 'jun', 'jul', 'ago', 'sep', 'oct', 'nov', 'dic'];
+      return `${dateObj.getDate()} ${meses[dateObj.getMonth()]}`;
+    }
+    function formatearHoraCorta(horaStr) {
+      if (!horaStr) return 'Sin hora';
+      return String(horaStr).slice(0, 5);
+    }
+
+    // --- AGENDA SEMANAL / CITAS EN SUPABASE ---
     async function cargarCitas() {
       const { data, error } = await db
         .from('citas')
@@ -1309,20 +1439,49 @@
         selForm.value = pacienteActivoId;
       }
     }
+    function toggleFormularioNuevaCita() {
+      const form = document.getElementById('form-nueva-cita');
+      if (!form) return;
+      form.classList.toggle('hidden');
+    }
+    function cambiarSemanaAgenda(deltaSemanas) {
+      const nueva = new Date(inicioSemanaAgenda);
+      nueva.setDate(nueva.getDate() + deltaSemanas * 7);
+      inicioSemanaAgenda = nueva;
+      renderAgendaGeneral();
+    }
+    function irSemanaActualAgenda() {
+      inicioSemanaAgenda = obtenerLunesDeSemana(new Date());
+      renderAgendaGeneral();
+    }
+    function cambiarModoVistaAgenda(modo) {
+      modoVistaAgenda = modo;
+      const btnSem = document.getElementById('btn-vista-semanal');
+      const btnLis = document.getElementById('btn-vista-lista');
+      const boxSem = document.getElementById('vista-calendario-semanal');
+      const boxLis = document.getElementById('contenedor-citas-agenda');
+      if (modo === 'semanal') {
+        btnSem.className = 'px-2.5 py-1.5 bg-sky-500 text-slate-950 font-bold text-xs transition';
+        btnLis.className = 'px-2.5 py-1.5 text-slate-300 hover:bg-slate-800 text-xs transition';
+        boxSem.classList.remove('hidden');
+        boxLis.classList.add('hidden');
+      } else {
+        btnLis.className = 'px-2.5 py-1.5 bg-sky-500 text-slate-950 font-bold text-xs transition';
+        btnSem.className = 'px-2.5 py-1.5 text-slate-300 hover:bg-slate-800 text-xs transition';
+        boxLis.classList.remove('hidden');
+        boxSem.classList.add('hidden');
+      }
+      renderAgendaGeneral();
+    }
     function abrirModalAgenda(pacientePreseleccionado = null) {
       poblarSelectoresPacientesAgenda(pacientePreseleccionado);
       const fechaInput = document.getElementById('cita-fecha');
       if (fechaInput && !fechaInput.value) {
         fechaInput.valueAsDate = new Date();
       }
+      inicioSemanaAgenda = obtenerLunesDeSemana(new Date());
       renderAgendaGeneral();
       document.getElementById('modal-agenda').classList.remove('hidden');
-    }
-    function limpiarFiltrosAgenda() {
-      document.getElementById('filtro-agenda-fecha').value = '';
-      document.getElementById('filtro-agenda-estado').value = 'todas';
-      document.getElementById('filtro-agenda-paciente').value = 'todos';
-      renderAgendaGeneral();
     }
     async function crearCitaEnBD({ paciente_id, fecha, hora, motivo, notas }) {
       if (!paciente_id || !fecha) return null;
@@ -1343,6 +1502,11 @@
       citas.push(data || nueva);
       citas.sort((a, b) => (a.fecha || '').localeCompare(b.fecha || '') || (a.hora || '').localeCompare(b.hora || ''));
       actualizarBadgeCitas();
+      // Enfocar la semana de la cita recién creada
+      const partes = fecha.split('-').map(Number);
+      if (partes.length === 3) {
+        inicioSemanaAgenda = obtenerLunesDeSemana(new Date(partes[0], partes[1] - 1, partes[2]));
+      }
       renderAgendaGeneral();
       return data || nueva;
     }
@@ -1359,7 +1523,6 @@
       }
       const creada = await crearCitaEnBD({ paciente_id, fecha, hora, motivo, notas });
       if (creada) {
-        document.getElementById('cita-hora').value = '';
         document.getElementById('cita-motivo').value = 'Reconsulta de control';
         document.getElementById('cita-notas').value = '';
       }
@@ -1373,6 +1536,9 @@
       citas = citas.map(c => (c.id === citaId ? { ...c, estado: nuevoEstado } : c));
       actualizarBadgeCitas();
       renderAgendaGeneral();
+      if (citaDetalleActivaId === citaId) {
+        abrirDetalleCitaModal(citaId);
+      }
     }
     async function eliminarCita(citaId) {
       if (!citaId) return;
@@ -1383,68 +1549,206 @@
         return;
       }
       citas = citas.filter(c => c.id !== citaId);
+      if (citaDetalleActivaId === citaId) {
+        cerrarModalDetalleCita();
+      }
       actualizarBadgeCitas();
       renderAgendaGeneral();
     }
-    function renderAgendaGeneral() {
-      const cont = document.getElementById('contenedor-citas-agenda');
-      if (!cont) return;
-      const fFecha = document.getElementById('filtro-agenda-fecha')?.value || '';
-      const fEstado = document.getElementById('filtro-agenda-estado')?.value || 'todas';
-      const fPaciente = document.getElementById('filtro-agenda-paciente')?.value || 'todos';
-      const mapaPac = new Map(pacientes.map(p => [p.id, p]));
-      const filtradas = citas.filter(c => {
-        if (fFecha && c.fecha !== fFecha) return false;
-        if (fEstado !== 'todas' && c.estado !== fEstado) return false;
-        if (fPaciente !== 'todos' && c.paciente_id !== fPaciente) return false;
-        return true;
-      });
-      if (!filtradas.length) {
-        cont.innerHTML = `<div class="col-span-full text-center text-slate-500 py-8 border border-dashed border-slate-700 rounded-xl">No hay citas registradas con estos filtros.</div>`;
-        return;
-      }
+
+    function abrirDetalleCitaModal(citaId) {
+      const c = citas.find(item => item.id === citaId);
+      if (!c) return;
+      citaDetalleActivaId = citaId;
+      const pac = pacientes.find(p => p.id === c.paciente_id);
+
       const badgeStyles = {
         Programada: 'bg-sky-500/20 text-sky-300 border-sky-500/40',
         Completada: 'bg-emerald-500/20 text-emerald-300 border-emerald-500/40',
         Cancelada: 'bg-rose-500/20 text-rose-300 border-rose-500/40'
       };
-      cont.innerHTML = filtradas.map(c => {
-        const pac = mapaPac.get(c.paciente_id);
-        const nombrePac = pac ? pac.nombre : 'Paciente';
-        const stClass = badgeStyles[c.estado] || badgeStyles.Programada;
-        const mapsBtn = pac && pac.maps_url ? renderBotonMapsHTML(pac.maps_url, true) : '';
-        return `
-          <div class="bg-slate-900/80 border border-slate-700 rounded-xl p-3.5 flex flex-col justify-between gap-2.5">
-            <div class="space-y-1">
-              <div class="flex items-start justify-between gap-2">
-                <button type="button" onclick="cerrarModales(); seleccionarPaciente('${c.paciente_id}');" class="font-bold text-sm text-teal-300 hover:underline text-left">
-                  ${nombrePac}
-                </button>
-                <span class="text-[11px] font-semibold px-2 py-0.5 rounded-full border ${stClass}">${c.estado}</span>
+      const badgeEl = document.getElementById('det-cita-badge');
+      badgeEl.className = `inline-block text-[11px] font-semibold px-2.5 py-0.5 rounded-full border mb-1.5 ${badgeStyles[c.estado] || badgeStyles.Programada}`;
+      badgeEl.innerText = c.estado;
+
+      document.getElementById('det-cita-paciente').innerText = pac ? pac.nombre : 'Paciente';
+      document.getElementById('det-cita-subinfo').innerText = pac
+        ? `${pac.edad || '-'} años · ${pac.sexo || ''}${pac.telefono ? ' · Tel: ' + pac.telefono : ''}`
+        : 'Ficha de paciente';
+
+      document.getElementById('det-cita-fecha').innerText = c.fecha || '--';
+      document.getElementById('det-cita-hora').innerText = c.hora ? `${formatearHoraCorta(c.hora)} hrs` : 'Horario no definido';
+      document.getElementById('det-cita-motivo').innerText = c.motivo || 'Reconsulta de control';
+
+      const notasBox = document.getElementById('det-cita-notas-box');
+      if (c.notas && c.notas.trim()) {
+        document.getElementById('det-cita-notas').innerText = c.notas;
+        notasBox.classList.remove('hidden');
+      } else {
+        notasBox.classList.add('hidden');
+      }
+
+      const dirTextoEl = document.getElementById('det-cita-direccion-texto');
+      const mapsAccionEl = document.getElementById('det-cita-maps-accion');
+      if (pac && pac.maps_url && pac.maps_url.trim()) {
+        dirTextoEl.innerText = pac.maps_url.trim();
+        mapsAccionEl.innerHTML = renderBotonMapsHTML(pac.maps_url, false, 'Abrir en Google Maps');
+      } else {
+        dirTextoEl.innerText = 'Este paciente aún no tiene ubicación guardada en su Historia Clínica.';
+        mapsAccionEl.innerHTML = pac
+          ? `<button type="button" onclick="cerrarModalDetalleCita(); cerrarModales(); seleccionarPaciente('${pac.id}').then(() => abrirModalEditarPaciente());" class="inline-flex items-center gap-1.5 text-xs font-semibold text-amber-300 hover:text-amber-200 bg-amber-500/15 hover:bg-amber-500/25 border border-amber-500/40 px-3 py-1.5 rounded-lg transition"><i class="fa-solid fa-pen"></i> Añadir ubicación en Historia Clínica</button>`
+          : '';
+      }
+
+      document.getElementById('det-cita-estado-select').value = c.estado || 'Programada';
+      document.getElementById('det-cita-btn-ir-hc').onclick = () => {
+        cerrarModalDetalleCita();
+        cerrarModales();
+        if (c.paciente_id) seleccionarPaciente(c.paciente_id);
+      };
+      document.getElementById('det-cita-btn-eliminar').onclick = () => {
+        eliminarCita(c.id);
+      };
+
+      document.getElementById('modal-detalle-cita').classList.remove('hidden');
+    }
+
+    function cerrarModalDetalleCita() {
+      citaDetalleActivaId = null;
+      document.getElementById('modal-detalle-cita').classList.add('hidden');
+    }
+
+    function cambiarEstadoDesdeDetalleCita(nuevoEstado) {
+      if (!citaDetalleActivaId) return;
+      actualizarEstadoCita(citaDetalleActivaId, nuevoEstado);
+    }
+
+    function renderAgendaGeneral() {
+      const fEstado = document.getElementById('filtro-agenda-estado')?.value || 'todas';
+      const fPaciente = document.getElementById('filtro-agenda-paciente')?.value || 'todos';
+      const mapaPac = new Map(pacientes.map(p => [p.id, p]));
+
+      const filtradas = citas.filter(c => {
+        if (fEstado !== 'todas' && c.estado !== fEstado) return false;
+        if (fPaciente !== 'todos' && c.paciente_id !== fPaciente) return false;
+        return true;
+      });
+
+      // Actualizar etiqueta de rango semanal
+      const finSemana = new Date(inicioSemanaAgenda);
+      finSemana.setDate(finSemana.getDate() + 6);
+      const rangoEl = document.getElementById('agenda-rango-semana');
+      if (rangoEl) {
+        rangoEl.innerText = `${formatearFechaCortaES(inicioSemanaAgenda)} — ${formatearFechaCortaES(finSemana)} ${finSemana.getFullYear()}`;
+      }
+
+      // 1. RENDERIZAR VISTA SEMANAL (LUNES A DOMINGO)
+      const gridSemana = document.getElementById('grid-semana-agenda');
+      if (gridSemana) {
+        const nombresDias = ['Lunes', 'Martes', 'Miércoles', 'Jueves', 'Viernes', 'Sábado', 'Domingo'];
+        const hoyISO = formatearFechaISO(new Date());
+
+        const chipStyles = {
+          Programada: 'bg-sky-500/15 hover:bg-sky-500/25 border-sky-500/50 text-sky-100',
+          Completada: 'bg-emerald-500/15 hover:bg-emerald-500/25 border-emerald-500/50 text-emerald-100',
+          Cancelada: 'bg-rose-500/15 hover:bg-rose-500/25 border-rose-500/40 text-rose-200 opacity-75'
+        };
+
+        let columnasHTML = '';
+        for (let i = 0; i < 7; i++) {
+          const diaDate = new Date(inicioSemanaAgenda);
+          diaDate.setDate(diaDate.getDate() + i);
+          const diaISO = formatearFechaISO(diaDate);
+          const esHoy = diaISO === hoyISO;
+
+          const citasDia = filtradas
+            .filter(c => c.fecha === diaISO)
+            .sort((a, b) => (a.hora || '99:99').localeCompare(b.hora || '99:99'));
+
+          const tarjetasDia = citasDia.length
+            ? citasDia.map(c => {
+                const pac = mapaPac.get(c.paciente_id);
+                const nombrePac = pac ? pac.nombre : 'Paciente';
+                const tieneMaps = Boolean(pac && pac.maps_url && pac.maps_url.trim());
+                const chipCls = chipStyles[c.estado] || chipStyles.Programada;
+                return `
+                  <button type="button" onclick="abrirDetalleCitaModal('${c.id}')" class="w-full text-left p-2.5 rounded-lg border ${chipCls} transition shadow-sm space-y-1 group">
+                    <div class="flex items-center justify-between gap-1">
+                      <span class="font-mono text-[11px] font-bold px-1.5 py-0.5 rounded bg-slate-950/70 text-sky-300">
+                        <i class="fa-regular fa-clock mr-1"></i>${formatearHoraCorta(c.hora)}
+                      </span>
+                      ${tieneMaps
+                        ? '<span class="text-[11px] text-emerald-300" title="Tiene ubicación en Google Maps"><i class="fa-solid fa-location-dot"></i></span>'
+                        : '<span class="text-[10px] text-slate-500" title="Sin ubicación"><i class="fa-solid fa-location-dot"></i></span>'}
+                    </div>
+                    <p class="font-bold text-xs text-slate-100 truncate group-hover:text-teal-300 transition">${nombrePac}</p>
+                    <p class="text-[11px] text-slate-300 truncate">${c.motivo || 'Reconsulta'}</p>
+                  </button>
+                `;
+              }).join('')
+            : `<div class="text-center text-slate-600 text-[11px] py-6 border border-dashed border-slate-800 rounded-lg">Libre</div>`;
+
+          columnasHTML += `
+            <div class="bg-slate-900/75 border ${esHoy ? 'border-sky-400 ring-1 ring-sky-400/40' : 'border-slate-700/90'} rounded-xl p-2.5 flex flex-col gap-2 min-h-[220px]">
+              <div class="flex items-center justify-between border-b border-slate-800 pb-1.5">
+                <div>
+                  <p class="text-[11px] font-bold uppercase tracking-wider ${esHoy ? 'text-sky-300' : 'text-slate-400'}">${nombresDias[i]}</p>
+                  <p class="text-xs font-semibold ${esHoy ? 'text-white' : 'text-slate-200'}">${formatearFechaCortaES(diaDate)}</p>
+                </div>
+                ${esHoy
+                  ? '<span class="text-[10px] font-bold bg-sky-500 text-slate-950 px-1.5 py-0.5 rounded">HOY</span>'
+                  : `<span class="text-[11px] text-slate-500 font-mono">${citasDia.length || ''}</span>`}
               </div>
-              <p class="text-slate-200 font-mono">
-                <i class="fa-regular fa-calendar mr-1 text-sky-400"></i>${c.fecha}
-                ${c.hora ? `<span class="ml-2"><i class="fa-regular fa-clock mr-1 text-sky-400"></i>${c.hora}</span>` : ''}
-              </p>
-              <p class="text-slate-300"><strong>Motivo:</strong> ${c.motivo || 'Reconsulta de control'}</p>
-              ${c.notas ? `<p class="text-slate-400 text-[11px]">${c.notas}</p>` : ''}
-            </div>
-            <div class="flex items-center justify-between gap-2 pt-2 border-t border-slate-800">
-              <div>${mapsBtn}</div>
-              <div class="flex items-center gap-1.5">
-                <select onchange="actualizarEstadoCita('${c.id}', this.value)" class="bg-slate-950 border border-slate-700 rounded-lg px-2 py-1 text-[11px] text-slate-200 focus:outline-none focus:border-sky-500">
-                  <option value="Programada" ${c.estado === 'Programada' ? 'selected' : ''}>Programada</option>
-                  <option value="Completada" ${c.estado === 'Completada' ? 'selected' : ''}>Completada</option>
-                  <option value="Cancelada" ${c.estado === 'Cancelada' ? 'selected' : ''}>Cancelada</option>
-                </select>
-                <button type="button" onclick="eliminarCita('${c.id}')" class="bg-rose-950/70 hover:bg-rose-900 text-rose-200 px-2 py-1 rounded-lg border border-rose-700/60" title="Eliminar cita">
-                  <i class="fa-solid fa-trash"></i>
-                </button>
+              <div class="space-y-2 flex-1">
+                ${tarjetasDia}
               </div>
             </div>
-          </div>
-        `;
-      }).join('');
+          `;
+        }
+        gridSemana.innerHTML = columnasHTML;
+      }
+
+      // 2. RENDERIZAR VISTA EN LISTA (RESPALDO)
+      const contLista = document.getElementById('contenedor-citas-agenda');
+      if (contLista) {
+        if (!filtradas.length) {
+          contLista.innerHTML = `<div class="col-span-full text-center text-slate-500 py-8 border border-dashed border-slate-700 rounded-xl">No hay citas registradas con estos filtros.</div>`;
+        } else {
+          const badgeStyles = {
+            Programada: 'bg-sky-500/20 text-sky-300 border-sky-500/40',
+            Completada: 'bg-emerald-500/20 text-emerald-300 border-emerald-500/40',
+            Cancelada: 'bg-rose-500/20 text-rose-300 border-rose-500/40'
+          };
+          contLista.innerHTML = filtradas.map(c => {
+            const pac = mapaPac.get(c.paciente_id);
+            const nombrePac = pac ? pac.nombre : 'Paciente';
+            const stClass = badgeStyles[c.estado] || badgeStyles.Programada;
+            const mapsBtn = pac && pac.maps_url ? renderBotonMapsHTML(pac.maps_url, true, 'Google Maps') : '';
+            return `
+              <div onclick="abrirDetalleCitaModal('${c.id}')" class="bg-slate-900/80 hover:bg-slate-900 border border-slate-700 hover:border-sky-500/50 rounded-xl p-3.5 flex flex-col justify-between gap-2.5 cursor-pointer transition">
+                <div class="space-y-1">
+                  <div class="flex items-start justify-between gap-2">
+                    <span class="font-bold text-sm text-teal-300">${nombrePac}</span>
+                    <span class="text-[11px] font-semibold px-2 py-0.5 rounded-full border ${stClass}">${c.estado}</span>
+                  </div>
+                  <p class="text-slate-200 font-mono">
+                    <i class="fa-regular fa-calendar mr-1 text-sky-400"></i>${c.fecha}
+                    <span class="ml-2 text-sky-300 font-bold"><i class="fa-regular fa-clock mr-1"></i>${formatearHoraCorta(c.hora)}</span>
+                  </p>
+                  <p class="text-slate-300"><strong>Motivo:</strong> ${c.motivo || 'Reconsulta de control'}</p>
+                  ${c.notas ? `<p class="text-slate-400 text-[11px]">${c.notas}</p>` : ''}
+                </div>
+                <div class="flex items-center justify-between gap-2 pt-2 border-t border-slate-800" onclick="event.stopPropagation()">
+                  <div>${mapsBtn || '<span class="text-[11px] text-slate-500">Sin ubicación</span>'}</div>
+                  <button type="button" onclick="abrirDetalleCitaModal('${c.id}')" class="text-xs text-sky-300 hover:text-sky-200 font-semibold">
+                    Ver resumen →
+                  </button>
+                </div>
+              </div>
+            `;
+          }).join('');
+        }
+      }
     }
 
     function redondearGramos(val, paso = 5) {
@@ -1617,7 +1921,8 @@
         lineas.push(`  • Almuerzo: ${formatComida(item.almuerzo, 1.0, 1.0)}`);
         lineas.push(`  • Cena:     ${formatComida(item.cena, reflujo ? 0.75 : 0.85, reflujo ? 0.7 : 0.85)}`);
       });
-      const textoFinal = lineas.join('\n');
+      const textoFinal = lineas.join('
+');
       if (actualizarTextarea) {
         document.getElementById('pdf-dieta-extra-texto').value = textoFinal;
       }
@@ -2161,7 +2466,7 @@
       const p = pacientes.find(item => item.id === id);
       if (!p) return;
       document.getElementById('view-nombre').innerText = p.nombre;
-      document.getElementById('view-maps-btn').innerHTML = p.maps_url ? renderBotonMapsHTML(p.maps_url, false) : '';
+      document.getElementById('view-maps-btn').innerHTML = p.maps_url ? renderBotonMapsHTML(p.maps_url, false, 'Google Maps') : '';
       document.getElementById('view-detalles').innerText = `${p.edad || '-'} años | ${p.sexo || 'Sin especificar'} | Estatura: ${p.altura_cm} cm | Meta: ${p.peso_meta_kg} kg`;
       const hcBox = document.getElementById('view-hc-resumen');
       const ant = p.antecedentes_medicos || 'Sin antecedentes registrados';
@@ -2176,7 +2481,7 @@
         : '';
       const citasPacienteProg = citas.filter(c => c.paciente_id === p.id && c.estado === 'Programada');
       const citasHtml = citasPacienteProg.length
-        ? `<div class="text-sky-300"><strong>Próximas citas:</strong> ${citasPacienteProg.map(c => `${c.fecha}${c.hora ? ' ' + c.hora : ''} (${c.motivo || 'Reconsulta'})`).join(' · ')}</div>`
+        ? `<div class="text-sky-300"><strong>Próximas citas:</strong> ${citasPacienteProg.map(c => `${c.fecha}${c.hora ? ' ' + formatearHoraCorta(c.hora) : ''} (${c.motivo || 'Reconsulta'})`).join(' · ')}</div>`
         : '';
       hcBox.innerHTML = `
         <div><strong>HC:</strong> ${obj} · <strong>Perím. abd. inicial:</strong> ${perimIni}${icaIni.valor !== '-' ? ` (ICA ${icaIni.valor})` : ''} · <strong>Antecedentes:</strong> ${ant} · <strong>Alergias:</strong> ${aler}</div>
@@ -2378,7 +2683,6 @@
       const nextReconsultaHora = document.getElementById('c-reconsulta-hora')?.value || '';
       const nextReconsultaMotivo = document.getElementById('c-reconsulta-motivo')?.value || 'Reconsulta de control';
       const nextReconsultaNotas = document.getElementById('c-reconsulta-notas')?.value || '';
-
       const payload = {
         paciente_id: pacienteActivoId,
         fecha: document.getElementById('c-fecha').value,
@@ -2707,12 +3011,14 @@
     function cerrarModales() {
       editandoPacienteId = null;
       editandoConsultaId = null;
+      citaDetalleActivaId = null;
       document.getElementById('modal-paciente').classList.add('hidden');
       document.getElementById('modal-consulta').classList.add('hidden');
       document.getElementById('modal-laboratorios').classList.add('hidden');
       document.getElementById('modal-menu-referencial').classList.add('hidden');
       document.getElementById('modal-pdf-opciones').classList.add('hidden');
       document.getElementById('modal-agenda').classList.add('hidden');
+      document.getElementById('modal-detalle-cita').classList.add('hidden');
     }
   </script>
 </body>
