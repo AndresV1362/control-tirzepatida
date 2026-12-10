@@ -1921,8 +1921,7 @@
         lineas.push(`  • Almuerzo: ${formatComida(item.almuerzo, 1.0, 1.0)}`);
         lineas.push(`  • Cena:     ${formatComida(item.cena, reflujo ? 0.75 : 0.85, reflujo ? 0.7 : 0.85)}`);
       });
-      const textoFinal = lineas.join('
-');
+      const textoFinal = lineas.join('\n');
       if (actualizarTextarea) {
         document.getElementById('pdf-dieta-extra-texto').value = textoFinal;
       }
