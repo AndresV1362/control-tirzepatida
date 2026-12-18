@@ -75,17 +75,114 @@
 <body class="bg-slate-900 text-slate-100 min-h-screen font-sans">
   <!-- CREDENCIALES INTEGRADAS -->
   <script>
-    const SUPABASE_URL = 'https://eybamzpesowzyckazfes.supabase.co';
-    const SUPABASE_ANON_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImV5YmFtenBlc293enlja2F6ZmVzIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTY2NDE4OTcsImV4cCI6MjExMjIxNzg5N30.obb6pAbhEUKxKdPj21vYb65yOVLoyuPFpmtchiXarcU';
-    
-    const db = supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY, {
-      auth: {
-        persistSession: true,
-        autoRefreshToken: true,
-        detectSessionInUrl: true
-      }
+  const SUPABASE_URL = 'https://eybamzpesowzyckazfes.supabase.co';
+  const SUPABASE_ANON_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImV5YmFtenBlc293enlja2F6ZmVzIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTY2NDE4OTcsImV4cCI6MjExMjIxNzg5N30.obb6pAbhEUKxKdPj21vYb65yOVLoyuPFpmtchiXarcU';
+
+  const db = supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY, {
+    auth: {
+      persistSession: true,
+      autoRefreshToken: true,
+      detectSessionInUrl: true
+    }
+  });
+
+  function sanitizarPacienteParaIA(paciente = {}, extra = {}) {
+    return {
+      edad: paciente.edad ?? null,
+      sexo: paciente.sexo ?? null,
+      peso_kg: paciente.peso_actual ?? paciente.peso ?? null,
+      talla_cm: paciente.talla_cm ?? null,
+      dosis_tirzepatida_mg: paciente.dosis_actual ?? null,
+      ...extra,
+    };
+  }
+
+  async function llamarGeminiClinico(mode, payload) {
+    const { data, error } = await db.functions.invoke("gemini-clinico", {
+      body: { mode, payload },
     });
-  </script>
+
+    if (error) throw new Error(error.message || "Error al llamar a gemini-clinico");
+    if (!data?.ok) throw new Error(data?.error || "Respuesta inválida de Gemini");
+    return data.data;
+  }
+    function obtenerPacienteActivoSeguro() {
+      if (typeof pacienteActivoId !== "undefined" && Array.isArray(typeof pacientes !== "undefined" ? pacientes : null)) {
+        const encontrado = pacientes.find(item => item.id === pacienteActivoId);
+        if (encontrado) return encontrado;
+      }
+      if (typeof pacienteActual !== "undefined" && pacienteActual) return pacienteActual;
+      return window.pacienteActivo || {};
+    }
+
+    async function abrirModalAsistenteIA() {
+      const { data: { session } } = await db.auth.getSession();
+      if (!session) {
+        alert("Inicia sesión para usar el Asistente IA.");
+        return;
+      }
+
+      const p = obtenerPacienteActivoSeguro();
+      const ctxEl = document.getElementById("ia-asistente-contexto");
+      if (ctxEl) {
+        ctxEl.innerText = p?.edad || p?.peso_actual || p?.peso_inicial_kg
+          ? `Contexto sanitizado: ${p.sexo ?? "N/D"}, ${p.edad ?? "--"} años, ${p.peso_actual ?? p.peso_inicial_kg ?? "--"} kg`
+          : "Contexto: sin paciente activo seleccionado";
+      }
+
+      document.getElementById("modal-ia-asistente")?.classList.remove("hidden");
+    }
+
+    function cerrarModalAsistenteIA() {
+      document.getElementById("modal-ia-asistente")?.classList.add("hidden");
+    }
+
+    async function consultarAsistenteIA() {
+      const input = document.getElementById("ia-asistente-pregunta");
+      const btn = document.getElementById("btn-ia-asistente-enviar");
+      const estado = document.getElementById("ia-asistente-estado");
+      const salida = document.getElementById("ia-asistente-respuesta");
+
+      const pregunta = input?.value.trim();
+      if (!pregunta) {
+        alert("Escribe una consulta antes de enviar.");
+        return;
+      }
+
+      if (btn) btn.disabled = true;
+      if (estado) estado.innerText = "Consultando a Gemini...";
+      if (salida) salida.innerText = "Pensando...";
+
+      try {
+        const p = obtenerPacienteActivoSeguro();
+        const ultimaConsulta = Array.isArray(typeof consultas !== "undefined" ? consultas : null) && consultas.length
+          ? consultas[consultas.length - 1]
+          : null;
+
+        const pesoActualIA = ultimaConsulta?.peso_kg ?? p.peso_actual ?? p.peso_inicial_kg ?? null;
+      const payload = {
+        pregunta,
+        contexto: sanitizarPacienteParaIA(p, {
+          peso_actual: pesoActualIA,
+          peso_kg: pesoActualIA,
+          dosis_tirzepatida_mg: ultimaConsulta ? formatearDosisMostrar(ultimaConsulta) : (p.dosis_inicial_mg ?? null),
+          antecedentes: p.antecedentes_medicos ?? null,
+          alergias: p.alergias_medicamentos ?? null,
+        }),
+      };
+
+        const res = await llamarGeminiClinico("asistente", payload);
+        if (salida) salida.innerText = res?.respuesta || "Sin respuesta de texto.";
+        if (estado) estado.innerText = "Respuesta recibida — validar en consulta.";
+      } catch (err) {
+        if (salida) salida.innerText = `Error: ${err.message}`;
+        if (estado) estado.innerText = "Revisa la sesión o el log de la función.";
+      } finally {
+        if (btn) btn.disabled = false;
+      }
+    }
+</script>
+  
 
   <!-- PANTALLA DE INICIO DE SESIÓN -->
   <div id="auth-screen" class="min-h-screen flex items-center justify-center p-4 bg-slate-950">
@@ -142,6 +239,15 @@
             <span id="nav-user-email">Sesión activa</span>
           </p>
         </div>
+        <!-- BOTÓN FLOTANTE: ASISTENTE CLÍNICO IA -->
+        <button
+          id="btn-ia-flotante-toggle"
+          type="button"
+          onclick="abrirModalAsistenteIA()"
+          class="fixed bottom-5 right-5 z-40 bg-teal-600 hover:bg-teal-500 text-white font-semibold px-4 py-2.5 rounded-full shadow-xl flex items-center gap-2 text-xs transition"
+        >
+          <i class="fa-solid fa-stethoscope"></i> Asistente IA
+        </button>
       </div>
       
       <div class="flex items-center gap-2 flex-wrap">
@@ -157,6 +263,9 @@
         </button>
         <button type="button" onclick="abrirModalNuevoPaciente()" class="bg-teal-500 hover:bg-teal-400 text-slate-950 font-semibold px-3 py-1.5 rounded-lg text-xs sm:text-sm flex items-center gap-2 transition">
           <i class="fa-solid fa-user-plus"></i> <span class="hidden md:inline">Historia Clínica / Nuevo Paciente</span>
+        </button>
+        <button id="btn-ia-asistente-toggle" type="button" onclick="abrirModalAsistenteIA()" class="bg-teal-500/20 hover:bg-teal-500/30 text-teal-200 border border-teal-500/40 font-semibold px-3 py-1.5 rounded-lg text-xs sm:text-sm flex items-center gap-2 transition">
+          <i class="fa-solid fa-stethoscope"></i> <span>Asistente IA</span>
         </button>
         <button type="button" onclick="cerrarSesion()" class="bg-slate-700 hover:bg-rose-900/80 text-slate-200 hover:text-rose-100 border border-slate-600 font-semibold px-3 py-1.5 rounded-lg text-xs sm:text-sm flex items-center gap-1.5 transition" title="Cerrar sesión">
           <i class="fa-solid fa-right-from-bracket"></i> <span class="hidden sm:inline">Salir</span>
@@ -430,7 +539,51 @@
       </div>
     </div>
   </div>
-
+<!-- MODAL: ASISTENTE CLÍNICO IA -->
+  <div id="modal-ia-asistente" class="fixed inset-0 bg-slate-950/85 backdrop-blur-sm hidden flex justify-center items-center p-4 z-[70] overflow-y-auto">
+    <div class="bg-slate-800 border border-teal-500/40 rounded-2xl p-5 sm:p-6 max-w-2xl w-full shadow-2xl space-y-4">
+      <div class="flex justify-between items-start gap-3 border-b border-slate-700 pb-3">
+        <div>
+          <h3 class="text-lg font-bold text-teal-300 flex items-center gap-2">
+            <i class="fa-solid fa-stethoscope"></i> Asistente Clínico IA (Gemini)
+          </h3>
+          <p id="ia-asistente-contexto" class="text-xs text-slate-400 mt-0.5">Contexto: sin paciente activo seleccionado</p>
+        </div>
+        <button type="button" onclick="cerrarModalAsistenteIA()" class="text-slate-400 hover:text-slate-200 p-1">
+          <i class="fa-solid fa-xmark text-lg"></i>
+        </button>
+      </div>
+      <div class="space-y-3 text-xs">
+        <div>
+          <label for="ia-asistente-pregunta" class="block text-slate-300 font-semibold mb-1">Consulta clínica o de seguimiento</label>
+          <textarea
+            id="ia-asistente-pregunta"
+            rows="3"
+            placeholder="Ej. Paciente con náuseas leves tras subir a 5 mg, ¿qué ajustes dietéticos y de hidratación recomiendas evaluar?"
+            class="w-full bg-slate-900 border border-slate-700 rounded-lg p-2.5 text-xs text-slate-100 focus:outline-none focus:border-teal-500"
+          ></textarea>
+        </div>
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <span id="ia-asistente-estado" class="text-[11px] text-slate-400">Listo para consultar. No incluyas nombres ni datos identificatorios.</span>
+          <div class="flex gap-2">
+            <button type="button" onclick="cerrarModalAsistenteIA()" class="px-3 py-1.5 rounded-lg text-slate-400 hover:text-slate-200 font-semibold">Cerrar</button>
+            <button
+              id="btn-ia-asistente-enviar"
+              type="button"
+              onclick="consultarAsistenteIA()"
+              class="bg-teal-500 hover:bg-teal-400 disabled:opacity-50 text-slate-950 font-bold px-4 py-1.5 rounded-lg transition flex items-center gap-1.5"
+            >
+              <i class="fa-solid fa-paper-plane"></i> Consultar IA
+            </button>
+          </div>
+        </div>
+        <div class="bg-slate-900/80 border border-slate-700 rounded-xl p-3.5 space-y-1.5">
+          <p class="text-[11px] font-bold uppercase tracking-wider text-teal-300">Respuesta</p>
+          <div id="ia-asistente-respuesta" class="text-xs text-slate-200 whitespace-pre-line leading-relaxed min-h-[80px]">Escribe una pregunta y presiona "Consultar IA".</div>
+        </div>
+      </div>
+    </div>
+  </div>
   <!-- MODAL: AGENDA SEMANAL Y GENERAL DE CITAS -->
   <div id="modal-agenda" class="fixed inset-0 bg-slate-950/85 backdrop-blur-sm hidden flex justify-center items-center p-2 sm:p-4 z-50 overflow-y-auto">
     <div class="bg-slate-800 rounded-2xl p-4 sm:p-6 border border-slate-700 max-w-6xl w-full shadow-2xl my-4 max-h-[94vh] overflow-y-auto space-y-4">
@@ -1112,26 +1265,48 @@
         </div>
 
         <div class="bg-slate-900/60 p-3.5 rounded-lg border border-slate-700/80 space-y-2.5">
-          <p class="text-xs font-bold uppercase tracking-wider text-teal-300">Evolución Clínica en Formato SOAP</p>
-          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-            <div>
-              <label class="block text-xs font-semibold text-slate-300 mb-1">S — Subjetivo</label>
-              <textarea id="c-soap-s" rows="2" placeholder="Síntomas referidos, apetito, saciedad, tolerancia..." class="w-full bg-slate-900 border border-slate-700 rounded-lg p-2 text-xs text-slate-100 focus:outline-none focus:border-teal-500"></textarea>
-            </div>
-            <div>
-              <label class="block text-xs font-semibold text-slate-300 mb-1">O — Objetivo</label>
-              <textarea id="c-soap-o" rows="2" placeholder="Peso, cintura/cadera, PA, signos vitales, laboratorios..." class="w-full bg-slate-900 border border-slate-700 rounded-lg p-2 text-xs text-slate-100 focus:outline-none focus:border-teal-500"></textarea>
-            </div>
-            <div>
-              <label class="block text-xs font-semibold text-slate-300 mb-1">A — Análisis</label>
-              <textarea id="c-soap-a" rows="2" placeholder="Respuesta al tratamiento, evolución metabólica, tolerancia..." class="w-full bg-slate-900 border border-slate-700 rounded-lg p-2 text-xs text-slate-100 focus:outline-none focus:border-teal-500"></textarea>
-            </div>
-            <div>
-              <label class="block text-xs font-semibold text-slate-300 mb-1">P — Plan</label>
-              <textarea id="c-soap-p" rows="2" placeholder="Ajuste o mantenimiento de dosis/microdosis, dieta, próxima cita..." class="w-full bg-slate-900 border border-slate-700 rounded-lg p-2 text-xs text-slate-100 focus:outline-none focus:border-teal-500"></textarea>
-            </div>
-          </div>
-        </div>
+  <div class="flex flex-wrap items-center justify-between gap-2">
+    <p class="text-xs font-bold uppercase tracking-wider text-teal-300">Evolución Clínica en Formato SOAP</p>
+    <button
+      id="btn-ia-soap"
+      type="button"
+      class="px-2.5 py-1 rounded-lg bg-teal-600 hover:bg-teal-500 disabled:opacity-50 text-white text-xs font-semibold transition"
+    >
+      Redactar SOAP con IA
+    </button>
+  </div>
+
+  <div>
+    <label for="c-soap-notas-rapidas" class="block text-xs font-semibold text-slate-300 mb-1">
+      Notas rápidas para generar borrador SOAP
+    </label>
+    <textarea
+      id="c-soap-notas-rapidas"
+      rows="2"
+      placeholder="Ej. Toleró 5 mg sin náuseas, bajó 1.2 kg, PA 120/80, refiere leve estreñimiento..."
+      class="w-full bg-slate-900 border border-slate-700 rounded-lg p-2 text-xs text-slate-100 focus:outline-none focus:border-teal-500"
+    ></textarea>
+  </div>
+
+  <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+    <div>
+      <label class="block text-xs font-semibold text-slate-300 mb-1">S — Subjetivo</label>
+      <textarea id="c-soap-s" rows="2" placeholder="Síntomas referidos, apetito, saciedad, tolerancia..." class="w-full bg-slate-900 border border-slate-700 rounded-lg p-2 text-xs text-slate-100 focus:outline-none focus:border-teal-500"></textarea>
+    </div>
+    <div>
+      <label class="block text-xs font-semibold text-slate-300 mb-1">O — Objetivo</label>
+      <textarea id="c-soap-o" rows="2" placeholder="Peso, cintura/cadera, PA, signos vitales, laboratorios..." class="w-full bg-slate-900 border border-slate-700 rounded-lg p-2 text-xs text-slate-100 focus:outline-none focus:border-teal-500"></textarea>
+    </div>
+    <div>
+      <label class="block text-xs font-semibold text-slate-300 mb-1">A — Análisis</label>
+      <textarea id="c-soap-a" rows="2" placeholder="Respuesta al tratamiento, evolución metabólica, tolerancia..." class="w-full bg-slate-900 border border-slate-700 rounded-lg p-2 text-xs text-slate-100 focus:outline-none focus:border-teal-500"></textarea>
+    </div>
+    <div>
+      <label class="block text-xs font-semibold text-slate-300 mb-1">P — Plan</label>
+      <textarea id="c-soap-p" rows="2" placeholder="Ajuste o mantenimiento de dosis/microdosis, dieta, próxima cita..." class="w-full bg-slate-900 border border-slate-700 rounded-lg p-2 text-xs text-slate-100 focus:outline-none focus:border-teal-500"></textarea>
+    </div>
+  </div>
+</div>
 
         <div class="bg-sky-950/25 p-3.5 rounded-lg border border-sky-500/40 space-y-2.5 text-xs">
           <div class="flex items-center justify-between">
@@ -1268,8 +1443,7 @@
       </div>
     </div>
   </div>
-
-  <!-- MODAL: DIETA PERSONALIZADA DE 15 DÍAS (1 PACIENTE) Y EXPORTACIÓN PDF -->
+<!-- MODAL: DIETA PERSONALIZADA DE 15 DÍAS (1 PACIENTE) Y EXPORTACIÓN PDF -->
   <div id="modal-pdf-opciones" class="fixed inset-0 bg-slate-950/80 backdrop-blur-sm hidden flex justify-center items-center p-4 z-50 overflow-y-auto">
     <div class="bg-slate-800 rounded-xl p-6 border border-slate-700 max-w-4xl w-full shadow-2xl my-8 max-h-[90vh] overflow-y-auto">
       <div class="flex justify-between items-center border-b border-slate-700 pb-3 mb-4">
@@ -1291,10 +1465,16 @@
               </p>
               <p id="dieta-calc-resumen-parametros" class="text-[11px] text-slate-400 mt-0.5"></p>
             </div>
-            <button type="button" onclick="recalcularDietaPersonalizadaPaciente(true)" class="bg-teal-500 hover:bg-teal-400 text-slate-950 font-bold px-3 py-1.5 rounded-lg text-xs flex items-center gap-1.5 transition">
-              <i class="fa-solid fa-rotate"></i> Recalcular Plan
-            </button>
+            <div class="flex flex-wrap items-center gap-2">
+              <button type="button" onclick="recalcularDietaPersonalizadaPaciente(true)" class="bg-teal-500 hover:bg-teal-400 text-slate-950 font-bold px-3 py-1.5 rounded-lg text-xs flex items-center gap-1.5 transition">
+                <i class="fa-solid fa-rotate"></i> Recalcular Plan
+              </button>
+              <button id="btn-ia-menu-15d" type="button" onclick="generarMenuIAEnModal()" class="bg-indigo-600 hover:bg-indigo-500 disabled:opacity-50 text-white font-bold px-3 py-1.5 rounded-lg text-xs flex items-center gap-1.5 transition">
+                <i class="fa-solid fa-wand-magic-sparkles"></i> Menú 15d con IA
+              </button>
+            </div>
           </div>
+          <p id="ia-menu-estado" class="text-[11px] text-indigo-300"></p>
           <!-- RESUMEN TÉCNICO SOLO PARA EL MÉDICO -->
           <div id="medico-macros-resumen" class="bg-indigo-950/40 border border-indigo-500/40 rounded-lg p-2.5 text-[11px] text-indigo-200 flex flex-wrap items-center justify-between gap-2">
             <span><i class="fa-solid fa-user-doctor mr-1.5 text-indigo-400"></i><strong>Vista Médico:</strong> <span id="medico-macros-valores">--</span></span>
@@ -1503,6 +1683,7 @@
       <div id="pdf-labs-box" class="hidden mb-5 p-3.5 bg-slate-50 rounded-xl border border-slate-200 pdf-avoid-break">
         <h3 class="font-bold text-xs text-slate-800 uppercase tracking-wide mb-1.5">Laboratorios Registrados</h3>
         <ul id="pdf-labs-lista" class="list-disc pl-5 text-xs space-y-1 text-slate-700"></ul>
+        <div id="pdf-labs-ia-resumen" class="mt-2 text-xs text-slate-700"></div>
       </div>
       <div class="mb-5 pdf-avoid-break">
         <h3 class="font-bold text-sm text-teal-900 uppercase tracking-wide mb-2">Recomendaciones Médicas</h3>
@@ -2122,22 +2303,33 @@ const BIO_FIELDS = [
       }
     ];
 
-    // --- GOOGLE MAPS HELPER ---
+   // --- GOOGLE MAPS HELPER ---
     function normalizarMapsUrl(rawUrl) {
-      if (!rawUrl) return '';
-      const clean = String(rawUrl).trim();
-      if (!clean) return '';
-      if (/^https?:\/\//i.test(clean)) return clean;
-      return `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(clean)}`;
+  if (!rawUrl) return '';
+  const clean = String(rawUrl).trim();
+  if (!clean) return '';
+  if (/^https?:\/\//i.test(clean)) return clean;
+  if (/^[a-z0-9+.-]+:/i.test(clean)) return '';
+  return `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(clean)}`;
+}
+    function escapeHTML(str) {
+      return String(str ?? '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
     }
+
     function renderBotonMapsHTML(mapsUrl, compact = false, textoCustom = null) {
       const url = normalizarMapsUrl(mapsUrl);
       if (!url) return '';
-      const label = textoCustom || 'Google Maps';
+      const safeUrl = escapeHTML(url);
+      const label = escapeHTML(textoCustom || 'Google Maps');
       const cls = compact
         ? 'inline-flex items-center gap-1 text-[11px] font-semibold text-emerald-300 hover:text-emerald-200 bg-emerald-500/15 hover:bg-emerald-500/25 border border-emerald-500/40 px-2 py-0.5 rounded-md transition'
         : 'inline-flex items-center justify-center gap-2 text-xs font-bold text-slate-950 bg-emerald-400 hover:bg-emerald-300 px-3.5 py-2 rounded-lg transition shadow';
-      return `<a href="${url}" target="_blank" rel="noopener noreferrer" class="${cls}" title="Abrir ubicación en Google Maps"><i class="fa-solid fa-location-dot"></i> ${label}</a>`;
+      return `<a href="${safeUrl}" target="_blank" rel="noopener noreferrer" class="${cls}" title="Abrir ubicación en Google Maps"><i class="fa-solid fa-location-dot"></i> ${label}</a>`;
     }
 
     // --- HELPERS DE FECHAS ---
@@ -2424,8 +2616,8 @@ const BIO_FIELDS = [
                         ? '<span class="text-[11px] text-emerald-300" title="Tiene ubicación en Google Maps"><i class="fa-solid fa-location-dot"></i></span>'
                         : '<span class="text-[10px] text-slate-500" title="Sin ubicación"><i class="fa-solid fa-location-dot"></i></span>'}
                     </div>
-                    <p class="font-bold text-xs text-slate-100 truncate group-hover:text-teal-300 transition">${nombrePac}</p>
-                    <p class="text-[11px] text-slate-300 truncate">${c.motivo || 'Reconsulta'}</p>
+                    <p class="font-bold text-xs text-slate-100 truncate group-hover:text-teal-300 transition">${escapeHTML(nombrePac)}</p>
+                    <p class="text-[11px] text-slate-300 truncate">${escapeHTML(c.motivo || 'Reconsulta')}</p>
                   </button>
                 `;
               }).join('')
@@ -2468,15 +2660,15 @@ const BIO_FIELDS = [
               <div onclick="abrirDetalleCitaModal('${c.id}')" class="bg-slate-900/80 hover:bg-slate-900 border border-slate-700 hover:border-sky-500/50 rounded-xl p-3.5 flex flex-col justify-between gap-2.5 cursor-pointer transition">
                 <div class="space-y-1">
                   <div class="flex items-start justify-between gap-2">
-                    <span class="font-bold text-sm text-teal-300">${nombrePac}</span>
+                    <span class="font-bold text-sm text-teal-300">${escapeHTML(nombrePac)}</span>
                     <span class="text-[11px] font-semibold px-2 py-0.5 rounded-full border ${stClass}">${c.estado}</span>
                   </div>
                   <p class="text-slate-200 font-mono">
                     <i class="fa-regular fa-calendar mr-1 text-sky-400"></i>${c.fecha}
                     <span class="ml-2 text-sky-300 font-bold"><i class="fa-regular fa-clock mr-1"></i>${formatearHoraCorta(c.hora)}</span>
                   </p>
-                  <p class="text-slate-300"><strong>Motivo:</strong> ${c.motivo || 'Reconsulta de control'}</p>
-                  ${c.notas ? `<p class="text-slate-400 text-[11px]">${c.notas}</p>` : ''}
+                  <p class="text-slate-300"><strong>Motivo:</strong> ${escapeHTML(c.motivo || 'Reconsulta')}</p>
+                  ${c.notas ? `<p class="text-slate-400 text-[11px]">${escapeHTML(c.notas)}</p>` : ''}
                 </div>
                 <div class="flex items-center justify-between gap-2 pt-2 border-t border-slate-800" onclick="event.stopPropagation()">
                   <div>${mapsBtn || '<span class="text-[11px] text-slate-500">Sin ubicación</span>'}</div>
@@ -2555,24 +2747,24 @@ const BIO_FIELDS = [
         return diasItems.map(d => `
           <div class="border border-slate-300 rounded-xl overflow-hidden pdf-avoid-break bg-white shadow-sm">
             <div class="bg-teal-700 text-white px-3.5 py-1.5 flex justify-between items-center">
-              <span class="font-bold text-xs tracking-wide">DÍA ${d.dia}</span>
+              <span class="font-bold text-xs tracking-wide">DÍA ${escapeHTML(d.dia)}</span>
               <span class="text-[10px] text-teal-100">Plan Individual · La Paz</span>
             </div>
             <div class="p-3 grid grid-cols-1 sm:grid-cols-3 gap-2.5 text-xs">
               <div class="bg-amber-50/60 border border-amber-200/80 rounded-lg p-2.5">
                 <p class="font-bold text-amber-900 text-[11px] uppercase mb-0.5">☀️ Desayuno</p>
-                <p class="font-bold text-slate-900 mb-1">${d.desayuno.titulo}</p>
-                <p class="text-slate-700 leading-snug">${d.desayuno.descripcionLimpia}</p>
+                <p class="font-bold text-slate-900 mb-1">${escapeHTML(d.desayuno.titulo)}</p>
+                <p class="text-slate-700 leading-snug">${escapeHTML(d.desayuno.descripcionLimpia)}</p>
               </div>
               <div class="bg-teal-50/60 border border-teal-200/80 rounded-lg p-2.5">
                 <p class="font-bold text-teal-900 text-[11px] uppercase mb-0.5">🍽️ Almuerzo</p>
-                <p class="font-bold text-slate-900 mb-1">${d.almuerzo.titulo}</p>
-                <p class="text-slate-700 leading-snug">${d.almuerzo.descripcionLimpia}</p>
+                <p class="font-bold text-slate-900 mb-1">${escapeHTML(d.almuerzo.titulo)}</p>
+                <p class="text-slate-700 leading-snug">${escapeHTML(d.almuerzo.descripcionLimpia)}</p>
               </div>
               <div class="bg-indigo-50/50 border border-indigo-200/80 rounded-lg p-2.5">
                 <p class="font-bold text-indigo-950 text-[11px] uppercase mb-0.5">🌙 Cena</p>
-                <p class="font-bold text-slate-900 mb-1">${d.cena.titulo}</p>
-                <p class="text-slate-700 leading-snug">${d.cena.descripcionLimpia}</p>
+                <p class="font-bold text-slate-900 mb-1">${escapeHTML(d.cena.titulo)}</p>
+                <p class="text-slate-700 leading-snug">${escapeHTML(d.cena.descripcionLimpia)}</p>
               </div>
             </div>
           </div>
@@ -2581,21 +2773,21 @@ const BIO_FIELDS = [
       return diasItems.map(d => `
         <div class="bg-slate-900 border border-slate-700 rounded-lg p-2.5 space-y-1.5 text-xs">
           <div class="flex justify-between items-center border-b border-slate-800 pb-1">
-            <span class="font-bold text-teal-300">DÍA ${d.dia}</span>
+            <span class="font-bold text-teal-300">DÍA ${escapeHTML(d.dia)}</span>
             <span class="text-[10px] text-slate-400">Sin porcentajes ni gramos de macros</span>
           </div>
           <div class="grid grid-cols-1 md:grid-cols-3 gap-2 text-[11px]">
             <div class="bg-slate-950/70 p-2 rounded border border-slate-800">
-              <p class="text-amber-300 font-semibold">☀️ Desayuno: ${d.desayuno.titulo}</p>
-              <p class="text-slate-300 mt-0.5">${d.desayuno.descripcionLimpia}</p>
+              <p class="text-amber-300 font-semibold">☀️ Desayuno: ${escapeHTML(d.desayuno.titulo)}</p>
+              <p class="text-slate-300 mt-0.5">${escapeHTML(d.desayuno.descripcionLimpia)}</p>
             </div>
             <div class="bg-slate-950/70 p-2 rounded border border-slate-800">
-              <p class="text-teal-300 font-semibold">🍽️ Almuerzo: ${d.almuerzo.titulo}</p>
-              <p class="text-slate-300 mt-0.5">${d.almuerzo.descripcionLimpia}</p>
+              <p class="text-teal-300 font-semibold">🍽️ Almuerzo: ${escapeHTML(d.almuerzo.titulo)}</p>
+              <p class="text-slate-300 mt-0.5">${escapeHTML(d.almuerzo.descripcionLimpia)}</p>
             </div>
             <div class="bg-slate-950/70 p-2 rounded border border-slate-800">
-              <p class="text-indigo-300 font-semibold">🌙 Cena: ${d.cena.titulo}</p>
-              <p class="text-slate-300 mt-0.5">${d.cena.descripcionLimpia}</p>
+              <p class="text-indigo-300 font-semibold">🌙 Cena: ${escapeHTML(d.cena.titulo)}</p>
+              <p class="text-slate-300 mt-0.5">${escapeHTML(d.cena.descripcionLimpia)}</p>
             </div>
           </div>
         </div>
@@ -3149,7 +3341,7 @@ const BIO_FIELDS = [
       renderListaLabsModal();
       renderPreviewsLabs();
     }
-    function renderListaLabsModal() {
+   function renderListaLabsModal() {
       const arr = getLabsActivosArray();
       const container = document.getElementById('lista-labs-items');
       if (!arr.length) {
@@ -3159,8 +3351,8 @@ const BIO_FIELDS = [
       container.innerHTML = arr.map(l => `
         <div class="bg-slate-900 border border-slate-700 rounded-lg p-2.5 flex items-center justify-between gap-2">
           <div>
-            <p class="font-semibold text-indigo-300">${l.nombre}: <span class="text-slate-100">${l.valor}</span></p>
-            <p class="text-[11px] text-slate-400">Fecha: <strong>${l.fecha}</strong>${l.nota ? ' · ' + l.nota : ''}</p>
+            <p class="font-semibold text-indigo-300">${escapeHTML(l.nombre)}: <span class="text-slate-100">${escapeHTML(l.valor)}</span></p>
+            <p class="text-[11px] text-slate-400">Fecha: <strong>${escapeHTML(l.fecha)}</strong>${l.nota ? ' · ' + escapeHTML(l.nota) : ''}</p>
           </div>
           <button type="button" onclick="eliminarLaboratorioItem('${l.id}')" class="text-rose-400 hover:text-rose-300 px-2 py-1 rounded hover:bg-slate-800" title="Quitar examen">
             <i class="fa-solid fa-trash"></i>
@@ -3283,7 +3475,7 @@ const BIO_FIELDS = [
         return `
           <div onclick="seleccionarPaciente('${p.id}')" class="p-3 rounded-lg border cursor-pointer transition flex justify-between items-center ${isSelected ? 'bg-teal-950/60 border-teal-500' : 'bg-slate-900 border-slate-700 hover:border-slate-500'}">
             <div class="min-w-0 pr-2">
-              <p class="font-semibold text-sm truncate ${isSelected ? 'text-teal-300' : 'text-slate-200'}">${p.nombre}${mapsMini}</p>
+              <p class="font-semibold text-sm truncate ${isSelected ? 'text-teal-300' : 'text-slate-200'}">${escapeHTML(p.nombre)}${mapsMini}</p>
               <p class="text-xs text-slate-400 truncate">${p.edad} años · ${p.sexo} · Meta: ${p.peso_meta_kg} kg</p>
             </div>
             <i class="fa-solid fa-chevron-right text-xs text-slate-500 shrink-0"></i>
@@ -3355,7 +3547,8 @@ const BIO_FIELDS = [
         .from('consultas')
         .select('*')
         .eq('paciente_id', pacienteId)
-        .order('fecha', { ascending: true });
+        .order('fecha', { ascending: true })
+.order('created_at', { ascending: true });
       if (error) {
         console.error('Error al cargar consultas:', error);
         return;
@@ -3391,6 +3584,7 @@ const BIO_FIELDS = [
       document.getElementById('modal-paciente-subtitulo').innerText = 'Pre-consulta (Datos + Seguridad) y Consulta (Laboratorios + Antropometría/EF).';
       document.getElementById('btn-submit-paciente').innerText = 'Guardar Historia y Añadir Paciente';
       labsHCActuales = [];
+      cargarBioimpedancia('hc', null);
       renderPreviewsLabs();
       toggleApartadoFemenino();
       toggleDetalleAnticonceptivo();
@@ -3425,6 +3619,10 @@ const BIO_FIELDS = [
       document.getElementById('p-medicacion').value = p.medicacion_actual || '';
       document.getElementById('p-dosis-inicial').value = p.dosis_inicial_mg ?? 2.5;
       document.getElementById('p-objetivo').value = p.objetivo_clinico || '';
+      const objTxt = (p.objetivo_clinico || '').toLowerCase();
+document.querySelectorAll('.obj-principal-cb').forEach(cb => {
+  cb.checked = objTxt.includes((cb.value || '').toLowerCase());
+});
       document.getElementById('p-hallazgos-ef').value = p.hallazgos_examen_fisico || '';
       document.getElementById('p-creatinina-calc').value = '';
       document.getElementById('p-lab-glucosa').value = '';
@@ -3456,8 +3654,13 @@ const BIO_FIELDS = [
       if (tamizTxt.includes('retinopat')) document.getElementById('tamiz-retinopatia').checked = true;
       if (tamizTxt.includes('insulina')) document.getElementById('tamiz-hipoglucemiantes').checked = true;
       if (tamizTxt.includes('cirug')) document.getElementById('tamiz-cirugia').checked = true;
+      const cirFechaMatch = (p.tamizaje_seguridad_texto || '').match(/cirug[ií]a\/endoscopia pr[oó]xima\s+(\d{4}-\d{2}-\d{2})/i);
+if (cirFechaMatch && document.getElementById('tamiz-cirugia-fecha')) {
+  document.getElementById('tamiz-cirugia-fecha').value = cirFechaMatch[1];
+}
 
       labsHCActuales = Array.isArray(p.laboratorios_iniciales) ? JSON.parse(JSON.stringify(p.laboratorios_iniciales)) : [];
+      cargarBioimpedancia('hc', p.bioimpedancia);
       contextoLabsActivo = 'hc';
       intentarAutocompletarCreatininaDesdeLabs();
       renderPreviewsLabs();
@@ -3557,7 +3760,10 @@ const BIO_FIELDS = [
         medicacion_actual: document.getElementById('p-medicacion').value.trim(),
         dosis_inicial_mg: parseFloat(document.getElementById('p-dosis-inicial').value) || 2.5,
         objetivo_clinico: document.getElementById('p-objetivo').value.trim(),
-        laboratorios_iniciales: labsHCActuales
+        laboratorios_iniciales: labsHCActuales, objetivo_clinico: document.getElementById('p-objetivo').value.trim(),
+      laboratorios_iniciales: labsHCActuales,
+      bioimpedancia: leerBioimpedancia('hc')
+    };
       };
 
       if (editandoPacienteId) {
@@ -3635,6 +3841,8 @@ const BIO_FIELDS = [
         document.getElementById('c-dosis-texto').value = dosisTextoRef || `${dosisRef} mg`;
       }
       labsConsultaActuales = [];
+      cargarBioimpedancia('rec', null);
+    actualizarAsistenteDosisEnReconsulta();
       renderPreviewsLabs();
       recalcularCalculadorasConsulta();
       document.getElementById('modal-consulta-titulo').innerText = 'Registrar Reconsulta';
@@ -3676,6 +3884,8 @@ const BIO_FIELDS = [
       document.getElementById('c-soap-a').value = c.soap_a || '';
       document.getElementById('c-soap-p').value = c.soap_p || c.notas || '';
       labsConsultaActuales = Array.isArray(c.laboratorios) ? JSON.parse(JSON.stringify(c.laboratorios)) : [];
+      cargarBioimpedancia('rec', c.bioimpedancia);
+    actualizarAsistenteDosisEnReconsulta();
       contextoLabsActivo = 'consulta';
       intentarAutocompletarCreatininaDesdeLabs();
       renderPreviewsLabs();
@@ -3720,6 +3930,7 @@ const BIO_FIELDS = [
         soap_p: soapP,
         notas: soapP || soapA || soapS || '',
         laboratorios: labsConsultaActuales
+        bioimpedancia: leerBioimpedancia('rec')
       };
       const proxFecha = document.getElementById('c-reconsulta-fecha').value;
       const proxHora = document.getElementById('c-reconsulta-hora').value;
@@ -3780,6 +3991,7 @@ const BIO_FIELDS = [
       document.getElementById('modal-agenda').classList.add('hidden');
       document.getElementById('modal-detalle-cita').classList.add('hidden');
       document.getElementById('modal-guia-ui').classList.add('hidden');
+    if (typeof cerrarModalAsistenteIA === 'function') cerrarModalAsistenteIA();
       editandoPacienteId = null;
       editandoConsultaId = null;
       citaDetalleActivaId = null;
@@ -3865,55 +4077,180 @@ const BIO_FIELDS = [
       }
       tbody.innerHTML = consultas.slice().reverse().map(c => {
         const sintomasHTML = (c.sintomas && c.sintomas.length > 0)
-          ? c.sintomas.map(s => `<span class="bg-amber-950/80 text-amber-300 border border-amber-700/50 px-1.5 py-0.5 rounded text-[10px] mr-1 inline-block mb-0.5">${s}</span>`).join('')
+          ? c.sintomas.map(s => `<span class="bg-amber-950/80 text-amber-300 border border-amber-700/50 px-1.5 py-0.5 rounded text-[10px] mr-1 inline-block mb-0.5">${escapeHTML(s)}</span>`).join('')
           : '<span class="text-slate-500 text-[11px]">Ninguno</span>';
-        const perimTxt = c.perimetro_abdominal_cm != null ? `${c.perimetro_abdominal_cm} cm` : '--';
-        const caderaTxt = c.perimetro_cadera_cm != null ? ` / ${c.perimetro_cadera_cm} cm` : '';
+        const perimTxt = c.perimetro_abdominal_cm != null ? `${escapeHTML(c.perimetro_abdominal_cm)} cm` : '--';
+        const caderaTxt = c.perimetro_cadera_cm != null ? ` / ${escapeHTML(c.perimetro_cadera_cm)} cm` : '';
         const soapPartes = [];
-        if (c.soap_s) soapPartes.push(`<strong>S:</strong> ${c.soap_s}`);
-        if (c.soap_o) soapPartes.push(`<strong>O:</strong> ${c.soap_o}`);
-        if (c.soap_a) soapPartes.push(`<strong>A:</strong> ${c.soap_a}`);
-        if (c.soap_p) soapPartes.push(`<strong>P:</strong> ${c.soap_p}`);
-        if (soapPartes.length === 0 && c.notas) soapPartes.push(c.notas);
+        if (c.soap_s) soapPartes.push(`<strong>S:</strong> ${escapeHTML(c.soap_s)}`);
+        if (c.soap_o) soapPartes.push(`<strong>O:</strong> ${escapeHTML(c.soap_o)}`);
+        if (c.soap_a) soapPartes.push(`<strong>A:</strong> ${escapeHTML(c.soap_a)}`);
+        if (c.soap_p) soapPartes.push(`<strong>P:</strong> ${escapeHTML(c.soap_p)}`);
+        if (soapPartes.length === 0 && c.notas) soapPartes.push(escapeHTML(c.notas));
         const labsCons = Array.isArray(c.laboratorios) ? c.laboratorios : [];
         if (labsCons.length) {
-          soapPartes.push(`<span class="text-indigo-300"><strong>Labs:</strong> ${labsCons.map(l => `${l.nombre}: ${l.valor} (${l.fecha})`).join('; ')}</span>`);
+          soapPartes.push(`<span class="text-indigo-300"><strong>Labs:</strong> ${labsCons.map(l => `${escapeHTML(l.nombre)}: ${escapeHTML(l.valor)} (${escapeHTML(l.fecha)})`).join('; ')}</span>`);
         }
         const soapResumen = soapPartes.length > 0 ? soapPartes.join(' · ') : '-';
         return `
           <tr class="hover:bg-slate-800/50">
-            <td class="p-3 font-mono text-slate-300 whitespace-nowrap">${c.fecha}</td>
-            <td class="p-3 font-bold text-slate-100 whitespace-nowrap">${c.peso_kg} kg</td>
+            <td class="p-3 font-mono text-slate-300 whitespace-nowrap">${escapeHTML(c.fecha)}</td>
+            <td class="p-3 font-bold text-slate-100 whitespace-nowrap">${escapeHTML(c.peso_kg)} kg</td>
             <td class="p-3 text-slate-200 whitespace-nowrap">${perimTxt}${caderaTxt}</td>
-            <td class="p-3 text-indigo-300 font-semibold">${formatearDosisMostrar(c)}</td>
+            <td class="p-3 text-indigo-300 font-semibold">${escapeHTML(formatearDosisMostrar(c))}</td>
             <td class="p-3">${sintomasHTML}</td>
             <td class="p-3 text-slate-300 max-w-xs break-words">${soapResumen}</td>
             <td class="p-3 text-right whitespace-nowrap space-x-1">
               <button type="button" onclick="abrirModalEditarConsulta('${c.id}')" class="text-amber-400 hover:text-amber-300 px-2 py-1 rounded hover:bg-slate-700" title="Editar reconsulta">
-                <i class="fa-solid fa-pen"></i>
-              </button>
-              <button type="button" onclick="eliminarConsulta('${c.id}')" class="text-rose-400 hover:text-rose-300 px-2 py-1 rounded hover:bg-slate-700" title="Borrar reconsulta">
-                <i class="fa-solid fa-trash"></i>
-              </button>
+  <i class="fa-solid fa-pen"></i>
+</button>
+<button type="button" onclick="eliminarConsulta('${c.id}')" class="text-rose-400 hover:text-rose-300 px-2 py-1 rounded hover:bg-slate-700" title="Borrar reconsulta">
+  <i class="fa-solid fa-trash"></i>
+</button>
             </td>
           </tr>
         `;
       }).join('');
     }
 
-    // --- MODAL DE DIETA PERSONALIZADA Y PDF ---
+// --- MODAL DE DIETA PERSONALIZADA Y PDF ---
+    let menuIA15DiasActual = null;
+    let resumenLabsIACache = { clave: '', data: null };
+
+    function convertirMenuIAATarjetas(menuData) {
+      const dias = Array.isArray(menuData?.dias) ? menuData.dias : [];
+      if (!dias.length) return '';
+
+      return dias.map(d => `
+        <div class="border border-slate-200 rounded-lg p-3 bg-white break-inside-avoid">
+          <p class="font-bold text-slate-800 text-sm mb-1.5">Día ${escapeHTML(d.dia ?? '')}</p>
+          <ul class="text-xs text-slate-700 space-y-1">
+            <li><strong>Desayuno:</strong> ${escapeHTML(d.desayuno ?? '')}</li>
+            <li><strong>Almuerzo:</strong> ${escapeHTML(d.almuerzo ?? '')}</li>
+            <li><strong>Cena:</strong> ${escapeHTML(d.cena ?? '')}</li>
+            <li><strong>Colación:</strong> ${escapeHTML(d.colacion ?? '')}</li>
+          </ul>
+        </div>
+      `).join('');
+    }
+
+    async function generarMenuIAEnModal() {
+      if (!pacienteActivoId) return;
+      const p = pacientes.find(item => item.id === pacienteActivoId);
+      if (!p) return;
+
+      const btn = document.getElementById('btn-ia-menu-15d');
+      const estado = document.getElementById('ia-menu-estado');
+      const ultima = consultas[consultas.length - 1];
+      const pesoActual = ultima ? ultima.peso_kg : p.peso_inicial_kg;
+      const dosisActual = ultima ? formatearDosisMostrar(ultima) : `${p.dosis_inicial_mg || 2.5} mg`;
+
+      if (btn) btn.disabled = true;
+      if (estado) estado.innerText = 'Generando menú de 15 días con IA...';
+
+      try {
+        const data = await llamarGeminiClinico('menu_15d', {
+          paciente: sanitizarPacienteParaIA({
+            edad: p.edad,
+            sexo: p.sexo,
+            peso_actual: pesoActual,
+            talla_cm: p.altura_cm,
+            dosis_actual: dosisActual,
+          }),
+          dias_solicitados: Number(document.getElementById('dieta-dias-cantidad')?.value || 15),
+          enfoque_restriccion: document.getElementById('pdf-enfoque-restriccion')?.value.trim() || '',
+          alimentos_excluidos: document.getElementById('pdf-alimentos-excluidos')?.value.trim() || '',
+          comorbilidades: p.antecedentes_medicos || '',
+          alergias: p.alergias_medicamentos || '',
+        });
+
+        menuIA15DiasActual = data;
+        const previewEl = document.getElementById('dieta-preview-cards');
+      const htmlPreviewIA = convertirMenuIAATarjetas(menuIA15DiasActual);
+      if (previewEl && htmlPreviewIA) {
+        previewEl.innerHTML = htmlPreviewIA;
+      }
+        if (estado) {
+          estado.innerText = data?.resumen_nutricional
+            ? `Menú IA listo: ${data.resumen_nutricional}`
+            : 'Menú IA listo para incluir en el PDF.';
+        }
+      } catch (err) {
+        menuIA15DiasActual = null;
+        if (estado) estado.innerText = `No se pudo generar: ${err.message}`;
+      } finally {
+        if (btn) btn.disabled = false;
+      }
+    }
+
+    async function cargarResumenLabsIAEnPDF(paciente, ultima, pesoActual, perimActual, labsTodos) {
+      const box = document.getElementById('pdf-labs-ia-resumen');
+      if (!box) return;
+
+      if (!labsTodos.length) {
+        box.classList.add('hidden');
+        box.innerHTML = '';
+        return;
+      }
+
+      const clave = JSON.stringify({
+        id: paciente.id,
+        pesoActual,
+        perimActual,
+        labs: labsTodos.map(l => `${l.nombre}:${l.valor}:${l.fecha}`),
+      });
+
+      let resumen = resumenLabsIACache.clave === clave ? resumenLabsIACache.data : null;
+
+      if (!resumen) {
+        box.classList.remove('hidden');
+        box.innerHTML = '<p class="text-xs text-slate-500">Resumiendo laboratorios con IA...</p>';
+        try {
+          resumen = await llamarGeminiClinico('resumen_labs', {
+            historial_pesos: consultas.map(c => ({ fecha: c.fecha, peso_kg: c.peso_kg })),
+            perimetro_cintura_cm: perimActual,
+            dosis_actual_mg: ultima ? formatearDosisMostrar(ultima) : `${paciente.dosis_inicial_mg || 2.5} mg`,
+            laboratorios: labsTodos.map(({ nombre, valor, fecha, origen, nota }) => ({
+              nombre, valor, fecha, origen, nota,
+            })),
+          });
+          resumenLabsIACache = { clave, data: resumen };
+        } catch (err) {
+          box.innerHTML = `<p class="text-xs text-amber-700">Resumen IA no disponible: ${err.message}</p>`;
+          return;
+        }
+      }
+
+      const hallazgos = Array.isArray(resumen?.hallazgos_laboratorio)
+        ? resumen.hallazgos_laboratorio.map(h => `<li>${h}</li>`).join('')
+        : '';
+      const vigilancia = Array.isArray(resumen?.puntos_vigilancia)
+        ? resumen.puntos_vigilancia.join(' · ')
+        : '';
+
+      box.classList.remove('hidden');
+      box.innerHTML = `
+        <p class="text-xs font-semibold text-slate-800 mb-1">Síntesis IA: ${resumen?.sintesis_evolucion ?? ''}</p>
+        ${hallazgos ? `<ul class="list-disc pl-5 text-xs text-slate-700 mb-1">${hallazgos}</ul>` : ''}
+        ${vigilancia ? `<p class="text-xs text-slate-600"><strong>Vigilar:</strong> ${vigilancia}</p>` : ''}
+      `;
+    }
+
     function abrirModalOpcionesPDF() {
       if (!pacienteActivoId) return;
       const p = pacientes.find(item => item.id === pacienteActivoId);
       if (!p) return;
       document.getElementById('dieta-calc-subtitulo').innerText =
         `Plan individual de 15 días para ${p.nombre} — Claro para el paciente, sin tecnicismos ni macros.`;
+      menuIA15DiasActual = null;
+      const estadoMenu = document.getElementById('ia-menu-estado');
+      if (estadoMenu) estadoMenu.innerText = 'Usando plantilla base (opcional generar con IA).';
       sincronizarControlesDietaConPaciente(p);
       recalcularDietaPersonalizadaPaciente(true);
       document.getElementById('modal-pdf-opciones').classList.remove('hidden');
     }
 
-    function generarReportePDF() {
+    async function generarReportePDF() {
       if (!pacienteActivoId) return;
       const p = pacientes.find(item => item.id === pacienteActivoId);
       if (!p) return;
@@ -3967,7 +4304,13 @@ const BIO_FIELDS = [
       const mapsExtraEl = document.getElementById('pdf-maps-extra');
       mapsExtraEl.innerText = p.maps_url ? `Ubicación: ${p.maps_url}` : '';
       document.getElementById('pdf-dosis-actual').innerText = `Dosis / Esquema actual: ${dosisActualTexto}`;
-      document.getElementById('pdf-perdida-total').innerText = `Cambio acumulado: -${diffKg} kg (-${diffPct}%) · Peso actual: ${pesoActual} kg (Meta: ${p.peso_meta_kg} kg)`;
+      const diffNum = Number(diffKg);
+      const pctNum = Number(diffPct);
+      const cambioTxt = diffNum >= 0
+        ? `-${diffNum.toFixed(1)} kg (-${Math.abs(pctNum).toFixed(1)}%)`
+        : `+${Math.abs(diffNum).toFixed(1)} kg (+${Math.abs(pctNum).toFixed(1)}%)`;
+      document.getElementById('pdf-perdida-total').innerText =
+        `Cambio acumulado: ${cambioTxt} · Peso actual: ${pesoActual} kg (Meta: ${p.peso_meta_kg} kg)`;
       document.getElementById('pdf-perimetro-actual').innerText = perimActual != null
         ? `Perímetro de cintura actual: ${perimActual} cm (Inicial: ${p.perimetro_abdominal_inicial ?? '--'} cm)`
         : 'Perímetro de cintura: --';
@@ -3984,6 +4327,7 @@ const BIO_FIELDS = [
         document.getElementById('pdf-labs-lista').innerHTML = labsTodos
           .map(l => `<li><strong>${l.nombre}:</strong> ${l.valor} — Fecha: ${l.fecha} (${l.origen})${l.nota ? ' · ' + l.nota : ''}</li>`)
           .join('');
+        await cargarResumenLabsIAEnPDF(p, ultima, pesoActual, perimActual, labsTodos);
       } else {
         labsBox.classList.add('hidden');
       }
@@ -4024,7 +4368,9 @@ const BIO_FIELDS = [
       } else {
         exclBanner.classList.add('hidden');
       }
-      document.getElementById('pdf-dieta-cards-container').innerHTML = renderTarjetasDietaHTML(diasCalculados, true);
+      const htmlMenuIA = convertirMenuIAATarjetas(menuIA15DiasActual);
+      document.getElementById('pdf-dieta-cards-container').innerHTML =
+        htmlMenuIA || renderTarjetasDietaHTML(diasCalculados, true);
       const notasManualesDieta = document.getElementById('pdf-dieta-extra-texto').value.trim();
       const notasManualesBox = document.getElementById('pdf-dieta-notas-manuales-box');
       if (notasManualesDieta) {
@@ -4076,6 +4422,72 @@ const BIO_FIELDS = [
         window.print();
       }, 150);
     }
+    // --- REDACTAR SOAP CON IA ---
+    async function redactarSOAPConIA() {
+      const btn = document.getElementById('btn-ia-soap');
+      const notasRapidas = document.getElementById('c-soap-notas-rapidas')?.value.trim() || '';
+      const p = pacientes.find(item => item.id === pacienteActivoId) || {};
+      const peso = parseFloat(document.getElementById('c-peso')?.value);
+      const cintura = parseFloat(document.getElementById('c-perimetro')?.value);
+      const cadera = parseFloat(document.getElementById('c-cadera')?.value);
+      const modoDosis = document.getElementById('c-dosis-modo')?.value;
+      const dosisTxt = modoDosis === 'personalizada'
+        ? (document.getElementById('c-dosis-texto')?.value.trim() || `${document.getElementById('c-dosis-num')?.value || ''} mg`)
+        : `${modoDosis} mg`;
+      const sintomas = Array.from(document.querySelectorAll('.sintoma-cb:checked')).map(cb => cb.value);
+
+      if (!notasRapidas && !peso && !sintomas.length) {
+        alert('Ingresa al menos notas rápidas, peso o síntomas antes de generar el borrador SOAP.');
+        return;
+      }
+
+      if (btn) {
+        btn.disabled = true;
+        btn.innerText = 'Redactando...';
+      }
+
+      try {
+        const res = await llamarGeminiClinico('soap', {
+          notas_rapidas: notasRapidas,
+          contexto: sanitizarPacienteParaIA({
+            edad: p.edad,
+            sexo: p.sexo,
+            peso_actual: !isNaN(peso) ? peso : p.peso_inicial_kg,
+            talla_cm: p.altura_cm,
+            dosis_actual: dosisTxt,
+          }, {
+            cintura_cm: !isNaN(cintura) ? cintura : null,
+            cadera_cm: !isNaN(cadera) ? cadera : null,
+            sintomas,
+            laboratorios: labsConsultaActuales.map(({ nombre, valor, fecha }) => ({ nombre, valor, fecha })),
+          }),
+        });
+
+        const s = res?.soap_s ?? res?.s ?? res?.S ?? '';
+        const o = res?.soap_o ?? res?.o ?? res?.O ?? '';
+        const a = res?.soap_a ?? res?.a ?? res?.A ?? '';
+        const plan = res?.soap_p ?? res?.p ?? res?.P ?? '';
+
+        if (s && document.getElementById('c-soap-s')) document.getElementById('c-soap-s').value = s;
+        if (o && document.getElementById('c-soap-o')) document.getElementById('c-soap-o').value = o;
+        if (a && document.getElementById('c-soap-a')) document.getElementById('c-soap-a').value = a;
+        if (plan && document.getElementById('c-soap-p')) document.getElementById('c-soap-p').value = plan;
+      } catch (err) {
+        alert('No se pudo generar el SOAP con IA: ' + err.message);
+      } finally {
+        if (btn) {
+          btn.disabled = false;
+          btn.innerText = 'Redactar SOAP con IA';
+        }
+      }
+    }
+
+    document.getElementById('btn-ia-soap')?.addEventListener('click', redactarSOAPConIA);
+
+    document.getElementById('c-peso')?.addEventListener('input', actualizarAsistenteDosisEnReconsulta);
+    BIO_FIELDS.forEach(campo => {
+      document.getElementById(`rec_bio_${campo}`)?.addEventListener('input', actualizarAsistenteDosisEnReconsulta);
+    });
   </script>
 </body>
 </html>
