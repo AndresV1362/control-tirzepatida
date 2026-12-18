@@ -931,7 +931,27 @@
             </div>
           </div>
         </div>
-
+        <!-- BIOIMPEDANCIA XIAOMI S400 (OPCIONAL) -->
+        <details class="bg-slate-900/60 p-3.5 rounded-lg border border-teal-500/30 space-y-3">
+          <summary class="cursor-pointer text-xs font-bold uppercase tracking-wider text-teal-300">
+            <i class="fa-solid fa-weight-scale mr-1"></i> Bioimpedancia Xiaomi Mijia S400 (Opcional)
+          </summary>
+          <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-2.5 text-xs pt-2">
+            <div><label class="block text-[11px] text-slate-400 mb-1">Grasa corporal (%)</label><input type="number" step="0.1" id="hc_bio_grasa_pct" placeholder="Ej. 32.5" class="w-full bg-slate-900 border border-slate-700 rounded-lg p-1.5 text-xs text-slate-100"></div>
+            <div><label class="block text-[11px] text-slate-400 mb-1">Masa muscular (kg)</label><input type="number" step="0.1" id="hc_bio_masa_muscular" placeholder="Ej. 45.2" class="w-full bg-slate-900 border border-slate-700 rounded-lg p-1.5 text-xs text-slate-100"></div>
+            <div><label class="block text-[11px] text-slate-400 mb-1">Músculo esquelético (kg)</label><input type="number" step="0.1" id="hc_bio_musculo_esq" placeholder="Ej. 24.8" class="w-full bg-slate-900 border border-slate-700 rounded-lg p-1.5 text-xs text-slate-100"></div>
+            <div><label class="block text-[11px] text-slate-400 mb-1">Grasa visceral (rating)</label><input type="number" step="1" id="hc_bio_grasa_visceral" placeholder="Ej. 13" class="w-full bg-slate-900 border border-slate-700 rounded-lg p-1.5 text-xs text-slate-100"></div>
+            <div><label class="block text-[11px] text-slate-400 mb-1">BMR / Metab. basal (kcal)</label><input type="number" step="1" id="hc_bio_bmr" placeholder="Ej. 1520" class="w-full bg-slate-900 border border-slate-700 rounded-lg p-1.5 text-xs text-slate-100"></div>
+            <div><label class="block text-[11px] text-slate-400 mb-1">Agua corporal (%)</label><input type="number" step="0.1" id="hc_bio_agua_pct" placeholder="Ej. 48.0" class="w-full bg-slate-900 border border-slate-700 rounded-lg p-1.5 text-xs text-slate-100"></div>
+            <div><label class="block text-[11px] text-slate-400 mb-1">Masa libre de grasa (kg)</label><input type="number" step="0.1" id="hc_bio_mlg" placeholder="Ej. 48.5" class="w-full bg-slate-900 border border-slate-700 rounded-lg p-1.5 text-xs text-slate-100"></div>
+            <div><label class="block text-[11px] text-slate-400 mb-1">Proteína (%)</label><input type="number" step="0.1" id="hc_bio_proteina_pct" placeholder="Ej. 16.2" class="w-full bg-slate-900 border border-slate-700 rounded-lg p-1.5 text-xs text-slate-100"></div>
+            <div><label class="block text-[11px] text-slate-400 mb-1">Masa ósea (kg)</label><input type="number" step="0.01" id="hc_bio_masa_osea" placeholder="Ej. 2.65" class="w-full bg-slate-900 border border-slate-700 rounded-lg p-1.5 text-xs text-slate-100"></div>
+            <div><label class="block text-[11px] text-slate-400 mb-1">Edad corporal</label><input type="number" step="1" id="hc_bio_edad_corp" placeholder="Ej. 35" class="w-full bg-slate-900 border border-slate-700 rounded-lg p-1.5 text-xs text-slate-100"></div>
+            <div><label class="block text-[11px] text-slate-400 mb-1">Puntaje corporal</label><input type="number" step="1" id="hc_bio_puntaje" placeholder="Ej. 78" class="w-full bg-slate-900 border border-slate-700 rounded-lg p-1.5 text-xs text-slate-100"></div>
+            <div><label class="block text-[11px] text-slate-400 mb-1">Frecuencia cardíaca (lpm)</label><input type="number" step="1" id="hc_bio_fc" placeholder="Ej. 72" class="w-full bg-slate-900 border border-slate-700 rounded-lg p-1.5 text-xs text-slate-100"></div>
+          </div>
+        </details>
+        
         <div class="flex justify-end gap-2 pt-2">
           <button type="button" onclick="cerrarModales()" class="px-4 py-2 text-xs font-semibold text-slate-400 hover:text-slate-200">Cancelar</button>
           <button id="btn-submit-paciente" type="submit" class="bg-teal-500 hover:bg-teal-400 text-slate-950 px-5 py-2 rounded-lg text-xs font-bold">Guardar Historia y Añadir Paciente</button>
@@ -1010,6 +1030,33 @@
           </div>
         </div>
 
+<!-- BIOIMPEDANCIA XIAOMI S400 EN RECONSULTA (OPCIONAL) -->
+        <details class="bg-slate-900/60 p-3 rounded-lg border border-teal-500/30 space-y-2.5">
+          <summary class="cursor-pointer text-xs font-bold uppercase tracking-wider text-teal-300">
+            <i class="fa-solid fa-weight-scale mr-1"></i> Bioimpedancia Xiaomi Mijia S400 (Opcional)
+          </summary>
+          <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-2 text-xs pt-2">
+            <div><label class="block text-[11px] text-slate-400 mb-1">Grasa corporal (%)</label><input type="number" step="0.1" id="rec_bio_grasa_pct" oninput="recalcularCalculadorasConsulta()" placeholder="Ej. 31.0" class="w-full bg-slate-900 border border-slate-700 rounded-lg p-1.5 text-xs text-slate-100"></div>
+            <div><label class="block text-[11px] text-slate-400 mb-1">Masa muscular (kg)</label><input type="number" step="0.1" id="rec_bio_masa_muscular" oninput="recalcularCalculadorasConsulta()" placeholder="Ej. 45.0" class="w-full bg-slate-900 border border-slate-700 rounded-lg p-1.5 text-xs text-slate-100"></div>
+            <div><label class="block text-[11px] text-slate-400 mb-1">Músculo esquelético (kg)</label><input type="number" step="0.1" id="rec_bio_musculo_esq" oninput="recalcularCalculadorasConsulta()" placeholder="Ej. 24.7" class="w-full bg-slate-900 border border-slate-700 rounded-lg p-1.5 text-xs text-slate-100"></div>
+            <div><label class="block text-[11px] text-slate-400 mb-1">Grasa visceral (rating)</label><input type="number" step="1" id="rec_bio_grasa_visceral" oninput="recalcularCalculadorasConsulta()" placeholder="Ej. 12" class="w-full bg-slate-900 border border-slate-700 rounded-lg p-1.5 text-xs text-slate-100"></div>
+            <div><label class="block text-[11px] text-slate-400 mb-1">BMR / Metab. basal (kcal)</label><input type="number" step="1" id="rec_bio_bmr" placeholder="Ej. 1510" class="w-full bg-slate-900 border border-slate-700 rounded-lg p-1.5 text-xs text-slate-100"></div>
+            <div><label class="block text-[11px] text-slate-400 mb-1">Agua corporal (%)</label><input type="number" step="0.1" id="rec_bio_agua_pct" placeholder="Ej. 49.0" class="w-full bg-slate-900 border border-slate-700 rounded-lg p-1.5 text-xs text-slate-100"></div>
+            <div><label class="block text-[11px] text-slate-400 mb-1">Masa libre de grasa (kg)</label><input type="number" step="0.1" id="rec_bio_mlg" placeholder="Ej. 48.3" class="w-full bg-slate-900 border border-slate-700 rounded-lg p-1.5 text-xs text-slate-100"></div>
+            <div><label class="block text-[11px] text-slate-400 mb-1">Proteína (%)</label><input type="number" step="0.1" id="rec_bio_proteina_pct" placeholder="Ej. 16.5" class="w-full bg-slate-900 border border-slate-700 rounded-lg p-1.5 text-xs text-slate-100"></div>
+            <div><label class="block text-[11px] text-slate-400 mb-1">Masa ósea (kg)</label><input type="number" step="0.01" id="rec_bio_masa_osea" placeholder="Ej. 2.65" class="w-full bg-slate-900 border border-slate-700 rounded-lg p-1.5 text-xs text-slate-100"></div>
+            <div><label class="block text-[11px] text-slate-400 mb-1">Edad corporal</label><input type="number" step="1" id="rec_bio_edad_corp" placeholder="Ej. 34" class="w-full bg-slate-900 border border-slate-700 rounded-lg p-1.5 text-xs text-slate-100"></div>
+            <div><label class="block text-[11px] text-slate-400 mb-1">Puntaje corporal</label><input type="number" step="1" id="rec_bio_puntaje" placeholder="Ej. 80" class="w-full bg-slate-900 border border-slate-700 rounded-lg p-1.5 text-xs text-slate-100"></div>
+            <div><label class="block text-[11px] text-slate-400 mb-1">Frecuencia cardíaca (lpm)</label><input type="number" step="1" id="rec_bio_fc" placeholder="Ej. 70" class="w-full bg-slate-900 border border-slate-700 rounded-lg p-1.5 text-xs text-slate-100"></div>
+          </div>
+        </details>
+
+        <!-- PANEL ASISTENTE DE SUGERENCIA DE DOSIS -->
+        <div id="asistente_dosis_panel" class="hidden bg-teal-950/40 border border-teal-500/40 rounded-lg p-3 text-xs space-y-1">
+          <p class="font-bold text-teal-300"><i class="fa-solid fa-brain mr-1"></i> Asistente Clínico de Dosis (Evolución + Bioimpedancia)</p>
+          <div id="asistente_dosis_texto" class="text-slate-200 leading-relaxed"></div>
+        </div>
+        
         <div class="bg-slate-900/70 p-3 rounded-lg border border-slate-700 space-y-2.5">
           <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
             <div>
@@ -1688,6 +1735,71 @@
     const STORAGE_KEY_MENU_REF = 'control_tirzepatida_pauta_base_15d_v1';
     const DOSIS_ESTANDAR = ['2.5', '5.0', '7.5', '10.0', '12.5', '15.0'];
 
+const BIO_FIELDS = [
+      'grasa_pct', 'masa_muscular', 'musculo_esq', 'grasa_visceral',
+      'bmr', 'agua_pct', 'mlg', 'proteina_pct', 'masa_osea',
+      'edad_corp', 'puntaje', 'fc'
+    ];
+    function leerBioimpedancia(prefix) {
+      const bio = {};
+      let tieneDatos = false;
+      BIO_FIELDS.forEach(campo => {
+        const el = document.getElementById(`${prefix}_bio_${campo}`);
+        if (el && el.value !== '') {
+          bio[campo] = parseFloat(el.value);
+          tieneDatos = true;
+        }
+      });
+      return tieneDatos ? bio : null;
+    }
+    function cargarBioimpedancia(prefix, bio) {
+      BIO_FIELDS.forEach(campo => {
+        const el = document.getElementById(`${prefix}_bio_${campo}`);
+        if (el) el.value = (bio && bio[campo] !== undefined && bio[campo] !== null) ? bio[campo] : '';
+      });
+    }
+    function actualizarAsistenteDosisEnReconsulta() {
+      const panel = document.getElementById('asistente_dosis_panel');
+      const texto = document.getElementById('asistente_dosis_texto');
+      const p = pacientes.find(item => item.id === pacienteActivoId);
+      const pesoActual = parseFloat(document.getElementById('c-peso')?.value);
+      if (!panel || !texto || !p || isNaN(pesoActual)) {
+        if (panel) panel.classList.add('hidden');
+        return;
+      }
+      const ultima = consultas.length ? consultas[consultas.length - 1] : null;
+      const pesoPrevio = ultima ? parseFloat(ultima.peso_kg) : parseFloat(p.peso_inicial_kg);
+      const bioPrevia = (ultima && ultima.bioimpedancia) ? ultima.bioimpedancia : (p.bioimpedancia || null);
+      const bioActual = leerBioimpedancia('rec') || null;
+      const deltaPeso = pesoActual - pesoPrevio;
+      const deltaMusculo = (bioActual?.masa_muscular != null && bioPrevia?.masa_muscular != null)
+        ? (bioActual.masa_muscular - bioPrevia.masa_muscular)
+        : null;
+      const visceral = bioActual?.grasa_visceral ?? bioPrevia?.grasa_visceral ?? null;
+      const alertas = [];
+      let recomendacion = '';
+      if (deltaMusculo !== null && deltaMusculo <= -0.5) {
+        alertas.push(`Pérdida de masa muscular de ${Math.abs(deltaMusculo).toFixed(1)} kg.`);
+        recomendacion = 'Mantener dosis o usar microdosis/titulación lenta + reforzar proteína (1.5 g/kg) y fuerza.';
+      } else if (deltaPeso <= -1.0) {
+        recomendacion = `Buena respuesta (${deltaPeso.toFixed(1)} kg). Mantener dosis actual si no hay efectos adversos.`;
+      } else if (deltaPeso > -0.5 && (visceral === null || visceral >= 13)) {
+        recomendacion = 'Descenso lento/meseta. Evaluar escalada gradual si la tolerancia digestiva es buena.';
+      } else {
+        recomendacion = 'Evolución estable. Mantener dosis y reevaluar adherencia.';
+      }
+      if (visceral !== null && visceral >= 13) alertas.push(`Grasa visceral elevada (${visceral}).`);
+      texto.innerHTML = `
+        <div><strong>Δ Peso:</strong> ${deltaPeso > 0 ? '+' : ''}${deltaPeso.toFixed(1)} kg
+          ${deltaMusculo !== null ? ` · <strong>Δ Músculo:</strong> ${deltaMusculo > 0 ? '+' : ''}${deltaMusculo.toFixed(1)} kg` : ''}
+          ${visceral !== null ? ` · <strong>Grasa visceral:</strong> ${visceral}` : ''}
+        </div>
+        ${alertas.length ? `<div class="text-amber-300 mt-1">${alertas.join(' ')}</div>` : ''}
+        <div class="mt-1"><strong>Sugerencia:</strong> ${recomendacion}</div>
+      `;
+      panel.classList.remove('hidden');
+    }
+    
     // --- TABLA DE EQUIVALENCIAS JERINGA INSULINA 100 UI ---
     const TABLA_EQUIVALENCIAS_UI = [
       { mg: 0.25, v15: '0.8 UI (~1 UI / 0.008 mL)', v10: '1.25 UI (~1–1.5 UI / 0.013 mL)', v5: '2.5 UI (0.025 mL)', v25: '5 UI (0.05 mL)' },
@@ -2494,6 +2606,18 @@
       if (!p) return [];
       const modoPeso = document.getElementById('dieta-peso-modo').value;
       const protFactorBase = parseFloat(document.getElementById('dieta-proteina-factor').value) || 1.3;
+      const ultimaConsBio = consultas.length ? consultas[consultas.length - 1] : null;
+      const bioActualDieta = (ultimaConsBio && ultimaConsBio.bioimpedancia) ? ultimaConsBio.bioimpedancia : (p.bioimpedancia || null);
+      const notasBioMedico = [];
+      let ajusteVisceral = false;
+      if (bioActualDieta) {
+        if (bioActualDieta.grasa_visceral >= 13) {
+          ajusteVisceral = true;
+          notasBioMedico.push(`Grasa visceral: ${bioActualDieta.grasa_visceral} (CHO ↓)`);
+        }
+        if (bioActualDieta.bmr) notasBioMedico.push(`BMR: ${bioActualDieta.bmr} kcal`);
+        if (bioActualDieta.mlg) notasBioMedico.push(`MLG: ${bioActualDieta.mlg} kg`);
+      }
       const numDias = parseInt(document.getElementById('dieta-dias-cantidad').value) || 15;
       const dm2 = document.getElementById('comorb-dm2').checked;
       const hta = document.getElementById('comorb-hta').checked;
@@ -2536,6 +2660,10 @@
       }
       if (renal) {
         notasAmigables.push('Porciones proteicas moderadas y ajustadas a tu seguimiento médico.');
+      }
+      if (ajusteVisceral) {
+        multCho = Math.min(multCho, 0.80);
+        notasAmigables.push('Enfoque metabólico: priorizamos fibra y saciedad con carbohidratos regulados.');
       }
       const metaProtDia = Math.round(wRef.kg * protFactorEfectivo);
       const metaChoDia = Math.round(wRef.kg * 1.6 * multCho);
