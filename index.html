@@ -13,7 +13,7 @@
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <!-- FontAwesome Íconos -->
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
-  <style>
+ <style>
     @page {
       size: A4 portrait;
       margin: 12mm;
@@ -24,6 +24,7 @@
         color: #0f172a !important;
         margin: 0 !important;
         padding: 0 !important;
+        color-adjust: exact !important;
         -webkit-print-color-adjust: exact !important;
         print-color-adjust: exact !important;
       }
@@ -61,13 +62,20 @@
       body:not(.print-menu-directo) #printable-report * {
         visibility: visible !important;
       }
-      .pdf-page-break {
-        break-before: page;
-        page-break-before: always;
+      #printable-report .hidden,
+      #printable-menu-directo .hidden,
+      .pdf-bloque .hidden {
+        display: none !important;
       }
+      #pdf-dieta-cards-container > *,
+      #printable-menu-directo .dieta-dia-card,
       .pdf-avoid-break {
         break-inside: avoid;
         page-break-inside: avoid;
+      }
+      .pdf-page-break {
+        break-before: page;
+        page-break-before: always;
       }
     }
   </style>
@@ -86,17 +94,26 @@
     }
   });
 
-  function sanitizarPacienteParaIA(paciente = {}, extra = {}) {
-    return {
+ function sanitizarPacienteParaIA(paciente = {}, extra = {}) {
+    const talla = paciente.talla_cm ?? paciente.altura_cm ?? null;
+    const base = {
       edad: paciente.edad ?? null,
       sexo: paciente.sexo ?? null,
-      peso_kg: paciente.peso_actual ?? paciente.peso ?? null,
-      talla_cm: paciente.talla_cm ?? null,
-      dosis_tirzepatida_mg: paciente.dosis_actual ?? null,
-      ...extra,
+      peso_kg: paciente.peso_actual ?? paciente.peso ?? paciente.peso_inicial_kg ?? null,
+      talla_cm: talla,
+      altura_cm: talla,
+      dosis_tirzepatida_mg: paciente.dosis_actual ?? paciente.dosis_inicial_mg ?? null,
+    };
+
+    const extraLimpio = Object.fromEntries(
+      Object.entries(extra || {}).filter(([, v]) => v !== undefined)
+    );
+
+    return {
+      ...base,
+      ...extraLimpio,
     };
   }
-
   async function llamarGeminiClinico(mode, payload) {
     const { data, error } = await db.functions.invoke("gemini-clinico", {
       body: { mode, payload },
@@ -137,7 +154,7 @@
       document.getElementById("modal-ia-asistente")?.classList.add("hidden");
     }
 
-    async function consultarAsistenteIA() {
+async function consultarAsistenteIA() {
       const input = document.getElementById("ia-asistente-pregunta");
       const btn = document.getElementById("btn-ia-asistente-enviar");
       const estado = document.getElementById("ia-asistente-estado");
@@ -155,21 +172,32 @@
 
       try {
         const p = obtenerPacienteActivoSeguro();
-        const ultimaConsulta = Array.isArray(typeof consultas !== "undefined" ? consultas : null) && consultas.length
-          ? consultas[consultas.length - 1]
-          : null;
+        const listaConsultas = Array.isArray(typeof consultas !== "undefined" ? consultas : null)
+          ? [...consultas].sort((a, b) => new Date(b.fecha || 0) - new Date(a.fecha || 0))
+          : [];
+        const ultimaConsulta = listaConsultas[0] || null;
 
-        const pesoActualIA = ultimaConsulta?.peso_kg ?? p.peso_actual ?? p.peso_inicial_kg ?? null;
-      const payload = {
-        pregunta,
-        contexto: sanitizarPacienteParaIA(p, {
-          peso_actual: pesoActualIA,
-          peso_kg: pesoActualIA,
-          dosis_tirzepatida_mg: ultimaConsulta ? formatearDosisMostrar(ultimaConsulta) : (p.dosis_inicial_mg ?? null),
-          antecedentes: p.antecedentes_medicos ?? null,
-          alergias: p.alergias_medicamentos ?? null,
-        }),
-      };
+        const pesoNum = Number(ultimaConsulta?.peso_kg ?? p.peso_actual ?? p.peso_inicial_kg);
+        const pesoActualIA = Number.isFinite(pesoNum) && pesoNum > 0 ? pesoNum : null;
+
+        const dosisTexto = ultimaConsulta
+          ? formatearDosisMostrar(ultimaConsulta)
+          : (p.dosis_inicial_mg != null && p.dosis_inicial_mg !== "" ? `${p.dosis_inicial_mg} mg` : null);
+
+        const dosisNumRaw = ultimaConsulta?.dosis_tirzepatida_mg ?? ultimaConsulta?.dosis_mg ?? p.dosis_inicial_mg ?? null;
+        const dosisNum = Number(dosisNumRaw);
+
+        const payload = {
+          pregunta,
+          contexto: sanitizarPacienteParaIA(p, {
+            peso_actual: pesoActualIA,
+            peso_kg: pesoActualIA,
+            dosis_tirzepatida_mg: dosisTexto,
+            dosis_tirzepatida_mg_num: Number.isFinite(dosisNum) ? dosisNum : null,
+            antecedentes: p.antecedentes_medicos ?? null,
+            alergias: p.alergias_medicamentos ?? null,
+          }),
+        };
 
         const res = await llamarGeminiClinico("asistente", payload);
         if (salida) salida.innerText = res?.respuesta || "Sin respuesta de texto.";
@@ -239,24 +267,15 @@
             <span id="nav-user-email">Sesión activa</span>
           </p>
         </div>
-        <!-- BOTÓN FLOTANTE: ASISTENTE CLÍNICO IA -->
-        <button
-          id="btn-ia-flotante-toggle"
-          type="button"
-          onclick="abrirModalAsistenteIA()"
-          class="fixed bottom-5 right-5 z-40 bg-teal-600 hover:bg-teal-500 text-white font-semibold px-4 py-2.5 rounded-full shadow-xl flex items-center gap-2 text-xs transition"
-        >
-          <i class="fa-solid fa-stethoscope"></i> Asistente IA
-        </button>
       </div>
-      
+
       <div class="flex items-center gap-2 flex-wrap">
         <button type="button" onclick="abrirModalGuiaUI('esquemas')" class="bg-indigo-500/20 hover:bg-indigo-500/30 text-indigo-200 border border-indigo-500/40 font-semibold px-3 py-1.5 rounded-lg text-xs sm:text-sm flex items-center gap-2 transition">
           <i class="fa-solid fa-sliders"></i> <span>Guía Esquemas / UI</span>
         </button>
         <button type="button" onclick="abrirModalAgenda()" class="bg-sky-500/15 hover:bg-sky-500/25 text-sky-300 border border-sky-500/40 font-semibold px-3 py-1.5 rounded-lg text-xs sm:text-sm flex items-center gap-2 transition">
           <i class="fa-solid fa-calendar-week"></i> <span>Agenda Semanal</span>
-          <span id="nav-badge-citas" class="bg-sky-500/25 text-sky-200 px-1.5 py-0.2 rounded-full text-[11px]">0</span>
+          <span id="nav-badge-citas" class="bg-sky-500/25 text-sky-200 px-1.5 py-0.5 rounded-full text-[11px]">0</span>
         </button>
         <button type="button" onclick="abrirModalMenuReferencial()" class="bg-emerald-500/15 hover:bg-emerald-500/25 text-emerald-300 border border-emerald-500/40 font-semibold px-3 py-1.5 rounded-lg text-xs sm:text-sm flex items-center gap-2 transition">
           <i class="fa-solid fa-utensils"></i> <span class="hidden sm:inline">Pauta Base 15 Días</span>
@@ -272,6 +291,16 @@
         </button>
       </div>
     </nav>
+
+    <!-- BOTÓN FLOTANTE: ASISTENTE CLÍNICO IA -->
+    <button
+      id="btn-ia-flotante-toggle"
+      type="button"
+      onclick="abrirModalAsistenteIA()"
+      class="fixed bottom-20 sm:bottom-5 right-5 z-40 bg-teal-600 hover:bg-teal-500 text-white font-semibold px-4 py-2.5 rounded-full shadow-xl flex items-center gap-2 text-xs transition"
+    >
+      <i class="fa-solid fa-stethoscope"></i> Asistente IA
+    </button>
 
     <!-- CONTENIDO PRINCIPAL -->
     <main class="max-w-6xl mx-auto p-4 md:p-6 grid grid-cols-1 md:grid-cols-3 gap-6">
@@ -1970,13 +1999,14 @@ const BIO_FIELDS = [
         recomendacion = 'Evolución estable. Mantener dosis y reevaluar adherencia.';
       }
       if (visceral !== null && visceral >= 13) alertas.push(`Grasa visceral elevada (${visceral}).`);
+      const alertasEscapadas = alertas.map(a => esc(a)).join(' ');
       texto.innerHTML = `
         <div><strong>Δ Peso:</strong> ${deltaPeso > 0 ? '+' : ''}${deltaPeso.toFixed(1)} kg
           ${deltaMusculo !== null ? ` · <strong>Δ Músculo:</strong> ${deltaMusculo > 0 ? '+' : ''}${deltaMusculo.toFixed(1)} kg` : ''}
-          ${visceral !== null ? ` · <strong>Grasa visceral:</strong> ${visceral}` : ''}
+          ${visceral !== null ? ` · <strong>Grasa visceral:</strong> ${esc(visceral)}` : ''}
         </div>
-        ${alertas.length ? `<div class="text-amber-300 mt-1">${alertas.join(' ')}</div>` : ''}
-        <div class="mt-1"><strong>Sugerencia:</strong> ${recomendacion}</div>
+        ${alertas.length ? `<div class="text-amber-300 mt-1">${alertasEscapadas}</div>` : ''}
+        <div class="mt-1"><strong>Sugerencia:</strong> ${esc(recomendacion)}</div>
       `;
       panel.classList.remove('hidden');
     }
@@ -2320,6 +2350,7 @@ const BIO_FIELDS = [
         .replace(/"/g, '&quot;')
         .replace(/'/g, '&#39;');
     }
+    const esc = (v) => escapeHTML(v ?? '');
 
     function renderBotonMapsHTML(mapsUrl, compact = false, textoCustom = null) {
       const url = normalizarMapsUrl(mapsUrl);
@@ -2376,7 +2407,7 @@ const BIO_FIELDS = [
       const programadas = citas.filter(c => c.estado === 'Programada').length;
       badge.innerText = `${programadas}`;
     }
-    function poblarSelectoresPacientesAgenda(preseleccionarId = null) {
+   function poblarSelectoresPacientesAgenda(preseleccionarId = null) {
       const selForm = document.getElementById('cita-paciente-id');
       const selFiltro = document.getElementById('filtro-agenda-paciente');
       if (!selForm || !selFiltro) return;
@@ -2384,7 +2415,7 @@ const BIO_FIELDS = [
       const opciones = pacientes
         .slice()
         .sort((a, b) => (a.nombre || '').localeCompare(b.nombre || ''))
-        .map(p => `<option value="${p.id}">${p.nombre}</option>`)
+        .map(p => `<option value="${esc(p.id)}">${esc(p.nombre)}</option>`)
         .join('');
       selForm.innerHTML = `<option value="">Seleccionar paciente...</option>${opciones}`;
       selFiltro.innerHTML = `<option value="todos">Todos los pacientes</option>${opciones}`;
@@ -2439,47 +2470,102 @@ const BIO_FIELDS = [
       renderAgendaGeneral();
       document.getElementById('modal-agenda').classList.remove('hidden');
     }
-    async function crearCitaEnBD({ paciente_id, fecha, hora, motivo, notas }) {
-      if (!paciente_id || !fecha) return null;
+   async function crearCitaEnBD({ paciente_id, fecha, hora, motivo, notas } = {}) {
+      const pacienteIdLimpio = String(paciente_id || '').trim();
+      const fechaLimpia = String(fecha || '').trim();
+      if (!pacienteIdLimpio || !/^\d{4}-\d{2}-\d{2}$/.test(fechaLimpia)) return null;
+
+      const horaLimpia = String(hora || '').trim();
+      const horaNormalizada = horaLimpia ? horaLimpia.slice(0, 5) : null;
+
       const nueva = {
         id: 'cita_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6),
-        paciente_id,
-        fecha,
-        hora: hora || null,
-        motivo: (motivo || '').trim() || 'Reconsulta de control',
+        paciente_id: pacienteIdLimpio,
+        fecha: fechaLimpia,
+        hora: horaNormalizada,
+        motivo: String(motivo || '').trim() || 'Reconsulta de control',
         estado: 'Programada',
-        notas: (notas || '').trim() || null
+        notas: String(notas || '').trim() || null
       };
+
       const { data, error } = await db.from('citas').insert([nueva]).select().single();
       if (error) {
         alert('Error al guardar cita en Supabase: ' + error.message);
         return null;
       }
-      citas.push(data || nueva);
-      citas.sort((a, b) => (a.fecha || '').localeCompare(b.fecha || '') || (a.hora || '').localeCompare(b.hora || ''));
-      actualizarBadgeCitas();
-      const partes = fecha.split('-').map(Number);
-      if (partes.length === 3) {
+
+      const registroGuardado = data || nueva;
+      if (!Array.isArray(citas)) citas = [];
+      const idxExistente = citas.findIndex(item => item?.id === registroGuardado.id);
+      if (idxExistente >= 0) citas[idxExistente] = registroGuardado;
+      else citas.push(registroGuardado);
+
+      citas.sort((a, b) =>
+        String(a?.fecha || '').localeCompare(String(b?.fecha || '')) ||
+        String(a?.hora || '').localeCompare(String(b?.hora || ''))
+      );
+
+      if (typeof actualizarBadgeCitas === 'function') actualizarBadgeCitas();
+
+      const partes = fechaLimpia.split('-').map(Number);
+      if (partes.length === 3 && partes.every(Number.isFinite) && typeof obtenerLunesDeSemana === 'function') {
         inicioSemanaAgenda = obtenerLunesDeSemana(new Date(partes[0], partes[1] - 1, partes[2]));
       }
-      renderAgendaGeneral();
-      return data || nueva;
+
+      if (typeof renderAgendaGeneral === 'function') renderAgendaGeneral();
+      return registroGuardado;
     }
-    async function crearCitaDesdeAgenda(e) {
+  async function crearCitaDesdeAgenda(e) {
       e.preventDefault();
-      const paciente_id = document.getElementById('cita-paciente-id').value;
-      const fecha = document.getElementById('cita-fecha').value;
-      const hora = document.getElementById('cita-hora').value;
-      const motivo = document.getElementById('cita-motivo').value;
-      const notas = document.getElementById('cita-notas').value;
-      if (!paciente_id || !fecha) {
-        alert('Selecciona un paciente y una fecha para la cita.');
-        return;
+
+      if (window.__creandoCitaAgenda) return;
+      window.__creandoCitaAgenda = true;
+
+      const formEl = e.currentTarget || e.target;
+      const submitBtn = formEl?.querySelector?.('button[type="submit"]') || null;
+      const textoBtnOriginal = submitBtn ? submitBtn.innerText : '';
+      if (submitBtn) {
+        submitBtn.disabled = true;
+        submitBtn.innerText = 'Guardando...';
       }
-      const creada = await crearCitaEnBD({ paciente_id, fecha, hora, motivo, notas });
-      if (creada) {
-        document.getElementById('cita-motivo').value = 'Reconsulta de control';
-        document.getElementById('cita-notas').value = '';
+
+      try {
+        const paciente_id = (document.getElementById('cita-paciente-id')?.value || '').trim();
+        const fecha = (document.getElementById('cita-fecha')?.value || '').trim();
+        const hora = (document.getElementById('cita-hora')?.value || '').trim();
+        const motivo = (document.getElementById('cita-motivo')?.value || '').trim();
+        const notas = (document.getElementById('cita-notas')?.value || '').trim();
+
+        if (!paciente_id || !fecha) {
+          alert('Selecciona un paciente y una fecha para la cita.');
+          return;
+        }
+
+        if (typeof crearCitaEnBD !== 'function') {
+          alert('No está disponible el guardado de citas.');
+          return;
+        }
+
+        const creada = await crearCitaEnBD({
+          paciente_id,
+          fecha,
+          hora: hora || null,
+          motivo: motivo || 'Reconsulta de control',
+          notas
+        });
+
+        if (creada) {
+          const motivoEl = document.getElementById('cita-motivo');
+          const notasEl = document.getElementById('cita-notas');
+          if (motivoEl) motivoEl.value = 'Reconsulta de control';
+          if (notasEl) notasEl.value = '';
+        }
+      } finally {
+        window.__creandoCitaAgenda = false;
+        if (submitBtn) {
+          submitBtn.disabled = false;
+          submitBtn.innerText = textoBtnOriginal || 'Agendar cita';
+        }
       }
     }
     async function actualizarEstadoCita(citaId, nuevoEstado) {
@@ -2495,122 +2581,219 @@ const BIO_FIELDS = [
         abrirDetalleCitaModal(citaId);
       }
     }
-    async function eliminarCita(citaId) {
-      if (!citaId) return;
+   async function eliminarCita(citaId) {
+      if (!citaId || window.__eliminandoCita) return;
       if (!confirm('¿Eliminar esta cita de la agenda?')) return;
-      const { error } = await db.from('citas').delete().eq('id', citaId);
-      if (error) {
-        alert('Error al eliminar cita: ' + error.message);
-        return;
+
+      window.__eliminandoCita = true;
+      try {
+        const { error } = await db.from('citas').delete().eq('id', citaId);
+        if (error) {
+          alert('Error al eliminar cita: ' + error.message);
+          return;
+        }
+        citas = Array.isArray(citas) ? citas.filter(c => c?.id !== citaId) : [];
+        if (citaDetalleActivaId === citaId) {
+          cerrarModalDetalleCita();
+        }
+        if (typeof actualizarBadgeCitas === 'function') actualizarBadgeCitas();
+        if (typeof renderAgendaGeneral === 'function') renderAgendaGeneral();
+      } finally {
+        window.__eliminandoCita = false;
       }
-      citas = citas.filter(c => c.id !== citaId);
-      if (citaDetalleActivaId === citaId) {
-        cerrarModalDetalleCita();
-      }
-      actualizarBadgeCitas();
-      renderAgendaGeneral();
     }
+
     function abrirDetalleCitaModal(citaId) {
-      const c = citas.find(item => item.id === citaId);
+      const listaCitas = Array.isArray(citas) ? citas : [];
+      const c = listaCitas.find(item => item?.id === citaId);
       if (!c) return;
+
       citaDetalleActivaId = citaId;
-      const pac = pacientes.find(p => p.id === c.paciente_id);
+      const pac = Array.isArray(pacientes)
+        ? pacientes.find(p => p?.id === c.paciente_id)
+        : null;
+
+      const setText = (id, val) => {
+        const el = document.getElementById(id);
+        if (el) el.innerText = val;
+      };
+
       const badgeStyles = {
         Programada: 'bg-sky-500/20 text-sky-300 border-sky-500/40',
         Completada: 'bg-emerald-500/20 text-emerald-300 border-emerald-500/40',
         Cancelada: 'bg-rose-500/20 text-rose-300 border-rose-500/40'
       };
+      const estadoSeguro = Object.prototype.hasOwnProperty.call(badgeStyles, c.estado)
+        ? c.estado
+        : 'Programada';
+
       const badgeEl = document.getElementById('det-cita-badge');
-      badgeEl.className = `inline-block text-[11px] font-semibold px-2.5 py-0.5 rounded-full border mb-1.5 ${badgeStyles[c.estado] || badgeStyles.Programada}`;
-      badgeEl.innerText = c.estado;
-      document.getElementById('det-cita-paciente').innerText = pac ? pac.nombre : 'Paciente';
-      document.getElementById('det-cita-subinfo').innerText = pac
-        ? `${pac.edad || '-'} años · ${pac.sexo || ''}${pac.telefono ? ' · Tel: ' + pac.telefono : ''}`
-        : 'Ficha de paciente';
-      document.getElementById('det-cita-fecha').innerText = c.fecha || '--';
-      document.getElementById('det-cita-hora').innerText = c.hora ? `${formatearHoraCorta(c.hora)} hrs` : 'Horario no definido';
-      document.getElementById('det-cita-motivo').innerText = c.motivo || 'Reconsulta de control';
-      const notasBox = document.getElementById('det-cita-notas-box');
-      if (c.notas && c.notas.trim()) {
-        document.getElementById('det-cita-notas').innerText = c.notas;
-        notasBox.classList.remove('hidden');
-      } else {
-        notasBox.classList.add('hidden');
+      if (badgeEl) {
+        badgeEl.className = `inline-block text-[11px] font-semibold px-2.5 py-0.5 rounded-full border mb-1.5 ${badgeStyles[estadoSeguro]}`;
+        badgeEl.innerText = estadoSeguro;
       }
+
+      setText('det-cita-paciente', pac?.nombre || 'Paciente');
+      setText(
+        'det-cita-subinfo',
+        pac
+          ? `${pac.edad || '-'} años · ${pac.sexo || ''}${pac.telefono ? ' · Tel: ' + pac.telefono : ''}`
+          : 'Ficha de paciente'
+      );
+      setText('det-cita-fecha', c.fecha || '--');
+      setText('det-cita-hora', c.hora ? `${formatearHoraCorta(c.hora)} hrs` : 'Horario no definido');
+      setText('det-cita-motivo', c.motivo || 'Reconsulta de control');
+
+      const notasBox = document.getElementById('det-cita-notas-box');
+      if (notasBox) {
+        if (c.notas && String(c.notas).trim()) {
+          setText('det-cita-notas', c.notas);
+          notasBox.classList.remove('hidden');
+        } else {
+          notasBox.classList.add('hidden');
+        }
+      }
+
       const dirTextoEl = document.getElementById('det-cita-direccion-texto');
       const mapsAccionEl = document.getElementById('det-cita-maps-accion');
-      if (pac && pac.maps_url && pac.maps_url.trim()) {
-        dirTextoEl.innerText = pac.maps_url.trim();
-        mapsAccionEl.innerHTML = renderBotonMapsHTML(pac.maps_url, false, 'Abrir en Google Maps');
-      } else {
-        dirTextoEl.innerText = 'Este paciente aún no tiene ubicación guardada en su Historia Clínica.';
-        mapsAccionEl.innerHTML = pac
-          ? `<button type="button" onclick="cerrarModalDetalleCita(); cerrarModales(); seleccionarPaciente('${pac.id}').then(() => abrirModalEditarPaciente());" class="inline-flex items-center gap-1.5 text-xs font-semibold text-amber-300 hover:text-amber-200 bg-amber-500/15 hover:bg-amber-500/25 border border-amber-500/40 px-3 py-1.5 rounded-lg transition"><i class="fa-solid fa-pen"></i> Añadir ubicación en Historia Clínica</button>`
-          : '';
+      if (dirTextoEl && mapsAccionEl) {
+        if (pac && pac.maps_url && String(pac.maps_url).trim()) {
+          dirTextoEl.innerText = String(pac.maps_url).trim();
+          mapsAccionEl.innerHTML = renderBotonMapsHTML(pac.maps_url, false, 'Abrir en Google Maps');
+        } else {
+          dirTextoEl.innerText = 'Este paciente aún no tiene ubicación guardada en su Historia Clínica.';
+          if (pac) {
+            const pacIdEsc = escapeHTML(String(pac.id ?? ''));
+            mapsAccionEl.innerHTML = `<button type="button" data-editar-ubicacion-id="${pacIdEsc}" class="inline-flex items-center gap-1.5 text-xs font-semibold text-amber-300 hover:text-amber-200 bg-amber-500/15 hover:bg-amber-500/25 border border-amber-500/40 px-3 py-1.5 rounded-lg transition"><i class="fa-solid fa-pen"></i> Añadir ubicación en Historia Clínica</button>`;
+            const btnUbicacion = mapsAccionEl.querySelector('[data-editar-ubicacion-id]');
+            if (btnUbicacion) {
+              btnUbicacion.addEventListener('click', async () => {
+                const targetId = btnUbicacion.getAttribute('data-editar-ubicacion-id');
+                if (typeof cerrarModalDetalleCita === 'function') cerrarModalDetalleCita();
+                if (typeof cerrarModales === 'function') cerrarModales();
+                if (targetId && typeof seleccionarPaciente === 'function') {
+                  await seleccionarPaciente(targetId);
+                  if (typeof abrirModalEditarPaciente === 'function') abrirModalEditarPaciente();
+                }
+              });
+            }
+          } else {
+            mapsAccionEl.innerHTML = '';
+          }
+        }
       }
-      document.getElementById('det-cita-estado-select').value = c.estado || 'Programada';
-      document.getElementById('det-cita-btn-ir-hc').onclick = () => {
-        cerrarModalDetalleCita();
-        cerrarModales();
-        if (c.paciente_id) seleccionarPaciente(c.paciente_id);
-      };
-      document.getElementById('det-cita-btn-eliminar').onclick = () => {
-        eliminarCita(c.id);
-      };
-      document.getElementById('modal-detalle-cita').classList.remove('hidden');
+
+      const estadoSelect = document.getElementById('det-cita-estado-select');
+      if (estadoSelect) estadoSelect.value = estadoSeguro;
+
+      const btnIrHC = document.getElementById('det-cita-btn-ir-hc');
+      if (btnIrHC) {
+        btnIrHC.onclick = () => {
+          if (typeof cerrarModalDetalleCita === 'function') cerrarModalDetalleCita();
+          if (typeof cerrarModales === 'function') cerrarModales();
+          if (c.paciente_id && typeof seleccionarPaciente === 'function') {
+            seleccionarPaciente(c.paciente_id);
+          }
+        };
+      }
+
+      const btnEliminar = document.getElementById('det-cita-btn-eliminar');
+      if (btnEliminar) {
+        btnEliminar.onclick = () => {
+          if (typeof eliminarCita === 'function') eliminarCita(c.id);
+        };
+      }
+
+      const modalEl = document.getElementById('modal-detalle-cita');
+      if (modalEl) modalEl.classList.remove('hidden');
     }
+
     function cerrarModalDetalleCita() {
       citaDetalleActivaId = null;
-      document.getElementById('modal-detalle-cita').classList.add('hidden');
+      const modalEl = document.getElementById('modal-detalle-cita');
+      if (modalEl) modalEl.classList.add('hidden');
     }
+
     function cambiarEstadoDesdeDetalleCita(nuevoEstado) {
       if (!citaDetalleActivaId) return;
-      actualizarEstadoCita(citaDetalleActivaId, nuevoEstado);
+      if (typeof actualizarEstadoCita === 'function') {
+        actualizarEstadoCita(citaDetalleActivaId, nuevoEstado);
+      }
     }
+
     function renderAgendaGeneral() {
       const fEstado = document.getElementById('filtro-agenda-estado')?.value || 'todas';
       const fPaciente = document.getElementById('filtro-agenda-paciente')?.value || 'todos';
-      const mapaPac = new Map(pacientes.map(p => [p.id, p]));
-      const filtradas = citas.filter(c => {
+      const listaPacientes = Array.isArray(pacientes) ? pacientes : [];
+      const listaCitas = Array.isArray(citas) ? citas : [];
+      const mapaPac = new Map(listaPacientes.map(p => [p.id, p]));
+
+      const filtradas = listaCitas.filter(c => {
         if (fEstado !== 'todas' && c.estado !== fEstado) return false;
         if (fPaciente !== 'todos' && c.paciente_id !== fPaciente) return false;
         return true;
       });
-      const finSemana = new Date(inicioSemanaAgenda);
+
+      const baseSemana = inicioSemanaAgenda instanceof Date && !Number.isNaN(inicioSemanaAgenda.getTime())
+        ? inicioSemanaAgenda
+        : new Date();
+      const finSemana = new Date(baseSemana);
       finSemana.setDate(finSemana.getDate() + 6);
+
       const rangoEl = document.getElementById('agenda-rango-semana');
       if (rangoEl) {
-        rangoEl.innerText = `${formatearFechaCortaES(inicioSemanaAgenda)} — ${formatearFechaCortaES(finSemana)} ${finSemana.getFullYear()}`;
+        rangoEl.innerText = `${formatearFechaCortaES(baseSemana)} — ${formatearFechaCortaES(finSemana)} ${finSemana.getFullYear()}`;
       }
+
+      const badgeStyles = {
+        Programada: 'bg-sky-500/20 text-sky-300 border-sky-500/40',
+        Completada: 'bg-emerald-500/20 text-emerald-300 border-emerald-500/40',
+        Cancelada: 'bg-rose-500/20 text-rose-300 border-rose-500/40'
+      };
+      const chipStyles = {
+        Programada: 'bg-sky-500/15 hover:bg-sky-500/25 border-sky-500/50 text-sky-100',
+        Completada: 'bg-emerald-500/15 hover:bg-emerald-500/25 border-emerald-500/50 text-emerald-100',
+        Cancelada: 'bg-rose-500/15 hover:bg-rose-500/25 border-rose-500/40 text-rose-200 opacity-75'
+      };
+
       const gridSemana = document.getElementById('grid-semana-agenda');
       if (gridSemana) {
+        if (!gridSemana.dataset.delegacionCitaBound) {
+          gridSemana.addEventListener('click', (ev) => {
+            const trigger = ev.target.closest('[data-cita-id]');
+            if (!trigger || !gridSemana.contains(trigger)) return;
+            const citaId = trigger.getAttribute('data-cita-id');
+            if (citaId) abrirDetalleCitaModal(citaId);
+          });
+          gridSemana.dataset.delegacionCitaBound = '1';
+        }
+
         const nombresDias = ['Lunes', 'Martes', 'Miércoles', 'Jueves', 'Viernes', 'Sábado', 'Domingo'];
         const hoyISO = formatearFechaISO(new Date());
-        const chipStyles = {
-          Programada: 'bg-sky-500/15 hover:bg-sky-500/25 border-sky-500/50 text-sky-100',
-          Completada: 'bg-emerald-500/15 hover:bg-emerald-500/25 border-emerald-500/50 text-emerald-100',
-          Cancelada: 'bg-rose-500/15 hover:bg-rose-500/25 border-rose-500/40 text-rose-200 opacity-75'
-        };
         let columnasHTML = '';
+
         for (let i = 0; i < 7; i++) {
-          const diaDate = new Date(inicioSemanaAgenda);
+          const diaDate = new Date(baseSemana);
           diaDate.setDate(diaDate.getDate() + i);
           const diaISO = formatearFechaISO(diaDate);
           const esHoy = diaISO === hoyISO;
           const citasDia = filtradas
             .filter(c => c.fecha === diaISO)
             .sort((a, b) => (a.hora || '99:99').localeCompare(b.hora || '99:99'));
+
           const tarjetasDia = citasDia.length
             ? citasDia.map(c => {
                 const pac = mapaPac.get(c.paciente_id);
                 const nombrePac = pac ? pac.nombre : 'Paciente';
-                const tieneMaps = Boolean(pac && pac.maps_url && pac.maps_url.trim());
-                const chipCls = chipStyles[c.estado] || chipStyles.Programada;
+                const tieneMaps = Boolean(pac && pac.maps_url && String(pac.maps_url).trim());
+                const estadoSeguro = Object.prototype.hasOwnProperty.call(chipStyles, c.estado) ? c.estado : 'Programada';
+                const chipCls = chipStyles[estadoSeguro];
+                const citaIdEsc = escapeHTML(String(c.id ?? ''));
                 return `
-                  <button type="button" onclick="abrirDetalleCitaModal('${c.id}')" class="w-full text-left p-2.5 rounded-lg border ${chipCls} transition shadow-sm space-y-1 group">
+                  <button type="button" data-cita-id="${citaIdEsc}" class="w-full text-left p-2.5 rounded-lg border ${chipCls} transition shadow-sm space-y-1 group">
                     <div class="flex items-center justify-between gap-1">
                       <span class="font-mono text-[11px] font-bold px-1.5 py-0.5 rounded bg-slate-950/70 text-sky-300">
-                        <i class="fa-regular fa-clock mr-1"></i>${formatearHoraCorta(c.hora)}
+                        <i class="fa-regular fa-clock mr-1"></i>${escapeHTML(formatearHoraCorta(c.hora))}
                       </span>
                       ${tieneMaps
                         ? '<span class="text-[11px] text-emerald-300" title="Tiene ubicación en Google Maps"><i class="fa-solid fa-location-dot"></i></span>'
@@ -2622,12 +2805,13 @@ const BIO_FIELDS = [
                 `;
               }).join('')
             : `<div class="text-center text-slate-600 text-[11px] py-6 border border-dashed border-slate-800 rounded-lg">Libre</div>`;
+
           columnasHTML += `
             <div class="bg-slate-900/75 border ${esHoy ? 'border-sky-400 ring-1 ring-sky-400/40' : 'border-slate-700/90'} rounded-xl p-2.5 flex flex-col gap-2 min-h-[220px]">
               <div class="flex items-center justify-between border-b border-slate-800 pb-1.5">
                 <div>
                   <p class="text-[11px] font-bold uppercase tracking-wider ${esHoy ? 'text-sky-300' : 'text-slate-400'}">${nombresDias[i]}</p>
-                  <p class="text-xs font-semibold ${esHoy ? 'text-white' : 'text-slate-200'}">${formatearFechaCortaES(diaDate)}</p>
+                  <p class="text-xs font-semibold ${esHoy ? 'text-white' : 'text-slate-200'}">${escapeHTML(formatearFechaCortaES(diaDate))}</p>
                 </div>
                 ${esHoy
                   ? '<span class="text-[10px] font-bold bg-sky-500 text-slate-950 px-1.5 py-0.5 rounded">HOY</span>'
@@ -2641,38 +2825,47 @@ const BIO_FIELDS = [
         }
         gridSemana.innerHTML = columnasHTML;
       }
+
       const contLista = document.getElementById('contenedor-citas-agenda');
       if (contLista) {
+        if (!contLista.dataset.delegacionCitaBound) {
+          contLista.addEventListener('click', (ev) => {
+            if (ev.target.closest('a')) return;
+            const trigger = ev.target.closest('[data-cita-id]');
+            if (!trigger || !contLista.contains(trigger)) return;
+            const citaId = trigger.getAttribute('data-cita-id');
+            if (citaId) abrirDetalleCitaModal(citaId);
+          });
+          contLista.dataset.delegacionCitaBound = '1';
+        }
+
         if (!filtradas.length) {
           contLista.innerHTML = `<div class="col-span-full text-center text-slate-500 py-8 border border-dashed border-slate-700 rounded-xl">No hay citas registradas con estos filtros.</div>`;
         } else {
-          const badgeStyles = {
-            Programada: 'bg-sky-500/20 text-sky-300 border-sky-500/40',
-            Completada: 'bg-emerald-500/20 text-emerald-300 border-emerald-500/40',
-            Cancelada: 'bg-rose-500/20 text-rose-300 border-rose-500/40'
-          };
           contLista.innerHTML = filtradas.map(c => {
             const pac = mapaPac.get(c.paciente_id);
             const nombrePac = pac ? pac.nombre : 'Paciente';
-            const stClass = badgeStyles[c.estado] || badgeStyles.Programada;
+            const estadoSeguro = Object.prototype.hasOwnProperty.call(badgeStyles, c.estado) ? c.estado : 'Programada';
+            const stClass = badgeStyles[estadoSeguro];
             const mapsBtn = pac && pac.maps_url ? renderBotonMapsHTML(pac.maps_url, true, 'Google Maps') : '';
+            const citaIdEsc = escapeHTML(String(c.id ?? ''));
             return `
-              <div onclick="abrirDetalleCitaModal('${c.id}')" class="bg-slate-900/80 hover:bg-slate-900 border border-slate-700 hover:border-sky-500/50 rounded-xl p-3.5 flex flex-col justify-between gap-2.5 cursor-pointer transition">
+              <div data-cita-id="${citaIdEsc}" class="bg-slate-900/80 hover:bg-slate-900 border border-slate-700 hover:border-sky-500/50 rounded-xl p-3.5 flex flex-col justify-between gap-2.5 cursor-pointer transition">
                 <div class="space-y-1">
                   <div class="flex items-start justify-between gap-2">
                     <span class="font-bold text-sm text-teal-300">${escapeHTML(nombrePac)}</span>
-                    <span class="text-[11px] font-semibold px-2 py-0.5 rounded-full border ${stClass}">${c.estado}</span>
+                    <span class="text-[11px] font-semibold px-2 py-0.5 rounded-full border ${stClass}">${escapeHTML(estadoSeguro)}</span>
                   </div>
                   <p class="text-slate-200 font-mono">
-                    <i class="fa-regular fa-calendar mr-1 text-sky-400"></i>${c.fecha}
-                    <span class="ml-2 text-sky-300 font-bold"><i class="fa-regular fa-clock mr-1"></i>${formatearHoraCorta(c.hora)}</span>
+                    <i class="fa-regular fa-calendar mr-1 text-sky-400"></i>${escapeHTML(c.fecha || '--')}
+                    <span class="ml-2 text-sky-300 font-bold"><i class="fa-regular fa-clock mr-1"></i>${escapeHTML(formatearHoraCorta(c.hora))}</span>
                   </p>
                   <p class="text-slate-300"><strong>Motivo:</strong> ${escapeHTML(c.motivo || 'Reconsulta')}</p>
                   ${c.notas ? `<p class="text-slate-400 text-[11px]">${escapeHTML(c.notas)}</p>` : ''}
                 </div>
-                <div class="flex items-center justify-between gap-2 pt-2 border-t border-slate-800" onclick="event.stopPropagation()">
+                <div class="flex items-center justify-between gap-2 pt-2 border-t border-slate-800">
                   <div>${mapsBtn || '<span class="text-[11px] text-slate-500">Sin ubicación</span>'}</div>
-                  <button type="button" onclick="abrirDetalleCitaModal('${c.id}')" class="text-xs text-sky-300 hover:text-sky-200 font-semibold">
+                  <button type="button" data-cita-id="${citaIdEsc}" class="text-xs text-sky-300 hover:text-sky-200 font-semibold">
                     Ver resumen →
                   </button>
                 </div>
@@ -2724,81 +2917,146 @@ const BIO_FIELDS = [
         renal: texto.includes('renal') || texto.includes('erc') || texto.includes('ckd')
       };
     }
-    function sincronizarControlesDietaConPaciente(p) {
+function normalizarTextoAlergia(val = '') {
+      return String(val)
+        .toLowerCase()
+        .normalize('NFD')
+        .replace(/[\u0300-\u036f]/g, '')
+        .replace(/\s+/g, ' ')
+        .trim();
+    }
+
+    function sincronizarControlesDietaConPaciente(p = {}) {
       const exclInput = document.getElementById('pdf-alimentos-excluidos');
-      if (p.alergias_medicamentos && p.alergias_medicamentos.toLowerCase() !== 'ninguna' && p.alergias_medicamentos.toLowerCase() !== 'ninguna conocida') {
-        if (!exclInput.value.trim()) exclInput.value = p.alergias_medicamentos;
+      const alergiaRaw = String(p.alergias_medicamentos || '').trim();
+      const alergiaNorm = normalizarTextoAlergia(alergiaRaw);
+      const sinAlergias = !alergiaNorm || ['ninguna', 'ninguna conocida', 'no refiere', 'no'].includes(alergiaNorm);
+
+      if (exclInput && !sinAlergias && !exclInput.value.trim()) {
+        exclInput.value = alergiaRaw;
       }
-      const flags = detectarComorbilidadesDesdeHC(p);
-      document.getElementById('comorb-dm2').checked = flags.dm2;
-      document.getElementById('comorb-hta').checked = flags.hta;
-      document.getElementById('comorb-dislip').checked = flags.dislip;
-      document.getElementById('comorb-reflujo').checked = flags.reflujo;
-      document.getElementById('comorb-estrenimiento').checked = flags.estrenimiento;
-      document.getElementById('comorb-renal').checked = flags.renal;
+
+      const flags = typeof detectarComorbilidadesDesdeHC === 'function'
+        ? detectarComorbilidadesDesdeHC(p)
+        : {};
+
+      const mapaChecks = [
+        ['comorb-dm2', Boolean(flags.dm2)],
+        ['comorb-hta', Boolean(flags.hta)],
+        ['comorb-dislip', Boolean(flags.dislip)],
+        ['comorb-reflujo', Boolean(flags.reflujo)],
+        ['comorb-estrenimiento', Boolean(flags.estrenimiento)],
+        ['comorb-renal', Boolean(flags.renal)]
+      ];
+
+      mapaChecks.forEach(([id, checked]) => {
+        const el = document.getElementById(id);
+        if (el) el.checked = checked;
+      });
     }
-    function toggleEditorManualDieta() {
-      const ta = document.getElementById('pdf-dieta-extra-texto');
-      if (ta) ta.classList.toggle('hidden');
-    }
-    function renderTarjetasDietaHTML(diasItems, paraImpresion = false) {
-      if (!diasItems || !diasItems.length) return '';
+   function renderTarjetasDietaHTML(diasItems, paraImpresion = false) {
+      if (!Array.isArray(diasItems) || !diasItems.length) return '';
+
+      const escapar = typeof escapeHTML === 'function'
+        ? escapeHTML
+        : (val) => String(val ?? '')
+            .replace(/&/g, '&amp;')
+            .replace(/</g, '&lt;')
+            .replace(/>/g, '&gt;')
+            .replace(/"/g, '&quot;')
+            .replace(/'/g, '&#39;');
+
+      const leerComida = (comida) => {
+        if (!comida) return { titulo: '', desc: '' };
+        if (typeof comida === 'string' || typeof comida === 'number') {
+          return { titulo: String(comida).trim(), desc: '' };
+        }
+        const titulo = String(comida.titulo || comida.nombre || '').trim();
+        const desc = String(
+          comida.descripcionLimpia ??
+          comida.descripcion ??
+          comida.detalle ??
+          ''
+        ).trim();
+        return { titulo, desc };
+      };
+
       if (paraImpresion) {
-        return diasItems.map(d => `
-          <div class="border border-slate-300 rounded-xl overflow-hidden pdf-avoid-break bg-white shadow-sm">
-            <div class="bg-teal-700 text-white px-3.5 py-1.5 flex justify-between items-center">
-              <span class="font-bold text-xs tracking-wide">DÍA ${escapeHTML(d.dia)}</span>
-              <span class="text-[10px] text-teal-100">Plan Individual · La Paz</span>
+        return diasItems.map((d, idx) => {
+          const diaNum = d?.dia ?? (idx + 1);
+          const des = leerComida(d?.desayuno);
+          const alm = leerComida(d?.almuerzo);
+          const cen = leerComida(d?.cena);
+
+          return `
+            <div class="border border-slate-300 rounded-xl overflow-hidden pdf-avoid-break bg-white shadow-sm">
+              <div class="bg-teal-700 text-white px-3.5 py-1.5 flex justify-between items-center">
+                <span class="font-bold text-xs tracking-wide">DÍA ${escapar(diaNum)}</span>
+                <span class="text-[10px] text-teal-100">Plan Individual · La Paz</span>
+              </div>
+              <div class="p-3 grid grid-cols-1 sm:grid-cols-3 gap-2.5 text-xs">
+                <div class="bg-amber-50/60 border border-amber-200/80 rounded-lg p-2.5">
+                  <p class="font-bold text-amber-900 text-[11px] uppercase mb-0.5">☀️ Desayuno</p>
+                  <p class="font-bold text-slate-900 mb-1">${escapar(des.titulo || '--')}</p>
+                  <p class="text-slate-700 leading-snug">${escapar(des.desc)}</p>
+                </div>
+                <div class="bg-teal-50/60 border border-teal-200/80 rounded-lg p-2.5">
+                  <p class="font-bold text-teal-900 text-[11px] uppercase mb-0.5">🍽️ Almuerzo</p>
+                  <p class="font-bold text-slate-900 mb-1">${escapar(alm.titulo || '--')}</p>
+                  <p class="text-slate-700 leading-snug">${escapar(alm.desc)}</p>
+                </div>
+                <div class="bg-indigo-50/50 border border-indigo-200/80 rounded-lg p-2.5">
+                  <p class="font-bold text-indigo-950 text-[11px] uppercase mb-0.5">🌙 Cena</p>
+                  <p class="font-bold text-slate-900 mb-1">${escapar(cen.titulo || '--')}</p>
+                  <p class="text-slate-700 leading-snug">${escapar(cen.desc)}</p>
+                </div>
+              </div>
             </div>
-            <div class="p-3 grid grid-cols-1 sm:grid-cols-3 gap-2.5 text-xs">
-              <div class="bg-amber-50/60 border border-amber-200/80 rounded-lg p-2.5">
-                <p class="font-bold text-amber-900 text-[11px] uppercase mb-0.5">☀️ Desayuno</p>
-                <p class="font-bold text-slate-900 mb-1">${escapeHTML(d.desayuno.titulo)}</p>
-                <p class="text-slate-700 leading-snug">${escapeHTML(d.desayuno.descripcionLimpia)}</p>
-              </div>
-              <div class="bg-teal-50/60 border border-teal-200/80 rounded-lg p-2.5">
-                <p class="font-bold text-teal-900 text-[11px] uppercase mb-0.5">🍽️ Almuerzo</p>
-                <p class="font-bold text-slate-900 mb-1">${escapeHTML(d.almuerzo.titulo)}</p>
-                <p class="text-slate-700 leading-snug">${escapeHTML(d.almuerzo.descripcionLimpia)}</p>
-              </div>
-              <div class="bg-indigo-50/50 border border-indigo-200/80 rounded-lg p-2.5">
-                <p class="font-bold text-indigo-950 text-[11px] uppercase mb-0.5">🌙 Cena</p>
-                <p class="font-bold text-slate-900 mb-1">${escapeHTML(d.cena.titulo)}</p>
-                <p class="text-slate-700 leading-snug">${escapeHTML(d.cena.descripcionLimpia)}</p>
-              </div>
-            </div>
-          </div>
-        `).join('');
+          `;
+        }).join('');
       }
-      return diasItems.map(d => `
-        <div class="bg-slate-900 border border-slate-700 rounded-lg p-2.5 space-y-1.5 text-xs">
-          <div class="flex justify-between items-center border-b border-slate-800 pb-1">
-            <span class="font-bold text-teal-300">DÍA ${escapeHTML(d.dia)}</span>
-            <span class="text-[10px] text-slate-400">Sin porcentajes ni gramos de macros</span>
+
+      return diasItems.map((d, idx) => {
+        const diaNum = d?.dia ?? (idx + 1);
+        const des = leerComida(d?.desayuno);
+        const alm = leerComida(d?.almuerzo);
+        const cen = leerComida(d?.cena);
+
+        return `
+          <div class="bg-slate-900 border border-slate-700 rounded-lg p-2.5 space-y-1.5 text-xs">
+            <div class="flex justify-between items-center border-b border-slate-800 pb-1">
+              <span class="font-bold text-teal-300">DÍA ${escapar(diaNum)}</span>
+              <span class="text-[10px] text-slate-400">Sin porcentajes ni gramos de macros</span>
+            </div>
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-2 text-[11px]">
+              <div class="bg-slate-950/70 p-2 rounded border border-slate-800">
+                <p class="text-amber-300 font-semibold">☀️ Desayuno: ${escapar(des.titulo || '--')}</p>
+                <p class="text-slate-300 mt-0.5">${escapar(des.desc)}</p>
+              </div>
+              <div class="bg-slate-950/70 p-2 rounded border border-slate-800">
+                <p class="text-teal-300 font-semibold">🍽️ Almuerzo: ${escapar(alm.titulo || '--')}</p>
+                <p class="text-slate-300 mt-0.5">${escapar(alm.desc)}</p>
+              </div>
+              <div class="bg-slate-950/70 p-2 rounded border border-slate-800">
+                <p class="text-indigo-300 font-semibold">🌙 Cena: ${escapar(cen.titulo || '--')}</p>
+                <p class="text-slate-300 mt-0.5">${escapar(cen.desc)}</p>
+              </div>
+            </div>
           </div>
-          <div class="grid grid-cols-1 md:grid-cols-3 gap-2 text-[11px]">
-            <div class="bg-slate-950/70 p-2 rounded border border-slate-800">
-              <p class="text-amber-300 font-semibold">☀️ Desayuno: ${escapeHTML(d.desayuno.titulo)}</p>
-              <p class="text-slate-300 mt-0.5">${escapeHTML(d.desayuno.descripcionLimpia)}</p>
-            </div>
-            <div class="bg-slate-950/70 p-2 rounded border border-slate-800">
-              <p class="text-teal-300 font-semibold">🍽️ Almuerzo: ${escapeHTML(d.almuerzo.titulo)}</p>
-              <p class="text-slate-300 mt-0.5">${escapeHTML(d.almuerzo.descripcionLimpia)}</p>
-            </div>
-            <div class="bg-slate-950/70 p-2 rounded border border-slate-800">
-              <p class="text-indigo-300 font-semibold">🌙 Cena: ${escapeHTML(d.cena.titulo)}</p>
-              <p class="text-slate-300 mt-0.5">${escapeHTML(d.cena.descripcionLimpia)}</p>
-            </div>
-          </div>
-        </div>
-      `).join('');
+        `;
+      }).join('');
     }
+function obtenerUltimaConsultaOrdenada(lista = []) {
+      if (!Array.isArray(lista) || !lista.length) return null;
+      return [...lista].sort((a, b) => new Date(b?.fecha || 0) - new Date(a?.fecha || 0))[0] || null;
+    }
+
     function recalcularDietaPersonalizadaPaciente(actualizarVista = true) {
       const p = pacientes.find(item => item.id === pacienteActivoId);
       if (!p) return [];
-      const modoPeso = document.getElementById('dieta-peso-modo').value;
-      const protFactorBase = parseFloat(document.getElementById('dieta-proteina-factor').value) || 1.3;
-      const ultimaConsBio = consultas.length ? consultas[consultas.length - 1] : null;
+      const modoPeso = document.getElementById('dieta-peso-modo')?.value || 'actual';
+      const protFactorBase = parseFloat(document.getElementById('dieta-proteina-factor')?.value) || 1.3;
+      const ultimaConsBio = obtenerUltimaConsultaOrdenada(consultas);
       const bioActualDieta = (ultimaConsBio && ultimaConsBio.bioimpedancia) ? ultimaConsBio.bioimpedancia : (p.bioimpedancia || null);
       const notasBioMedico = [];
       let ajusteVisceral = false;
@@ -2810,15 +3068,35 @@ const BIO_FIELDS = [
         if (bioActualDieta.bmr) notasBioMedico.push(`BMR: ${bioActualDieta.bmr} kcal`);
         if (bioActualDieta.mlg) notasBioMedico.push(`MLG: ${bioActualDieta.mlg} kg`);
       }
-      const numDias = parseInt(document.getElementById('dieta-dias-cantidad').value) || 15;
-      const dm2 = document.getElementById('comorb-dm2').checked;
-      const hta = document.getElementById('comorb-hta').checked;
-      const dislip = document.getElementById('comorb-dislip').checked;
-      const reflujo = document.getElementById('comorb-reflujo').checked;
-      const estrenimiento = document.getElementById('comorb-estrenimiento').checked;
-      const renal = document.getElementById('comorb-renal').checked;
+      const numDias = parseInt(document.getElementById('dieta-dias-cantidad')?.value, 10) || 15;
+      const dm2 = Boolean(document.getElementById('comorb-dm2')?.checked);
+      const hta = Boolean(document.getElementById('comorb-hta')?.checked);
+      const dislip = Boolean(document.getElementById('comorb-dislip')?.checked);
+      const reflujo = Boolean(document.getElementById('comorb-reflujo')?.checked);
+      const estrenimiento = Boolean(document.getElementById('comorb-estrenimiento')?.checked);
+      const renal = Boolean(document.getElementById('comorb-renal')?.checked);
       const excluidosTexto = (document.getElementById('pdf-alimentos-excluidos')?.value || '').trim();
-      const excluidosLower = excluidosTexto.toLowerCase();
+      const excluidosNorm = normalizarTextoAlergia(excluidosTexto);
+
+      const huellaFiltrosDieta = JSON.stringify({
+        pacienteId: pacienteActivoId,
+        numDias,
+        excluidosNorm,
+        dm2,
+        hta,
+        dislip,
+        reflujo,
+        estrenimiento,
+        renal,
+        modoPeso,
+        protFactorBase
+      });
+
+      if (window.__huellaMenuIA && window.__huellaMenuIA !== huellaFiltrosDieta && typeof menuIA15DiasActual !== 'undefined') {
+        menuIA15DiasActual = null;
+      }
+      window.__huellaMenuIA = huellaFiltrosDieta;
+
       const actCfg = obtenerConfigActividad(p.actividad_fisica_nivel);
       const protFactorEfectivo = renal
         ? protFactorBase
@@ -2864,21 +3142,28 @@ const BIO_FIELDS = [
       if (medicoMacrosEl) {
         medicoMacrosEl.innerText = `~${metaProtDia} g prot (${protFactorEfectivo} g/kg) · ~${metaChoDia} g CHO · ~${metaGrasaDia} g grasa/día`;
       }
-      document.getElementById('pdf-enfoque-restriccion').value = notasAmigables.join(' ');
-      document.getElementById('dieta-calc-resumen-parametros').innerText =
-        `Paciente: ${p.nombre} · ${wRef.etiqueta} · Actividad: ${formatearActividadPaciente(p)}`;
-      const excluyeLacteos = excluidosLower.includes('láct') || excluidosLower.includes('lact') || excluidosLower.includes('yogur') || excluidosLower.includes('leche') || excluidosLower.includes('queso');
-      const excluyeHuevo = excluidosLower.includes('huevo') || excluidosLower.includes('clara');
-      const excluyeFrutosSecos = excluidosLower.includes('frutos secos') || excluidosLower.includes('nuez') || excluidosLower.includes('nueces') || excluidosLower.includes('almendra') || excluidosLower.includes('maní') || excluidosLower.includes('mani') || excluidosLower.includes('chía') || excluidosLower.includes('chia');
-      const excluyePalta = excluidosLower.includes('palta') || excluidosLower.includes('aguacate');
+      const enfoqueInput = document.getElementById('pdf-enfoque-restriccion');
+      if (enfoqueInput) enfoqueInput.value = notasAmigables.join(' ');
+      const resumenParamEl = document.getElementById('dieta-calc-resumen-parametros');
+      if (resumenParamEl) {
+        resumenParamEl.innerText = `Paciente: ${p.nombre} · ${wRef.etiqueta} · Actividad: ${formatearActividadPaciente(p)}`;
+      }
+
+      const excluyeLacteos = /\b(lact|lacteo|lacteos|yogur|yogurt|leche|queso)\b/.test(excluidosNorm);
+      const excluyeHuevo = /\b(huevo|huevos|clara|claras)\b/.test(excluidosNorm);
+      const excluyeFrutosSecos = /\b(frutos secos|nuez|nueces|almendra|almendras|mani|chia)\b/.test(excluidosNorm);
+      const excluyePalta = /\b(palta|aguacate)\b/.test(excluidosNorm);
+      const excluyeMariscos = /\b(marisco|mariscos|camaron|camarones|langostino|langostinos|pulpo|calamar)\b/.test(excluidosNorm);
+
       const filtrarAlergia = (txt) => {
         let out = txt || '';
         if (excluyeLacteos) {
-          out = out.replace(/yogur natural alto en proteína \d+ g/gi, 'pollo desmenuzado o huevo cocido (sin lácteos)')
+          out = out.replace(/yogur natural alto en prote[ií]na \d+ g/gi, 'pollo desmenuzado o huevo cocido (sin lácteos)')
                    .replace(/yogur natural \d+ g/gi, 'opción sin lácteos')
-                   .replace(/yogur alto en proteína \d+ g/gi, 'huevo o pollo desmenuzado (sin lácteos)')
+                   .replace(/yogur alto en prote[ií]na \d+ g/gi, 'huevo o pollo desmenuzado (sin lácteos)')
                    .replace(/yogur proteico \d+ g/gi, 'huevo o pollo desmenuzado (sin lácteos)')
-                   .replace(/yogur \d+ g/gi, 'sin lácteos');
+                   .replace(/yogur \d+ g/gi, 'sin lácteos')
+                   .replace(/\byogur(t)?(\s+(natural|griego|light|descremado|proteico))?\b/gi, 'opción sin lácteos');
         }
         if (excluyeHuevo) {
           out = out.replace(/\d+ huevos?(\s*\+\s*\d+ claras?)?/gi, 'pollo desmenuzado o carne magra (sin huevo)')
@@ -2888,16 +3173,20 @@ const BIO_FIELDS = [
         if (excluyeFrutosSecos) {
           out = out.replace(/nueces picadas \d+ g/gi, 'palta 30 g (sin frutos secos)')
                    .replace(/nueces \d+ g/gi, 'palta 30 g (sin frutos secos)')
-                   .replace(/semillas de chía \d+ g/gi, '1 cdita de aceite de oliva (sin semillas)')
-                   .replace(/chía \d+ g/gi, '1 cdita de aceite de oliva (sin semillas)')
-                   .replace(/nueces o chía \d+ g/gi, 'palta 30 g (sin frutos secos)')
+                   .replace(/semillas de ch[ií]a \d+ g/gi, '1 cdita de aceite de oliva (sin semillas)')
+                   .replace(/ch[ií]a \d+ g/gi, '1 cdita de aceite de oliva (sin semillas)')
+                   .replace(/nueces o ch[ií]a \d+ g/gi, 'palta 30 g (sin frutos secos)')
                    .replace(/frutos secos \d+ g/gi, 'palta 30 g (sin frutos secos)');
         }
         if (excluyePalta) {
           out = out.replace(/palta \d+ g/gi, '1 cdita de aceite de oliva o 10 g de nueces (sin palta)');
         }
+        if (excluyeMariscos) {
+          out = out.replace(/\b(mariscos?|camarones?|langostinos?|pulpo|calamar)\b/gi, 'pechuga de pollo o pavo (sin mariscos)');
+        }
         return out;
       };
+
       const diasSeleccionados = PLAN_15_DIAS_TEMPLATE.slice(0, numDias);
       const diasCalculadosLimpios = diasSeleccionados.map(item => {
         const formatComidaLimpia = (c, factorChoLocal, factorGrasaLocal) => {
@@ -3367,7 +3656,7 @@ const BIO_FIELDS = [
         hcPrev.innerHTML = `Sin laboratorios adicionales registrados aún. Usa el botón <strong>Gestor Laboratorios</strong> para añadir perfil lipídico, hepático, etc. con su fecha.`;
       } else {
         hcPrev.innerHTML = labsHCActuales
-          .map(l => `<span class="inline-block bg-indigo-500/15 text-indigo-200 border border-indigo-500/30 rounded px-2 py-0.5 mr-1.5 mb-1"><strong>${l.nombre}:</strong> ${l.valor} (${l.fecha})</span>`)
+          .map(l => `<span class="inline-block bg-indigo-500/15 text-indigo-200 border border-indigo-500/30 rounded px-2 py-0.5 mr-1.5 mb-1"><strong>${esc(l.nombre)}:</strong> ${esc(l.valor)} (${esc(l.fecha)})</span>`)
           .join('');
       }
       document.getElementById('c-contador-labs').innerText = labsConsultaActuales.length;
@@ -3376,7 +3665,7 @@ const BIO_FIELDS = [
         cPrev.innerText = 'Sin laboratorios adjuntos a esta reconsulta.';
       } else {
         cPrev.innerHTML = labsConsultaActuales
-          .map(l => `<span class="inline-block bg-indigo-500/15 text-indigo-200 border border-indigo-500/30 rounded px-2 py-0.5 mr-1.5 mb-1"><strong>${l.nombre}:</strong> ${l.valor} (${l.fecha})</span>`)
+          .map(l => `<span class="inline-block bg-indigo-500/15 text-indigo-200 border border-indigo-500/30 rounded px-2 py-0.5 mr-1.5 mb-1"><strong>${esc(l.nombre)}:</strong> ${esc(l.valor)} (${esc(l.fecha)})</span>`)
           .join('');
       }
     }
@@ -3445,46 +3734,94 @@ const BIO_FIELDS = [
       renderListaPacientes();
       poblarSelectoresPacientesAgenda();
     }
-    function renderListaPacientes() {
+function renderListaPacientes() {
       const container = document.getElementById('lista-pacientes');
+      if (!container) return;
+
       const contador = document.getElementById('contador-pacientes');
       const inputBusqueda = document.getElementById('buscador-pacientes');
       const btnLimpiar = document.getElementById('btn-limpiar-busqueda');
       const termino = (inputBusqueda ? inputBusqueda.value : '').trim().toLowerCase();
+
       if (btnLimpiar) {
-        if (termino) btnLimpiar.classList.remove('hidden');
-        else btnLimpiar.classList.add('hidden');
+        btnLimpiar.classList.toggle('hidden', !termino);
       }
+
+      const listaPacientes = Array.isArray(pacientes) ? pacientes : [];
       const filtrados = termino
-        ? pacientes.filter(p => (p.nombre || '').toLowerCase().includes(termino))
-        : pacientes;
+        ? listaPacientes.filter(p => (p?.nombre || '').toLowerCase().includes(termino))
+        : listaPacientes;
+
       if (contador) {
-        contador.innerText = termino ? `${filtrados.length}/${pacientes.length}` : `${pacientes.length}`;
+        contador.innerText = termino ? `${filtrados.length}/${listaPacientes.length}` : `${listaPacientes.length}`;
       }
-      if (pacientes.length === 0) {
+
+      if (!container.dataset.delegacionListaBound) {
+        container.addEventListener('click', (ev) => {
+          const card = ev.target.closest('[data-paciente-id]');
+          if (!card || !container.contains(card)) return;
+          const id = card.getAttribute('data-paciente-id');
+          if (id && typeof seleccionarPaciente === 'function') {
+            seleccionarPaciente(id);
+          }
+        });
+        container.dataset.delegacionListaBound = '1';
+      }
+
+      if (listaPacientes.length === 0) {
         container.innerHTML = `<div class="text-center text-slate-500 py-8 text-sm">Aún no tienes pacientes. Crea el primero arriba.</div>`;
         return;
       }
+
       if (filtrados.length === 0) {
-        container.innerHTML = `<div class="text-center text-slate-500 py-6 text-xs">No se encontró ningún paciente con "${inputBusqueda.value}".</div>`;
+        const textoBuscado = inputBusqueda ? inputBusqueda.value : '';
+        container.innerHTML = `<p class="text-sm text-slate-500">No se encontró ningún paciente con "${esc(textoBuscado)}".</p>`;
         return;
       }
+
       container.innerHTML = filtrados.map(p => {
         const isSelected = p.id === pacienteActivoId;
-        const mapsMini = p.maps_url ? `<span class="text-emerald-400 ml-1" title="Tiene ubicación Maps"><i class="fa-solid fa-location-dot"></i></span>` : '';
+        const mapsMini = p.maps_url
+          ? `<span class="text-emerald-400 ml-1" title="Tiene ubicación Maps"><i class="fa-solid fa-location-dot"></i></span>`
+          : '';
+        const edadTxt = p.edad != null && p.edad !== '' ? `${escapeHTML(String(p.edad))} años` : '-- años';
+        const sexoTxt = escapeHTML(p.sexo || '--');
+        const metaTxt = p.peso_meta_kg != null && p.peso_meta_kg !== '' ? `${escapeHTML(String(p.peso_meta_kg))} kg` : '-- kg';
+        const pacienteIdEsc = escapeHTML(String(p.id ?? ''));
+
         return `
-          <div onclick="seleccionarPaciente('${p.id}')" class="p-3 rounded-lg border cursor-pointer transition flex justify-between items-center ${isSelected ? 'bg-teal-950/60 border-teal-500' : 'bg-slate-900 border-slate-700 hover:border-slate-500'}">
+          <div data-paciente-id="${pacienteIdEsc}" role="button" tabindex="0" class="p-3 rounded-lg border cursor-pointer transition flex justify-between items-center ${isSelected ? 'bg-teal-950/60 border-teal-500' : 'bg-slate-900 border-slate-700 hover:border-slate-500'}">
             <div class="min-w-0 pr-2">
-              <p class="font-semibold text-sm truncate ${isSelected ? 'text-teal-300' : 'text-slate-200'}">${escapeHTML(p.nombre)}${mapsMini}</p>
-              <p class="text-xs text-slate-400 truncate">${p.edad} años · ${p.sexo} · Meta: ${p.peso_meta_kg} kg</p>
+              <p class="font-semibold text-sm truncate ${isSelected ? 'text-teal-300' : 'text-slate-200'}">${escapeHTML(p.nombre || '')}${mapsMini}</p>
+              <p class="text-xs text-slate-400 truncate">${edadTxt} · ${sexoTxt} · Meta: ${metaTxt}</p>
             </div>
             <i class="fa-solid fa-chevron-right text-xs text-slate-500 shrink-0"></i>
           </div>
         `;
       }).join('');
     }
+function resetearEstadoIAPaciente() {
+      if (typeof menuIA15DiasActual !== 'undefined') {
+        menuIA15DiasActual = null;
+      }
+      window.__huellaMenuIA = '';
+      if (typeof resumenLabsIACache !== 'undefined') {
+        resumenLabsIACache = { clave: '', data: null };
+      }
+      if (typeof ultimoPlanCalculadoItems !== 'undefined') {
+        ultimoPlanCalculadoItems = null;
+      }
+      const estadoMenu = document.getElementById('ia-menu-estado');
+      if (estadoMenu) {
+        estadoMenu.innerText = 'Usando plantilla base (opcional generar con IA).';
+      }
+    }
     async function seleccionarPaciente(id) {
+      const cambioDePaciente = pacienteActivoId !== id;
       pacienteActivoId = id;
+      if (cambioDePaciente) {
+        resetearEstadoIAPaciente();
+      }
       renderListaPacientes();
       const p = pacientes.find(item => item.id === id);
       if (!p) return;
@@ -3496,27 +3833,27 @@ const BIO_FIELDS = [
       document.getElementById('view-detalles').innerText = `${p.edad} años | ${p.sexo} | Estatura: ${p.altura_cm} cm | Peso Inicial: ${p.peso_inicial_kg} kg${infoPerim}${infoCadera}${infoTel}`;
       const resumenBox = document.getElementById('view-hc-resumen');
       const partesHC = [];
-      partesHC.push(`<strong>Actividad física:</strong> ${formatearActividadPaciente(p)}`);
-      if (p.objetivo_clinico) partesHC.push(`<strong>Objetivo:</strong> ${p.objetivo_clinico}`);
-      if (p.signos_vitales_iniciales) partesHC.push(`<strong>Signos vitales:</strong> ${p.signos_vitales_iniciales}`);
-      if (p.hallazgos_examen_fisico) partesHC.push(`<strong>Examen físico / RI:</strong> ${p.hallazgos_examen_fisico}`);
-      if (p.tamizaje_seguridad_texto) partesHC.push(`<span class="text-amber-300"><strong>Tamizaje seguridad:</strong> ${p.tamizaje_seguridad_texto}</span>`);
-      if (p.antecedentes_medicos) partesHC.push(`<strong>Antecedentes:</strong> ${p.antecedentes_medicos}`);
-      if (p.alergias_medicamentos) partesHC.push(`<strong>Alergias/Intolerancias:</strong> ${p.alergias_medicamentos}`);
-      if (p.medicacion_actual) partesHC.push(`<strong>Medicación:</strong> ${p.medicacion_actual}`);
+      partesHC.push(`<strong>Actividad física:</strong> ${esc(formatearActividadPaciente(p))}`);
+      if (p.objetivo_clinico) partesHC.push(`<strong>Objetivo:</strong> ${esc(p.objetivo_clinico)}`);
+      if (p.signos_vitales_iniciales) partesHC.push(`<strong>Signos vitales:</strong> ${esc(p.signos_vitales_iniciales)}`);
+      if (p.hallazgos_examen_fisico) partesHC.push(`<strong>Examen físico / RI:</strong> ${esc(p.hallazgos_examen_fisico)}`);
+      if (p.tamizaje_seguridad_texto) partesHC.push(`<span class="text-amber-300"><strong>Tamizaje seguridad:</strong> ${esc(p.tamizaje_seguridad_texto)}</span>`);
+      if (p.antecedentes_medicos) partesHC.push(`<strong>Antecedentes:</strong> ${esc(p.antecedentes_medicos)}`);
+      if (p.alergias_medicamentos) partesHC.push(`<strong>Alergias/Intolerancias:</strong> ${esc(p.alergias_medicamentos)}`);
+      if (p.medicacion_actual) partesHC.push(`<strong>Medicación:</strong> ${esc(p.medicacion_actual)}`);
       if (p.sexo === 'Femenino') {
         const gParts = [];
-        if (p.fum) gParts.push(`FUM: ${p.fum}`);
-        if (p.formula_obstetrica) gParts.push(`FO: ${p.formula_obstetrica}`);
+        if (p.fum) gParts.push(`FUM: ${esc(p.fum)}`);
+        if (p.formula_obstetrica) gParts.push(`FO: ${esc(p.formula_obstetrica)}`);
         if (p.usa_anticonceptivos) {
-          const detAco = p.usa_anticonceptivos === 'Sí' && p.tipo_anticonceptivo ? ` (${p.tipo_anticonceptivo})` : '';
-          gParts.push(`Anticonceptivos: ${p.usa_anticonceptivos}${detAco}`);
+          const detAco = p.usa_anticonceptivos === 'Sí' && p.tipo_anticonceptivo ? ` (${esc(p.tipo_anticonceptivo)})` : '';
+          gParts.push(`Anticonceptivos: ${esc(p.usa_anticonceptivos)}${detAco}`);
         }
         if (gParts.length) partesHC.push(`<strong>Gineco-Obstétrico:</strong> ${gParts.join(' · ')}`);
       }
       const labsHC = Array.isArray(p.laboratorios_iniciales) ? p.laboratorios_iniciales : [];
       if (labsHC.length) {
-        partesHC.push(`<strong>Labs ingreso:</strong> ${labsHC.map(l => `${l.nombre}: ${l.valor} (${l.fecha})`).join(' | ')}`);
+        partesHC.push(`<strong>Labs ingreso:</strong> ${labsHC.map(l => `${esc(l.nombre)}: ${esc(l.valor)} (${esc(l.fecha)})`).join(' | ')}`);
       }
       if (partesHC.length > 0) {
         resumenBox.innerHTML = partesHC.map(line => `<p>${line}</p>`).join('');
@@ -3528,16 +3865,48 @@ const BIO_FIELDS = [
       document.getElementById('seccion-historial').classList.remove('hidden');
       await cargarConsultasPaciente(id);
     }
+
     function limpiarSeleccionPaciente() {
       pacienteActivoId = null;
       consultas = [];
-      document.getElementById('view-nombre').innerText = 'Selecciona un paciente';
-      document.getElementById('view-maps-btn').innerHTML = '';
-      document.getElementById('view-detalles').innerText = 'Haz clic en la lista de la izquierda para ver su historia clínica, reconsultas y dieta personalizada.';
-      document.getElementById('view-hc-resumen').classList.add('hidden');
-      document.getElementById('acciones-paciente').classList.add('hidden');
-      document.getElementById('seccion-historial').classList.add('hidden');
-      if (chartInstance) {
+
+      if (typeof resetearEstadoIAPaciente === 'function') {
+        resetearEstadoIAPaciente();
+      } else {
+        if (typeof menuIA15DiasActual !== 'undefined') menuIA15DiasActual = null;
+        if (typeof resumenLabsIACache !== 'undefined') resumenLabsIACache = { clave: '', data: null };
+        window.__huellaMenuIA = '';
+      }
+
+      if (typeof ultimoPlanCalculadoItems !== 'undefined') {
+        ultimoPlanCalculadoItems = null;
+      }
+
+      const setText = (id, texto) => {
+        const el = document.getElementById(id);
+        if (el) el.innerText = texto;
+      };
+      const setHTML = (id, html) => {
+        const el = document.getElementById(id);
+        if (el) el.innerHTML = html;
+      };
+      const hideEl = (id) => {
+        const el = document.getElementById(id);
+        if (el) el.classList.add('hidden');
+      };
+
+      setText('view-nombre', 'Selecciona un paciente');
+      setHTML('view-maps-btn', '');
+      setText(
+        'view-detalles',
+        'Haz clic en la lista de la izquierda para ver su historia clínica, reconsultas y dieta personalizada.'
+      );
+
+      hideEl('view-hc-resumen');
+      hideEl('acciones-paciente');
+      hideEl('seccion-historial');
+
+      if (typeof chartInstance !== 'undefined' && chartInstance) {
         chartInstance.destroy();
         chartInstance = null;
       }
@@ -3691,130 +4060,236 @@ if (cirFechaMatch && document.getElementById('tamiz-cirugia-fecha')) {
       return alertas.join(' · ');
     }
 
+   function normalizarClaveLab(texto = '') {
+      return String(texto)
+        .toLowerCase()
+        .replace(/\(.*?\)/g, '')
+        .replace(/[^a-z0-9]+/g, ' ')
+        .trim();
+    }
+
+    function formatearValorLabConUnidad(val = '', unidad = '') {
+      const limpio = String(val).trim();
+      if (!limpio) return '';
+      const unidadLimpia = String(unidad).trim();
+      if (!unidadLimpia) return limpio;
+      const yaTieneUnidad = new RegExp(`(^|\\s)${unidadLimpia.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}$`, 'i').test(limpio);
+      return yaTieneUnidad ? limpio : `${limpio} ${unidadLimpia}`;
+    }
+
     function sincronizarLabsRapidosEnArrayHC() {
       const hoyISO = formatearFechaISO(new Date());
       const campos = [
-        { id: 'p-lab-glucosa', nombre: 'Glucosa en ayunas (mg/dL)', unidad: 'mg/dL' },
-        { id: 'p-lab-hba1c', nombre: 'HbA1c (%)', unidad: '%' },
-        { id: 'p-creatinina-calc', nombre: 'Creatinina sérica (mg/dL)', unidad: 'mg/dL' },
-        { id: 'p-lab-tsh', nombre: 'TSH (mUI/L)', unidad: 'mUI/L' },
-        { id: 'p-lab-calcitonina', nombre: 'Calcitonina (pg/mL)', unidad: 'pg/mL' },
-        { id: 'p-lab-probnp', nombre: 'pro-BNP (pg/mL)', unidad: 'pg/mL' }
+        { id: 'p-lab-glucosa', clave: 'glucosa en ayunas', nombre: 'Glucosa en ayunas (mg/dL)', unidad: 'mg/dL' },
+        { id: 'p-lab-hba1c', clave: 'hba1c', nombre: 'HbA1c (%)', unidad: '%' },
+        { id: 'p-creatinina-calc', clave: 'creatinina serica', nombre: 'Creatinina sérica (mg/dL)', unidad: 'mg/dL' },
+        { id: 'p-lab-tsh', clave: 'tsh', nombre: 'TSH (mUI/L)', unidad: 'mUI/L' },
+        { id: 'p-lab-calcitonina', clave: 'calcitonina', nombre: 'Calcitonina (pg/mL)', unidad: 'pg/mL' },
+        { id: 'p-lab-probnp', clave: 'pro bnp', nombre: 'pro-BNP (pg/mL)', unidad: 'pg/mL' }
       ];
+
+      if (!Array.isArray(labsHCActuales)) {
+        labsHCActuales = [];
+      }
+
       campos.forEach(c => {
-        const val = document.getElementById(c.id)?.value.trim();
-        if (val) {
-          const idx = labsHCActuales.findIndex(item => item.nombre.toLowerCase().startsWith(c.nombre.split(' ')[0].toLowerCase()));
-          const entrada = {
-            id: idx >= 0 ? labsHCActuales[idx].id : 'lab_' + Date.now() + '_' + Math.random().toString(36).slice(2, 5),
-            fecha: idx >= 0 ? labsHCActuales[idx].fecha : hoyISO,
-            nombre: c.nombre,
-            valor: `${val} ${c.unidad}`,
-            nota: 'Basal HC'
-          };
-          if (idx >= 0) labsHCActuales[idx] = entrada;
-          else labsHCActuales.push(entrada);
+        const inputEl = document.getElementById(c.id);
+        if (!inputEl) return;
+        const val = inputEl.value.trim();
+
+        const idx = labsHCActuales.findIndex(item => {
+          const claveItem = normalizarClaveLab(item?.nombre || '');
+          return claveItem === c.clave || claveItem.startsWith(c.clave);
+        });
+
+        if (!val) {
+          return;
         }
+
+        const entrada = {
+          id: idx >= 0 ? labsHCActuales[idx].id : 'lab_' + Date.now() + '_' + Math.random().toString(36).slice(2, 5),
+          fecha: idx >= 0 ? labsHCActuales[idx].fecha : hoyISO,
+          nombre: c.nombre,
+          valor: formatearValorLabConUnidad(val, c.unidad),
+          nota: idx >= 0 && labsHCActuales[idx].nota ? labsHCActuales[idx].nota : 'Basal HC'
+        };
+
+        if (idx >= 0) labsHCActuales[idx] = entrada;
+        else labsHCActuales.push(entrada);
       });
     }
-
-    async function guardarPaciente(e) {
+   async function guardarPaciente(e) {
       e.preventDefault();
-      const sexo = document.getElementById('p-sexo').value;
-      const esFemenino = sexo === 'Femenino';
-      const usaAco = esFemenino ? document.getElementById('p-usa-anticonceptivos').value : null;
-      const tipoAco = esFemenino && usaAco === 'Sí'
-        ? document.getElementById('p-tipo-anticonceptivo').value.trim()
-        : null;
-      sincronizarLabsRapidosEnArrayHC();
 
-      const paSis = document.getElementById('p-pa-sis').value.trim();
-      const paDia = document.getElementById('p-pa-dia').value.trim();
-      const fcVal = document.getElementById('p-fc').value.trim();
-      const svPartes = [];
-      if (paSis && paDia) svPartes.push(`PA: ${paSis}/${paDia} mmHg`);
-      if (fcVal) svPartes.push(`FC: ${fcVal} lpm`);
+      if (window.__guardandoPaciente) return;
+      window.__guardandoPaciente = true;
 
-      const payloadPaciente = {
-        nombre: document.getElementById('p-nombre').value.trim(),
-        edad: parseInt(document.getElementById('p-edad').value),
-        sexo,
-        telefono: document.getElementById('p-telefono').value.trim(),
-        maps_url: document.getElementById('p-maps-url').value.trim() || null,
-        fum: esFemenino && document.getElementById('p-fum').value ? document.getElementById('p-fum').value : null,
-        formula_obstetrica: esFemenino ? document.getElementById('p-formula-obstetrica').value.trim() : null,
-        usa_anticonceptivos: usaAco,
-        tipo_anticonceptivo: tipoAco,
-        altura_cm: parseInt(document.getElementById('p-altura').value),
-        peso_inicial_kg: parseFloat(document.getElementById('p-peso').value),
-        peso_meta_kg: parseFloat(document.getElementById('p-meta').value),
-        perimetro_abdominal_inicial: parseFloat(document.getElementById('p-perimetro-inicial').value),
-        perimetro_cadera_inicial: document.getElementById('p-cadera-inicial').value ? parseFloat(document.getElementById('p-cadera-inicial').value) : null,
-        signos_vitales_iniciales: svPartes.join(' · ') || null,
-        hallazgos_examen_fisico: document.getElementById('p-hallazgos-ef').value.trim() || null,
-        tamizaje_seguridad_texto: construirTamizajeSeguridadTexto() || null,
-        actividad_fisica_nivel: document.getElementById('p-actividad-nivel').value || 'moderada',
-        actividad_fisica_detalle: document.getElementById('p-actividad-detalle').value.trim() || null,
-        antecedentes_medicos: document.getElementById('p-antecedentes').value.trim(),
-        alergias_medicamentos: document.getElementById('p-alergias').value.trim(),
-        medicacion_actual: document.getElementById('p-medicacion').value.trim(),
-        dosis_inicial_mg: parseFloat(document.getElementById('p-dosis-inicial').value) || 2.5,
-        objetivo_clinico: document.getElementById('p-objetivo').value.trim(),
-        laboratorios_iniciales: labsHCActuales, objetivo_clinico: document.getElementById('p-objetivo').value.trim(),
-      laboratorios_iniciales: labsHCActuales,
-      bioimpedancia: leerBioimpedancia('hc')
-    };
+      const formEl = e.currentTarget || e.target;
+      const submitBtn = formEl?.querySelector?.('button[type="submit"]') || null;
+      const textoBtnOriginal = submitBtn ? submitBtn.innerText : '';
+      if (submitBtn) {
+        submitBtn.disabled = true;
+        submitBtn.innerText = 'Guardando...';
+      }
+
+      const toIntOrNull = (val) => {
+        if (val === '' || val === null || val === undefined) return null;
+        const n = parseInt(val, 10);
+        return Number.isFinite(n) ? n : null;
       };
+      const toNumOrNull = (val) => {
+        if (val === '' || val === null || val === undefined) return null;
+        const n = parseFloat(val);
+        return Number.isFinite(n) ? n : null;
+      };
+      const valTrim = (id) => (document.getElementById(id)?.value || '').trim();
 
-      if (editandoPacienteId) {
-        const { error } = await db
-          .from('pacientes')
-          .update(payloadPaciente)
-          .eq('id', editandoPacienteId);
-        if (error) {
-          alert('Error al actualizar historia clínica: ' + error.message);
+      try {
+        const sexo = valTrim('p-sexo');
+        const esFemenino = sexo === 'Femenino';
+        const usaAco = esFemenino ? (valTrim('p-usa-anticonceptivos') || null) : null;
+        const tipoAco = esFemenino && usaAco === 'Sí'
+          ? (valTrim('p-tipo-anticonceptivo') || null)
+          : null;
+
+        if (typeof sincronizarLabsRapidosEnArrayHC === 'function') {
+          sincronizarLabsRapidosEnArrayHC();
+        }
+
+        const paSis = valTrim('p-pa-sis');
+        const paDia = valTrim('p-pa-dia');
+        const fcVal = valTrim('p-fc');
+        const svPartes = [];
+        if (paSis && paDia) svPartes.push(`PA: ${paSis}/${paDia} mmHg`);
+        if (fcVal) svPartes.push(`FC: ${fcVal} lpm`);
+
+        const nombre = valTrim('p-nombre');
+        const edad = toIntOrNull(document.getElementById('p-edad')?.value);
+        const alturaCm = toIntOrNull(document.getElementById('p-altura')?.value);
+        const pesoInicialKg = toNumOrNull(document.getElementById('p-peso')?.value);
+        const pesoMetaKg = toNumOrNull(document.getElementById('p-meta')?.value);
+
+        if (!nombre) {
+          alert('Ingresa el nombre del paciente.');
           return;
         }
-        const idActualizado = editandoPacienteId;
-        editandoPacienteId = null;
-        await cargarPacientes();
-        cerrarModales();
-        seleccionarPaciente(idActualizado);
-      } else {
-        const nuevo = {
-          id: 'pac_' + Date.now(),
-          ...payloadPaciente
+
+        const payloadPaciente = {
+          nombre,
+          edad,
+          sexo,
+          telefono: valTrim('p-telefono') || null,
+          maps_url: valTrim('p-maps-url') || null,
+          fum: esFemenino && valTrim('p-fum') ? valTrim('p-fum') : null,
+          formula_obstetrica: esFemenino ? (valTrim('p-formula-obstetrica') || null) : null,
+          usa_anticonceptivos: usaAco,
+          tipo_anticonceptivo: tipoAco,
+          altura_cm: alturaCm,
+          peso_inicial_kg: pesoInicialKg,
+          peso_meta_kg: pesoMetaKg,
+          perimetro_abdominal_inicial: toNumOrNull(document.getElementById('p-perimetro-inicial')?.value),
+          perimetro_cadera_inicial: toNumOrNull(document.getElementById('p-cadera-inicial')?.value),
+          signos_vitales_iniciales: svPartes.join(' · ') || null,
+          hallazgos_examen_fisico: valTrim('p-hallazgos-ef') || null,
+          tamizaje_seguridad_texto: (typeof construirTamizajeSeguridadTexto === 'function' ? construirTamizajeSeguridadTexto() : '') || null,
+          actividad_fisica_nivel: valTrim('p-actividad-nivel') || 'moderada',
+          actividad_fisica_detalle: valTrim('p-actividad-detalle') || null,
+          antecedentes_medicos: valTrim('p-antecedentes'),
+          alergias_medicamentos: valTrim('p-alergias'),
+          medicacion_actual: valTrim('p-medicacion'),
+          dosis_inicial_mg: toNumOrNull(document.getElementById('p-dosis-inicial')?.value) ?? 2.5,
+          objetivo_clinico: valTrim('p-objetivo'),
+          laboratorios_iniciales: Array.isArray(labsHCActuales) ? labsHCActuales.map(item => ({ ...item })) : [],
+          bioimpedancia: typeof leerBioimpedancia === 'function' ? leerBioimpedancia('hc') : null
         };
-        const { error } = await db.from('pacientes').insert([nuevo]);
-        if (error) {
-          alert('Error al guardar en Supabase: ' + error.message);
-          return;
+
+        if (editandoPacienteId) {
+          const { error } = await db
+            .from('pacientes')
+            .update(payloadPaciente)
+            .eq('id', editandoPacienteId);
+          if (error) {
+            alert('Error al actualizar historia clínica: ' + error.message);
+            return;
+          }
+          const idActualizado = editandoPacienteId;
+          editandoPacienteId = null;
+          if (typeof resetearEstadoIAPaciente === 'function') resetearEstadoIAPaciente();
+          await cargarPacientes();
+          cerrarModales();
+          await seleccionarPaciente(idActualizado);
+        } else {
+          const nuevo = {
+            id: 'pac_' + Date.now(),
+            ...payloadPaciente
+          };
+          const { error } = await db.from('pacientes').insert([nuevo]);
+          if (error) {
+            alert('Error al guardar en Supabase: ' + error.message);
+            return;
+          }
+          if (typeof resetearEstadoIAPaciente === 'function') resetearEstadoIAPaciente();
+          await cargarPacientes();
+          cerrarModales();
+          await seleccionarPaciente(nuevo.id);
         }
-        await cargarPacientes();
-        cerrarModales();
-        seleccionarPaciente(nuevo.id);
+      } finally {
+        window.__guardandoPaciente = false;
+        if (submitBtn) {
+          submitBtn.disabled = false;
+          submitBtn.innerText = textoBtnOriginal || 'Guardar';
+        }
       }
     }
-
-    async function eliminarPacienteActual() {
+   async function eliminarPacienteActual() {
       if (!pacienteActivoId) return;
-      const p = pacientes.find(item => item.id === pacienteActivoId);
+      if (window.__eliminandoPaciente) return;
+
+      const idObjetivo = pacienteActivoId;
+      const p = Array.isArray(pacientes)
+        ? pacientes.find(item => item?.id === idObjetivo)
+        : null;
       if (!p) return;
+
       if (!confirm(`¿Seguro que deseas borrar la historia clínica y todas las reconsultas de "${p.nombre}"? Esta acción no se puede deshacer.`)) {
         return;
       }
-      await db.from('citas').delete().eq('paciente_id', pacienteActivoId);
-      await db.from('consultas').delete().eq('paciente_id', pacienteActivoId);
-      const { error } = await db.from('pacientes').delete().eq('id', pacienteActivoId);
-      if (error) {
-        alert('Error al borrar paciente: ' + error.message);
-        return;
-      }
-      limpiarSeleccionPaciente();
-      await cargarPacientes();
-      await cargarCitas();
-    }
 
+      window.__eliminandoPaciente = true;
+      try {
+        const { error: errCitas } = await db.from('citas').delete().eq('paciente_id', idObjetivo);
+        if (errCitas) {
+          alert('Error al borrar citas del paciente: ' + errCitas.message);
+          return;
+        }
+
+        const { error: errConsultas } = await db.from('consultas').delete().eq('paciente_id', idObjetivo);
+        if (errConsultas) {
+          alert('Error al borrar reconsultas del paciente: ' + errConsultas.message);
+          return;
+        }
+
+        const { error: errPaciente } = await db.from('pacientes').delete().eq('id', idObjetivo);
+        if (errPaciente) {
+          alert('Error al borrar paciente: ' + errPaciente.message);
+          return;
+        }
+
+        if (typeof resetearEstadoIAPaciente === 'function') {
+          resetearEstadoIAPaciente();
+        } else {
+          if (typeof menuIA15DiasActual !== 'undefined') menuIA15DiasActual = null;
+          if (typeof resumenLabsIACache !== 'undefined') resumenLabsIACache = { clave: '', data: null };
+          window.__huellaMenuIA = '';
+        }
+
+        if (typeof limpiarSeleccionPaciente === 'function') limpiarSeleccionPaciente();
+        if (typeof cargarPacientes === 'function') await cargarPacientes();
+        if (typeof cargarCitas === 'function') await cargarCitas();
+      } finally {
+        window.__eliminandoPaciente = false;
+      }
+    }
     // --- MODALES CONSULTA ---
     function abrirModalNuevaConsulta() {
       if (!pacienteActivoId) return;
@@ -3896,82 +4371,128 @@ if (cirFechaMatch && document.getElementById('tamiz-cirugia-fecha')) {
       document.getElementById('modal-consulta').classList.remove('hidden');
     }
 
-    async function guardarConsulta(e) {
+   async function guardarConsulta(e) {
       e.preventDefault();
       if (!pacienteActivoId) return;
-      const sintomasMarcados = Array.from(document.querySelectorAll('.sintoma-cb:checked')).map(cb => cb.value);
-      const modoDosis = document.getElementById('c-dosis-modo').value;
-      let dosisMg = 2.5;
-      let dosisPersonalizada = null;
-      if (modoDosis === 'personalizada') {
-        const numVal = parseFloat(document.getElementById('c-dosis-num').value);
-        const txtVal = document.getElementById('c-dosis-texto').value.trim();
-        dosisMg = !isNaN(numVal) ? numVal : 0;
-        dosisPersonalizada = txtVal || (dosisMg ? `Microdosis ${dosisMg} mg` : 'Microdosis personalizada');
-      } else {
-        dosisMg = parseFloat(modoDosis);
+
+      if (window.__guardandoConsulta) return;
+      window.__guardandoConsulta = true;
+
+      const formEl = e.currentTarget || e.target;
+      const submitBtn = formEl?.querySelector?.('button[type="submit"]') || null;
+      const textoBtnOriginal = submitBtn ? submitBtn.innerText : '';
+      if (submitBtn) {
+        submitBtn.disabled = true;
+        submitBtn.innerText = 'Guardando...';
       }
-      const soapS = document.getElementById('c-soap-s').value.trim();
-      const soapO = document.getElementById('c-soap-o').value.trim();
-      const soapA = document.getElementById('c-soap-a').value.trim();
-      const soapP = document.getElementById('c-soap-p').value.trim();
-      const payloadConsulta = {
-        fecha: document.getElementById('c-fecha').value,
-        peso_kg: parseFloat(document.getElementById('c-peso').value),
-        perimetro_abdominal_cm: parseFloat(document.getElementById('c-perimetro').value),
-        perimetro_cadera_cm: document.getElementById('c-cadera').value ? parseFloat(document.getElementById('c-cadera').value) : null,
-        dosis_mg: dosisMg,
-        dosis_personalizada: dosisPersonalizada,
-        zona_inyeccion: document.getElementById('c-zona').value,
-        sintomas: sintomasMarcados,
-        soap_s: soapS,
-        soap_o: soapO,
-        soap_a: soapA,
-        soap_p: soapP,
-        notas: soapP || soapA || soapS || '',
-        laboratorios: labsConsultaActuales
-        bioimpedancia: leerBioimpedancia('rec')
+
+      const toNumOrNull = (val) => {
+        if (val === '' || val === null || val === undefined) return null;
+        const n = parseFloat(val);
+        return Number.isFinite(n) ? n : null;
       };
-      const proxFecha = document.getElementById('c-reconsulta-fecha').value;
-      const proxHora = document.getElementById('c-reconsulta-hora').value;
-      const proxMotivo = document.getElementById('c-reconsulta-motivo').value;
-      const proxNotas = document.getElementById('c-reconsulta-notas').value;
+      const valTrim = (id) => (document.getElementById(id)?.value || '').trim();
 
-      if (editandoConsultaId) {
-        const { error } = await db
-          .from('consultas')
-          .update(payloadConsulta)
-          .eq('id', editandoConsultaId);
-        if (error) {
-          alert('Error al actualizar reconsulta: ' + error.message);
+      try {
+        const sintomasMarcados = Array.from(document.querySelectorAll('.sintoma-cb:checked')).map(cb => cb.value);
+        const modoDosis = document.getElementById('c-dosis-modo')?.value || '2.5';
+        let dosisMg = 2.5;
+        let dosisPersonalizada = null;
+
+        if (modoDosis === 'personalizada') {
+          const numVal = toNumOrNull(document.getElementById('c-dosis-num')?.value);
+          const txtVal = valTrim('c-dosis-texto');
+          dosisMg = numVal ?? 0;
+          dosisPersonalizada = txtVal || (dosisMg ? `Microdosis ${dosisMg} mg` : 'Microdosis personalizada');
+        } else {
+          const parsedModo = toNumOrNull(modoDosis);
+          dosisMg = parsedModo ?? 2.5;
+        }
+
+        const soapS = valTrim('c-soap-s');
+        const soapO = valTrim('c-soap-o');
+        const soapA = valTrim('c-soap-a');
+        const soapP = valTrim('c-soap-p');
+
+        const fechaConsulta = document.getElementById('c-fecha')?.value || '';
+        const pesoKg = toNumOrNull(document.getElementById('c-peso')?.value);
+        const perimetroAbdominal = toNumOrNull(document.getElementById('c-perimetro')?.value);
+
+        if (!fechaConsulta) {
+          alert('Selecciona la fecha de la reconsulta.');
           return;
         }
-        editandoConsultaId = null;
-      } else {
-        const nueva = {
-          id: 'con_' + Date.now(),
-          paciente_id: pacienteActivoId,
-          ...payloadConsulta
+
+        const payloadConsulta = {
+          fecha: fechaConsulta,
+          peso_kg: pesoKg,
+          perimetro_abdominal_cm: perimetroAbdominal,
+          perimetro_cadera_cm: toNumOrNull(document.getElementById('c-cadera')?.value),
+          dosis_mg: dosisMg,
+          dosis_personalizada: dosisPersonalizada,
+          zona_inyeccion: document.getElementById('c-zona')?.value || null,
+          sintomas: [...sintomasMarcados],
+          soap_s: soapS,
+          soap_o: soapO,
+          soap_a: soapA,
+          soap_p: soapP,
+          notas: soapP || soapA || soapS || '',
+          laboratorios: Array.isArray(labsConsultaActuales) ? labsConsultaActuales.map(item => ({ ...item })) : [],
+          bioimpedancia: typeof leerBioimpedancia === 'function' ? leerBioimpedancia('rec') : null
         };
-        const { error } = await db.from('consultas').insert([nueva]);
-        if (error) {
-          alert('Error al guardar reconsulta: ' + error.message);
-          return;
+
+        const proxFecha = document.getElementById('c-reconsulta-fecha')?.value || '';
+        const proxHora = document.getElementById('c-reconsulta-hora')?.value || '';
+        const proxMotivo = document.getElementById('c-reconsulta-motivo')?.value || '';
+        const proxNotas = document.getElementById('c-reconsulta-notas')?.value || '';
+
+        if (editandoConsultaId) {
+          const { error } = await db
+            .from('consultas')
+            .update(payloadConsulta)
+            .eq('id', editandoConsultaId);
+          if (error) {
+            alert('Error al actualizar reconsulta: ' + error.message);
+            return;
+          }
+          editandoConsultaId = null;
+        } else {
+          const nueva = {
+            id: 'con_' + Date.now(),
+            paciente_id: pacienteActivoId,
+            ...payloadConsulta
+          };
+          const { error } = await db.from('consultas').insert([nueva]);
+          if (error) {
+            alert('Error al guardar reconsulta: ' + error.message);
+            return;
+          }
+        }
+
+        if (proxFecha && typeof crearCitaEnBD === 'function') {
+          await crearCitaEnBD({
+            paciente_id: pacienteActivoId,
+            fecha: proxFecha,
+            hora: proxHora || null,
+            motivo: proxMotivo || 'Reconsulta de control',
+            notas: proxNotas || ''
+          });
+        }
+
+        if (typeof resetearEstadoIAPaciente === 'function') {
+          resetearEstadoIAPaciente();
+        }
+
+        cerrarModales();
+        await cargarConsultasPaciente(pacienteActivoId);
+      } finally {
+        window.__guardandoConsulta = false;
+        if (submitBtn) {
+          submitBtn.disabled = false;
+          submitBtn.innerText = textoBtnOriginal || 'Guardar reconsulta';
         }
       }
-      if (proxFecha) {
-        await crearCitaEnBD({
-          paciente_id: pacienteActivoId,
-          fecha: proxFecha,
-          hora: proxHora || null,
-          motivo: proxMotivo || 'Reconsulta de control',
-          notas: proxNotas || ''
-        });
-      }
-      cerrarModales();
-      await cargarConsultasPaciente(pacienteActivoId);
     }
-
     async function eliminarConsulta(consultaId) {
       if (!confirm('¿Eliminar este registro de reconsulta?')) return;
       const { error } = await db.from('consultas').delete().eq('id', consultaId);
@@ -3982,38 +4503,59 @@ if (cirFechaMatch && document.getElementById('tamiz-cirugia-fecha')) {
       await cargarConsultasPaciente(pacienteActivoId);
     }
 
-    function cerrarModales() {
-      document.getElementById('modal-paciente').classList.add('hidden');
-      document.getElementById('modal-consulta').classList.add('hidden');
-      document.getElementById('modal-pdf-opciones').classList.add('hidden');
-      document.getElementById('modal-laboratorios').classList.add('hidden');
-      document.getElementById('modal-menu-referencial').classList.add('hidden');
-      document.getElementById('modal-agenda').classList.add('hidden');
-      document.getElementById('modal-detalle-cita').classList.add('hidden');
-      document.getElementById('modal-guia-ui').classList.add('hidden');
-    if (typeof cerrarModalAsistenteIA === 'function') cerrarModalAsistenteIA();
+   function cerrarModales() {
+      const modales = [
+        'modal-paciente',
+        'modal-consulta',
+        'modal-pdf-opciones',
+        'modal-laboratorios',
+        'modal-menu-referencial',
+        'modal-agenda',
+        'modal-detalle-cita',
+        'modal-guia-ui'
+      ];
+
+      modales.forEach(id => {
+        const el = document.getElementById(id);
+        if (el) el.classList.add('hidden');
+      });
+
+      if (typeof cerrarModalAsistenteIA === 'function') cerrarModalAsistenteIA();
+
       editandoPacienteId = null;
       editandoConsultaId = null;
       citaDetalleActivaId = null;
     }
 
     // --- UI: ESTADÍSTICAS, GRÁFICO Y TABLA ---
-    function formatearDosisMostrar(c) {
+   function formatearDosisMostrar(c) {
       if (!c) return '--';
-      if (c.dosis_personalizada) {
-        return c.dosis_mg ? `${c.dosis_personalizada} (${c.dosis_mg} mg)` : c.dosis_personalizada;
+
+      const personalizada = String(c.dosis_personalizada || '').trim();
+      const rawMg = c.dosis_mg ?? c.dosis_tirzepatida_mg ?? c.dosis_inicial_mg;
+      const numMg = Number(rawMg);
+      const tieneMg = rawMg !== null && rawMg !== undefined && rawMg !== '' && Number.isFinite(numMg) && numMg > 0;
+
+      if (personalizada) {
+        if (!tieneMg) return personalizada;
+        const yaTraeMg = /\bmg\b/i.test(personalizada);
+        return yaTraeMg ? personalizada : `${personalizada} (${numMg} mg)`;
       }
-      return `${c.dosis_mg} mg`;
+
+      if (tieneMg) return `${numMg} mg`;
+      return '--';
     }
-    function actualizarEstadisticasYGrafico() {
+   function actualizarEstadisticasYGrafico() {
       const p = pacientes.find(item => item.id === pacienteActivoId);
       if (!p) return;
       const pesoInicial = p.peso_inicial_kg;
+      const pesoInicialNum = Number(pesoInicial) || 0;
       const imcInfo = calcularIMCInfo(pesoInicial, p.altura_cm);
       document.getElementById('stat-peso-inicial').innerText = `${pesoInicial} kg`;
       document.getElementById('stat-imc-inicial').innerText = `IMC: ${imcInfo.valor} (${imcInfo.cat})`;
       const ultimaConsulta = consultas[consultas.length - 1];
       const pesoActual = ultimaConsulta ? ultimaConsulta.peso_kg : pesoInicial;
+      const pesoActualNum = Number(pesoActual) || 0;
       const dosisActualTexto = ultimaConsulta ? formatearDosisMostrar(ultimaConsulta) : `${p.dosis_inicial_mg || 2.5} mg`;
       document.getElementById('stat-peso-actual').innerText = `${pesoActual} kg`;
       document.getElementById('stat-dosis').innerText = dosisActualTexto;
@@ -4029,8 +4571,8 @@ if (cirFechaMatch && document.getElementById('tamiz-cirugia-fecha')) {
       } else {
         document.getElementById('stat-diff-perimetro').innerText = perimInicial != null ? `Cintura inicial: ${perimInicial} cm` : 'Cintura inicial: --';
       }
-      const diffKg = pesoInicial - pesoActual;
-      const diffPct = ((diffKg / pesoInicial) * 100).toFixed(1);
+      const diffKg = pesoInicialNum - pesoActualNum;
+      const diffPct = pesoInicialNum > 0 ? ((diffKg / pesoInicialNum) * 100).toFixed(1) : '0.0';
       const statPerdida = document.getElementById('stat-perdida');
       if (diffKg >= 0) {
         statPerdida.innerText = `-${diffKg.toFixed(1)} kg (-${diffPct}%)`;
@@ -4117,31 +4659,68 @@ if (cirFechaMatch && document.getElementById('tamiz-cirugia-fecha')) {
     let menuIA15DiasActual = null;
     let resumenLabsIACache = { clave: '', data: null };
 
-    function convertirMenuIAATarjetas(menuData) {
+   function convertirMenuIAATarjetas(menuData) {
       const dias = Array.isArray(menuData?.dias) ? menuData.dias : [];
       if (!dias.length) return '';
 
-      return dias.map(d => `
-        <div class="border border-slate-200 rounded-lg p-3 bg-white break-inside-avoid">
-          <p class="font-bold text-slate-800 text-sm mb-1.5">Día ${escapeHTML(d.dia ?? '')}</p>
-          <ul class="text-xs text-slate-700 space-y-1">
-            <li><strong>Desayuno:</strong> ${escapeHTML(d.desayuno ?? '')}</li>
-            <li><strong>Almuerzo:</strong> ${escapeHTML(d.almuerzo ?? '')}</li>
-            <li><strong>Cena:</strong> ${escapeHTML(d.cena ?? '')}</li>
-            <li><strong>Colación:</strong> ${escapeHTML(d.colacion ?? '')}</li>
-          </ul>
-        </div>
-      `).join('');
+      const escapar = typeof escapeHTML === 'function'
+        ? escapeHTML
+        : (val) => String(val ?? '')
+            .replace(/&/g, '&amp;')
+            .replace(/</g, '&lt;')
+            .replace(/>/g, '&gt;')
+            .replace(/"/g, '&quot;')
+            .replace(/'/g, '&#39;');
+
+      const textoComida = (valor) => {
+        if (!valor) return '';
+        if (typeof valor === 'string' || typeof valor === 'number') {
+          return String(valor).trim();
+        }
+        if (typeof valor === 'object') {
+          const titulo = String(valor.titulo || valor.nombre || '').trim();
+          const desc = String(
+            valor.descripcion ||
+            valor.descripcionLimpia ||
+            valor.detalle ||
+            valor.texto ||
+            ''
+          ).trim();
+          if (titulo && desc) return `${titulo}: ${desc}`;
+          return titulo || desc;
+        }
+        return '';
+      };
+
+      return dias.map((d, idx) => {
+        const diaLabel = d?.dia ?? (idx + 1);
+        const desayuno = textoComida(d?.desayuno);
+        const almuerzo = textoComida(d?.almuerzo);
+        const cena = textoComida(d?.cena);
+        const colacion = textoComida(d?.colacion ?? d?.colación ?? d?.snack);
+
+        return `
+          <div class="border border-slate-200 rounded-lg p-3 bg-white break-inside-avoid">
+            <p class="font-bold text-slate-800 text-sm mb-1.5">Día ${escapar(diaLabel)}</p>
+            <ul class="text-xs text-slate-700 space-y-1">
+              ${desayuno ? `<li><strong>Desayuno:</strong> ${escapar(desayuno)}</li>` : ''}
+              ${almuerzo ? `<li><strong>Almuerzo:</strong> ${escapar(almuerzo)}</li>` : ''}
+              ${cena ? `<li><strong>Cena:</strong> ${escapar(cena)}</li>` : ''}
+              ${colacion ? `<li><strong>Colación:</strong> ${escapar(colacion)}</li>` : ''}
+            </ul>
+          </div>
+        `;
+      }).join('');
     }
 
-    async function generarMenuIAEnModal() {
+async function generarMenuIAEnModal() {
       if (!pacienteActivoId) return;
       const p = pacientes.find(item => item.id === pacienteActivoId);
       if (!p) return;
 
       const btn = document.getElementById('btn-ia-menu-15d');
       const estado = document.getElementById('ia-menu-estado');
-      const ultima = consultas[consultas.length - 1];
+      const ultima = obtenerUltimaConsultaOrdenada(consultas);
       const pesoActual = ultima ? ultima.peso_kg : p.peso_inicial_kg;
       const dosisActual = ultima ? formatearDosisMostrar(ultima) : `${p.dosis_inicial_mg || 2.5} mg`;
 
@@ -4150,12 +4729,11 @@ if (cirFechaMatch && document.getElementById('tamiz-cirugia-fecha')) {
 
       try {
         const data = await llamarGeminiClinico('menu_15d', {
-          paciente: sanitizarPacienteParaIA({
-            edad: p.edad,
-            sexo: p.sexo,
+          paciente: sanitizarPacienteParaIA(p, {
             peso_actual: pesoActual,
+            peso_kg: pesoActual,
             talla_cm: p.altura_cm,
-            dosis_actual: dosisActual,
+            dosis_tirzepatida_mg: dosisActual,
           }),
           dias_solicitados: Number(document.getElementById('dieta-dias-cantidad')?.value || 15),
           enfoque_restriccion: document.getElementById('pdf-enfoque-restriccion')?.value.trim() || '',
@@ -4164,12 +4742,12 @@ if (cirFechaMatch && document.getElementById('tamiz-cirugia-fecha')) {
           alergias: p.alergias_medicamentos || '',
         });
 
-        menuIA15DiasActual = data;
+        menuIA15DiasActual = { ...(data || {}), __paciente_id: pacienteActivoId };
         const previewEl = document.getElementById('dieta-preview-cards');
-      const htmlPreviewIA = convertirMenuIAATarjetas(menuIA15DiasActual);
-      if (previewEl && htmlPreviewIA) {
-        previewEl.innerHTML = htmlPreviewIA;
-      }
+        const htmlPreviewIA = convertirMenuIAATarjetas(menuIA15DiasActual);
+        if (previewEl && htmlPreviewIA) {
+          previewEl.innerHTML = htmlPreviewIA;
+        }
         if (estado) {
           estado.innerText = data?.resumen_nutricional
             ? `Menú IA listo: ${data.resumen_nutricional}`
@@ -4183,54 +4761,76 @@ if (cirFechaMatch && document.getElementById('tamiz-cirugia-fecha')) {
       }
     }
 
-    async function cargarResumenLabsIAEnPDF(paciente, ultima, pesoActual, perimActual, labsTodos) {
+   async function cargarResumenLabsIAEnPDF(paciente, ultima, pesoActual, perimActual, labsTodos) {
       const box = document.getElementById('pdf-labs-ia-resumen');
       if (!box) return;
 
-      if (!labsTodos.length) {
+      const listaLabs = Array.isArray(labsTodos) ? labsTodos : [];
+      if (!listaLabs.length) {
         box.classList.add('hidden');
         box.innerHTML = '';
         return;
       }
 
+      const labsOrdenados = [...listaLabs].sort((a, b) => new Date(a?.fecha || 0) - new Date(b?.fecha || 0));
       const clave = JSON.stringify({
-        id: paciente.id,
-        pesoActual,
-        perimActual,
-        labs: labsTodos.map(l => `${l.nombre}:${l.valor}:${l.fecha}`),
+        id: paciente?.id ?? null,
+        pesoActual: pesoActual ?? null,
+        perimActual: perimActual ?? null,
+        labs: labsOrdenados.map(l => `${l.nombre || ''}:${l.valor || ''}:${l.fecha || ''}:${l.origen || ''}`),
       });
 
-      let resumen = resumenLabsIACache.clave === clave ? resumenLabsIACache.data : null;
+      const cacheValida = typeof resumenLabsIACache !== 'undefined'
+        && resumenLabsIACache
+        && resumenLabsIACache.clave === clave
+        && resumenLabsIACache.data;
+
+      let resumen = cacheValida ? resumenLabsIACache.data : null;
 
       if (!resumen) {
         box.classList.remove('hidden');
         box.innerHTML = '<p class="text-xs text-slate-500">Resumiendo laboratorios con IA...</p>';
         try {
+          const historialOrdenado = Array.isArray(typeof consultas !== 'undefined' ? consultas : null)
+            ? [...consultas]
+                .sort((a, b) => new Date(a?.fecha || 0) - new Date(b?.fecha || 0))
+                .map(c => ({ fecha: c?.fecha ?? null, peso_kg: c?.peso_kg ?? null }))
+            : [];
+
+          const dosisTexto = ultima
+            ? formatearDosisMostrar(ultima)
+            : `${paciente?.dosis_inicial_mg ?? 2.5} mg`;
+
           resumen = await llamarGeminiClinico('resumen_labs', {
-            historial_pesos: consultas.map(c => ({ fecha: c.fecha, peso_kg: c.peso_kg })),
-            perimetro_cintura_cm: perimActual,
-            dosis_actual_mg: ultima ? formatearDosisMostrar(ultima) : `${paciente.dosis_inicial_mg || 2.5} mg`,
-            laboratorios: labsTodos.map(({ nombre, valor, fecha, origen, nota }) => ({
+            paciente_id: paciente?.id ?? null,
+            peso_inicial_kg: paciente?.peso_inicial_kg ?? null,
+            historial_pesos: historialOrdenado,
+            perimetro_cintura_cm: perimActual ?? null,
+            dosis_actual_mg: dosisTexto,
+            laboratorios: labsOrdenados.map(({ nombre, valor, fecha, origen, nota }) => ({
               nombre, valor, fecha, origen, nota,
             })),
           });
-          resumenLabsIACache = { clave, data: resumen };
+
+          if (resumen && typeof resumenLabsIACache !== 'undefined') {
+            resumenLabsIACache = { clave, data: resumen };
+          }
         } catch (err) {
-          box.innerHTML = `<p class="text-xs text-amber-700">Resumen IA no disponible: ${err.message}</p>`;
+          box.innerHTML = `<p class="text-xs text-amber-700">Resumen IA no disponible: ${escapeHTML(err?.message || 'Error desconocido')}</p>`;
           return;
         }
       }
 
       const hallazgos = Array.isArray(resumen?.hallazgos_laboratorio)
-        ? resumen.hallazgos_laboratorio.map(h => `<li>${h}</li>`).join('')
+        ? resumen.hallazgos_laboratorio.map(h => `<li>${escapeHTML(h)}</li>`).join('')
         : '';
       const vigilancia = Array.isArray(resumen?.puntos_vigilancia)
-        ? resumen.puntos_vigilancia.join(' · ')
+        ? resumen.puntos_vigilancia.map(v => escapeHTML(v)).join(' · ')
         : '';
 
       box.classList.remove('hidden');
       box.innerHTML = `
-        <p class="text-xs font-semibold text-slate-800 mb-1">Síntesis IA: ${resumen?.sintesis_evolucion ?? ''}</p>
+        <p class="text-xs font-semibold text-slate-800 mb-1">Síntesis IA: ${escapeHTML(resumen?.sintesis_evolucion ?? '')}</p>
         ${hallazgos ? `<ul class="list-disc pl-5 text-xs text-slate-700 mb-1">${hallazgos}</ul>` : ''}
         ${vigilancia ? `<p class="text-xs text-slate-600"><strong>Vigilar:</strong> ${vigilancia}</p>` : ''}
       `;
@@ -4240,187 +4840,218 @@ if (cirFechaMatch && document.getElementById('tamiz-cirugia-fecha')) {
       if (!pacienteActivoId) return;
       const p = pacientes.find(item => item.id === pacienteActivoId);
       if (!p) return;
-      document.getElementById('dieta-calc-subtitulo').innerText =
-        `Plan individual de 15 días para ${p.nombre} — Claro para el paciente, sin tecnicismos ni macros.`;
-      menuIA15DiasActual = null;
+
+      const subtituloEl = document.getElementById('dieta-calc-subtitulo');
+      if (subtituloEl) {
+        subtituloEl.innerText = `Plan individual de 15 días para ${p.nombre} — Claro para el paciente, sin tecnicismos ni macros.`;
+      }
+
+      if (typeof menuIA15DiasActual !== 'undefined') {
+        menuIA15DiasActual = null;
+      }
+      window.__huellaMenuIA = '';
+
       const estadoMenu = document.getElementById('ia-menu-estado');
       if (estadoMenu) estadoMenu.innerText = 'Usando plantilla base (opcional generar con IA).';
+
       sincronizarControlesDietaConPaciente(p);
       recalcularDietaPersonalizadaPaciente(true);
-      document.getElementById('modal-pdf-opciones').classList.remove('hidden');
+      const modal = document.getElementById('modal-pdf-opciones');
+      if (modal) modal.classList.remove('hidden');
     }
-
-    async function generarReportePDF() {
+   async function generarReportePDF() {
       if (!pacienteActivoId) return;
       const p = pacientes.find(item => item.id === pacienteActivoId);
       if (!p) return;
+
+      const setText = (id, val) => {
+        const el = document.getElementById(id);
+        if (el) el.innerText = val;
+      };
+      const setHTML = (id, val) => {
+        const el = document.getElementById(id);
+        if (el) el.innerHTML = val;
+      };
+      const setVisible = (id, visible) => {
+        const el = document.getElementById(id);
+        if (el) el.classList.toggle('hidden', !visible);
+      };
+
       const diasCalculados = recalcularDietaPersonalizadaPaciente(false);
-      const incResumen = document.getElementById('pdf-inc-resumen').checked;
-      const incDieta = document.getElementById('pdf-inc-dieta').checked;
-      const incCocina = document.getElementById('pdf-inc-cocina').checked;
-      const incAlimentos = document.getElementById('pdf-inc-alimentos').checked;
-      const incEjercicios = document.getElementById('pdf-inc-ejercicios').checked;
-      const incSintomas = document.getElementById('pdf-inc-sintomas').checked;
-      const incTablaUI = document.getElementById('pdf-inc-tabla-ui').checked;
+      const incResumen = Boolean(document.getElementById('pdf-inc-resumen')?.checked);
+      const incDieta = Boolean(document.getElementById('pdf-inc-dieta')?.checked);
+      const incCocina = Boolean(document.getElementById('pdf-inc-cocina')?.checked);
+      const incAlimentos = Boolean(document.getElementById('pdf-inc-alimentos')?.checked);
+      const incEjercicios = Boolean(document.getElementById('pdf-inc-ejercicios')?.checked);
+      const incSintomas = Boolean(document.getElementById('pdf-inc-sintomas')?.checked);
+      const incTablaUI = Boolean(document.getElementById('pdf-inc-tabla-ui')?.checked);
 
       if (!incResumen && !incDieta && !incCocina && !incAlimentos && !incEjercicios && !incSintomas && !incTablaUI) {
         alert('Selecciona al menos una sección para incluir en el PDF.');
         return;
       }
-      const ultima = consultas[consultas.length - 1];
-      const pesoActual = ultima ? ultima.peso_kg : p.peso_inicial_kg;
-      const diffKg = (p.peso_inicial_kg - pesoActual).toFixed(1);
-      const diffPct = ((diffKg / p.peso_inicial_kg) * 100).toFixed(1);
-      const imcInfo = calcularIMCInfo(pesoActual, p.altura_cm);
-      const perimActual = ultima && ultima.perimetro_abdominal_cm != null
-        ? ultima.perimetro_abdominal_cm
-        : p.perimetro_abdominal_inicial;
-      const icaInfo = calcularICAInfo(perimActual, p.altura_cm);
-      const dosisActualTexto = ultima ? formatearDosisMostrar(ultima) : `${p.dosis_inicial_mg || 2.5} mg`;
 
-      document.getElementById('pdf-fecha').innerText = new Date().toLocaleDateString();
-      document.getElementById('pdf-nombre').innerText = p.nombre;
-      document.getElementById('pdf-edad').innerText = `${p.edad} años · Sexo: ${p.sexo} · Estatura: ${p.altura_cm} cm`;
-      document.getElementById('pdf-actividad-extra').innerText = `Actividad física: ${formatearActividadPaciente(p)}`;
-      const hcPartes = [];
-      if (p.objetivo_clinico) hcPartes.push(`Objetivo: ${p.objetivo_clinico}`);
-      if (p.antecedentes_medicos) hcPartes.push(`Antecedentes: ${p.antecedentes_medicos}`);
-      if (p.alergias_medicamentos) hcPartes.push(`Alergias/Intolerancias: ${p.alergias_medicamentos}`);
-      if (p.medicacion_actual) hcPartes.push(`Medicación: ${p.medicacion_actual}`);
-      document.getElementById('pdf-hc-extra').innerText = hcPartes.join(' | ');
-      const ginecoEl = document.getElementById('pdf-gineco-extra');
-      if (p.sexo === 'Femenino') {
-        const gList = [];
-        if (p.fum) gList.push(`FUM: ${p.fum}`);
-        if (p.formula_obstetrica) gList.push(`FO: ${p.formula_obstetrica}`);
-        if (p.usa_anticonceptivos) {
-          const detAco = p.usa_anticonceptivos === 'Sí' && p.tipo_anticonceptivo ? ` (${p.tipo_anticonceptivo})` : '';
-          gList.push(`Anticonceptivos: ${p.usa_anticonceptivos}${detAco}`);
-        }
-        ginecoEl.innerText = gList.join(' · ');
-      } else {
-        ginecoEl.innerText = '';
-      }
-      const mapsExtraEl = document.getElementById('pdf-maps-extra');
-      mapsExtraEl.innerText = p.maps_url ? `Ubicación: ${p.maps_url}` : '';
-      document.getElementById('pdf-dosis-actual').innerText = `Dosis / Esquema actual: ${dosisActualTexto}`;
-      const diffNum = Number(diffKg);
-      const pctNum = Number(diffPct);
-      const cambioTxt = diffNum >= 0
-        ? `-${diffNum.toFixed(1)} kg (-${Math.abs(pctNum).toFixed(1)}%)`
-        : `+${Math.abs(diffNum).toFixed(1)} kg (+${Math.abs(pctNum).toFixed(1)}%)`;
-      document.getElementById('pdf-perdida-total').innerText =
-        `Cambio acumulado: ${cambioTxt} · Peso actual: ${pesoActual} kg (Meta: ${p.peso_meta_kg} kg)`;
-      document.getElementById('pdf-perimetro-actual').innerText = perimActual != null
-        ? `Perímetro de cintura actual: ${perimActual} cm (Inicial: ${p.perimetro_abdominal_inicial ?? '--'} cm)`
-        : 'Perímetro de cintura: --';
-      document.getElementById('pdf-calc-resumen').innerText = `IMC actual: ${imcInfo.valor} (${imcInfo.cat}) · ICE (Cintura/Estatura): ${icaInfo.valor}`;
+      if (window.__generandoPDF) return;
+      window.__generandoPDF = true;
 
-      const labsTodos = [];
-      (Array.isArray(p.laboratorios_iniciales) ? p.laboratorios_iniciales : []).forEach(l => labsTodos.push({ ...l, origen: 'Ingreso' }));
-      consultas.forEach(c => {
-        (Array.isArray(c.laboratorios) ? c.laboratorios : []).forEach(l => labsTodos.push({ ...l, origen: `Reconsulta ${c.fecha}` }));
-      });
-      const labsBox = document.getElementById('pdf-labs-box');
-      if (labsTodos.length > 0) {
-        labsBox.classList.remove('hidden');
-        document.getElementById('pdf-labs-lista').innerHTML = labsTodos
-          .map(l => `<li><strong>${l.nombre}:</strong> ${l.valor} — Fecha: ${l.fecha} (${l.origen})${l.nota ? ' · ' + l.nota : ''}</li>`)
-          .join('');
-        await cargarResumenLabsIAEnPDF(p, ultima, pesoActual, perimActual, labsTodos);
-      } else {
-        labsBox.classList.add('hidden');
-      }
+      try {
+        const consultasOrdenadas = Array.isArray(consultas)
+          ? [...consultas].sort((a, b) => new Date(a?.fecha || 0) - new Date(b?.fecha || 0))
+          : [];
+        const ultima = consultasOrdenadas.length ? consultasOrdenadas[consultasOrdenadas.length - 1] : null;
 
-      const recs = [
-        'Aplicar el tratamiento exactamente el mismo día de cada semana, rotando el sitio de punción.',
-        'Priorizar primero las proteínas y verduras en cada comida, dejando los carbohidratos para el final.',
-        'Mantener hidratación constante en sorbos pequeños durante todo el día.',
-        'En caso de presentar dolor abdominal intenso y persistente o vómitos continuos, consultar de inmediato.'
-      ];
-      document.getElementById('pdf-recomendaciones').innerHTML = recs.map(r => `<li>${r}</li>`).join('');
+        const alturaCm = Number(p.altura_cm ?? p.talla_cm) || 0;
+        const pesoInicialNum = Number(p.peso_inicial_kg) || 0;
+        const pesoActualRaw = ultima?.peso_kg ?? p.peso_actual ?? p.peso_inicial_kg;
+        const pesoActualNum = Number(pesoActualRaw);
+        const tienePesoActual = Number.isFinite(pesoActualNum) && pesoActualNum > 0;
+        const pesoActual = tienePesoActual ? pesoActualNum : pesoInicialNum;
 
-      const extraTxt = document.getElementById('pdf-indicaciones-extra').value.trim();
-      const extraBox = document.getElementById('pdf-extra-box');
-      if (extraTxt) {
-        document.getElementById('pdf-extra-texto').innerText = extraTxt;
-        extraBox.classList.remove('hidden');
-      } else {
-        extraBox.classList.add('hidden');
-      }
+        const diffKg = tienePesoActual ? (pesoInicialNum - pesoActualNum) : 0;
+        const diffPct = pesoInicialNum > 0 && tienePesoActual ? (diffKg / pesoInicialNum) * 100 : 0;
 
-      const numDias = document.getElementById('dieta-dias-cantidad').value || '15';
-      document.getElementById('pdf-dieta-titulo').innerText = `TU PLAN DE ALIMENTACIÓN PERSONALIZADO (${numDias} DÍAS)`;
-      document.getElementById('pdf-dieta-paciente-nombre').innerText = `Paciente: ${p.nombre}`;
-      const enfoqueTxt = document.getElementById('pdf-enfoque-restriccion').value.trim();
-      const enfoqueBanner = document.getElementById('pdf-enfoque-banner');
-      if (enfoqueTxt) {
-        document.getElementById('pdf-enfoque-texto').innerText = enfoqueTxt;
-        enfoqueBanner.classList.remove('hidden');
-      } else {
-        enfoqueBanner.classList.add('hidden');
-      }
-      const excluidosTxt = document.getElementById('pdf-alimentos-excluidos').value.trim();
-      const exclBanner = document.getElementById('pdf-excluidos-banner');
-      if (excluidosTxt) {
-        document.getElementById('pdf-excluidos-texto').innerText = excluidosTxt;
-        exclBanner.classList.remove('hidden');
-      } else {
-        exclBanner.classList.add('hidden');
-      }
-      const htmlMenuIA = convertirMenuIAATarjetas(menuIA15DiasActual);
-      document.getElementById('pdf-dieta-cards-container').innerHTML =
-        htmlMenuIA || renderTarjetasDietaHTML(diasCalculados, true);
-      const notasManualesDieta = document.getElementById('pdf-dieta-extra-texto').value.trim();
-      const notasManualesBox = document.getElementById('pdf-dieta-notas-manuales-box');
-      if (notasManualesDieta) {
-        notasManualesBox.innerText = notasManualesDieta;
-        notasManualesBox.classList.remove('hidden');
-      } else {
-        notasManualesBox.classList.add('hidden');
-      }
+        const imcInfo = calcularIMCInfo(pesoActual, alturaCm);
+        const perimActual = (ultima && ultima.perimetro_abdominal_cm != null && ultima.perimetro_abdominal_cm !== '')
+          ? Number(ultima.perimetro_abdominal_cm)
+          : (p.perimetro_abdominal_inicial != null && p.perimetro_abdominal_inicial !== '' ? Number(p.perimetro_abdominal_inicial) : null);
+        const icaInfo = perimActual != null ? calcularICAInfo(perimActual, alturaCm) : { valor: '--' };
+        const dosisActualTexto = ultima ? formatearDosisMostrar(ultima) : `${p.dosis_inicial_mg || 2.5} mg`;
 
-      const ejExtraTxt = document.getElementById('pdf-ejercicio-extra').value.trim();
-      const ejExtraBox = document.getElementById('pdf-ejercicio-extra-box');
-      if (ejExtraTxt) {
-        document.getElementById('pdf-ejercicio-extra-texto').innerText = ejExtraTxt;
-        ejExtraBox.classList.remove('hidden');
-      } else {
-        ejExtraBox.classList.add('hidden');
-      }
+        setText('pdf-fecha', new Date().toLocaleDateString());
+        setText('pdf-nombre', p.nombre || '');
+        setText('pdf-edad', `${p.edad ?? '--'} años · Sexo: ${p.sexo ?? '--'} · Estatura: ${alturaCm || '--'} cm`);
+        setText('pdf-actividad-extra', `Actividad física: ${formatearActividadPaciente(p)}`);
 
-      const bloquesOrden = [
-        { id: 'pdf-bloque-resumen', activo: incResumen },
-        { id: 'pdf-bloque-dieta', activo: incDieta },
-        { id: 'pdf-bloque-cocina', activo: incCocina },
-        { id: 'pdf-bloque-alimentos', activo: incAlimentos },
-        { id: 'pdf-bloque-ejercicios', activo: incEjercicios },
-        { id: 'pdf-bloque-sintomas', activo: incSintomas },
-        { id: 'pdf-bloque-tabla-ui', activo: incTablaUI }
-      ];
-      let esPrimeroVisible = true;
-      bloquesOrden.forEach(b => {
-        const el = document.getElementById(b.id);
-        if (!el) return;
-        if (!b.activo) {
-          el.classList.add('hidden');
-          el.classList.remove('pdf-page-break');
-        } else {
-          el.classList.remove('hidden');
-          if (esPrimeroVisible) {
-            el.classList.remove('pdf-page-break');
-            esPrimeroVisible = false;
-          } else {
-            el.classList.add('pdf-page-break');
+        const hcPartes = [];
+        if (p.objetivo_clinico) hcPartes.push(`Objetivo: ${p.objetivo_clinico}`);
+        if (p.antecedentes_medicos) hcPartes.push(`Antecedentes: ${p.antecedentes_medicos}`);
+        if (p.alergias_medicamentos) hcPartes.push(`Alergias/Intolerancias: ${p.alergias_medicamentos}`);
+        if (p.medicacion_actual) hcPartes.push(`Medicación: ${p.medicacion_actual}`);
+        setText('pdf-hc-extra', hcPartes.join(' | '));
+
+        if (p.sexo === 'Femenino') {
+          const gList = [];
+          if (p.fum) gList.push(`FUM: ${p.fum}`);
+          if (p.formula_obstetrica) gList.push(`FO: ${p.formula_obstetrica}`);
+          if (p.usa_anticonceptivos) {
+            const detAco = p.usa_anticonceptivos === 'Sí' && p.tipo_anticonceptivo ? ` (${p.tipo_anticonceptivo})` : '';
+            gList.push(`Anticonceptivos: ${p.usa_anticonceptivos}${detAco}`);
           }
+          setText('pdf-gineco-extra', gList.join(' · '));
+        } else {
+          setText('pdf-gineco-extra', '');
         }
-      });
 
-      document.body.classList.remove('print-menu-directo');
-      cerrarModales();
-      setTimeout(() => {
-        window.print();
-      }, 150);
+        setText('pdf-maps-extra', p.maps_url ? `Ubicación: ${p.maps_url}` : '');
+        setText('pdf-dosis-actual', `Dosis / Esquema actual: ${dosisActualTexto}`);
+
+        const cambioTxt = diffKg >= 0
+          ? `-${diffKg.toFixed(1)} kg (-${Math.abs(diffPct).toFixed(1)}%)`
+          : `+${Math.abs(diffKg).toFixed(1)} kg (+${Math.abs(diffPct).toFixed(1)}%)`;
+        setText('pdf-perdida-total', `Cambio acumulado: ${cambioTxt} · Peso actual: ${pesoActual || '--'} kg (Meta: ${p.peso_meta_kg ?? '--'} kg)`);
+        setText(
+          'pdf-perimetro-actual',
+          perimActual != null
+            ? `Perímetro de cintura actual: ${perimActual} cm (Inicial: ${p.perimetro_abdominal_inicial ?? '--'} cm)`
+            : 'Perímetro de cintura: --'
+        );
+        setText('pdf-calc-resumen', `IMC actual: ${imcInfo.valor} (${imcInfo.cat}) · ICE (Cintura/Estatura): ${icaInfo.valor}`);
+
+        const labsTodos = [];
+        (Array.isArray(p.laboratorios_iniciales) ? p.laboratorios_iniciales : []).forEach(l => labsTodos.push({ ...l, origen: 'Ingreso' }));
+        consultasOrdenadas.forEach(c => {
+          (Array.isArray(c.laboratorios) ? c.laboratorios : []).forEach(l => labsTodos.push({ ...l, origen: `Reconsulta ${c.fecha}` }));
+        });
+
+        if (labsTodos.length > 0) {
+          setVisible('pdf-labs-box', true);
+          setHTML(
+            'pdf-labs-lista',
+            labsTodos
+              .map(l => `<li><strong>${esc(l.nombre)}:</strong> ${esc(l.valor)} — Fecha: ${esc(l.fecha)} (${esc(l.origen)})${l.nota ? ' · ' + esc(l.nota) : ''}</li>`)
+              .join('')
+          );
+          await cargarResumenLabsIAEnPDF(p, ultima, pesoActual, perimActual, labsTodos);
+        } else {
+          setVisible('pdf-labs-box', false);
+        }
+
+        const recs = [
+          'Aplicar el tratamiento exactamente el mismo día de cada semana, rotando el sitio de punción.',
+          'Priorizar primero las proteínas y verduras en cada comida, dejando los carbohidratos para el final.',
+          'Mantener hidratación constante en sorbos pequeños durante todo el día.',
+          'En caso de presentar dolor abdominal intenso y persistente o vómitos continuos, consultar de inmediato.'
+        ];
+        setHTML('pdf-recomendaciones', recs.map(r => `<li>${r}</li>`).join(''));
+
+        const extraTxt = (document.getElementById('pdf-indicaciones-extra')?.value || '').trim();
+        setVisible('pdf-extra-box', Boolean(extraTxt));
+        setText('pdf-extra-texto', extraTxt);
+
+        const numDias = document.getElementById('dieta-dias-cantidad')?.value || '15';
+        setText('pdf-dieta-titulo', `TU PLAN DE ALIMENTACIÓN PERSONALIZADO (${numDias} DÍAS)`);
+        setText('pdf-dieta-paciente-nombre', `Paciente: ${p.nombre}`);
+
+        const enfoqueTxt = (document.getElementById('pdf-enfoque-restriccion')?.value || '').trim();
+        setVisible('pdf-enfoque-banner', Boolean(enfoqueTxt));
+        setText('pdf-enfoque-texto', enfoqueTxt);
+
+        const excluidosTxt = (document.getElementById('pdf-alimentos-excluidos')?.value || '').trim();
+        setVisible('pdf-excluidos-banner', Boolean(excluidosTxt));
+        setText('pdf-excluidos-texto', excluidosTxt);
+
+        const menuValido = (typeof menuIA15DiasActual !== 'undefined' && menuIA15DiasActual && menuIA15DiasActual.__paciente_id === p.id)
+          ? menuIA15DiasActual
+          : null;
+        const htmlMenuIA = convertirMenuIAATarjetas(menuValido);
+        setHTML('pdf-dieta-cards-container', htmlMenuIA || renderTarjetasDietaHTML(diasCalculados, true));
+
+        const notasManualesDieta = (document.getElementById('pdf-dieta-extra-texto')?.value || '').trim();
+        setVisible('pdf-dieta-notas-manuales-box', Boolean(notasManualesDieta));
+        setText('pdf-dieta-notas-manuales-box', notasManualesDieta);
+
+        const ejExtraTxt = (document.getElementById('pdf-ejercicio-extra')?.value || '').trim();
+        setVisible('pdf-ejercicio-extra-box', Boolean(ejExtraTxt));
+        setText('pdf-ejercicio-extra-texto', ejExtraTxt);
+
+        const bloquesOrden = [
+          { id: 'pdf-bloque-resumen', activo: incResumen },
+          { id: 'pdf-bloque-dieta', activo: incDieta },
+          { id: 'pdf-bloque-cocina', activo: incCocina },
+          { id: 'pdf-bloque-alimentos', activo: incAlimentos },
+          { id: 'pdf-bloque-ejercicios', activo: incEjercicios },
+          { id: 'pdf-bloque-sintomas', activo: incSintomas },
+          { id: 'pdf-bloque-tabla-ui', activo: incTablaUI }
+        ];
+
+        let esPrimeroVisible = true;
+        bloquesOrden.forEach(b => {
+          const el = document.getElementById(b.id);
+          if (!el) return;
+          if (!b.activo) {
+            el.classList.add('hidden');
+            el.classList.remove('pdf-page-break');
+          } else {
+            el.classList.remove('hidden');
+            if (esPrimeroVisible) {
+              el.classList.remove('pdf-page-break');
+              esPrimeroVisible = false;
+            } else {
+              el.classList.add('pdf-page-break');
+            }
+          }
+        });
+
+        document.body.classList.remove('print-menu-directo');
+        cerrarModales();
+        setTimeout(() => {
+          window.print();
+        }, 150);
+      } finally {
+        setTimeout(() => {
+          window.__generandoPDF = false;
+        }, 500);
+      }
     }
     // --- REDACTAR SOAP CON IA ---
     async function redactarSOAPConIA() {
